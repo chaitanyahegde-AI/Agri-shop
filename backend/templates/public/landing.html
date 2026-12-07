@@ -2,75 +2,60 @@
 {% from "partials/macros.html" import product_card %}
 {% block title %}Fresh from the farm. Fair for the farmer.{% endblock %}
 {% block content %}
-{% set hero = site_photo('hero') %}
+{% set hero = site_photo('hero') %}{% set top = overview[0] if overview else None %}
+<div class="lp-readbar" id="readbar"></div>
 <!-- HERO -->
-<section class="hero">
-  <div class="container">
+<section class="lp-hero">
+  <div class="lp-glow g1"></div><div class="lp-glow g2"></div><div class="lp-glow g3"></div><div class="lp-grid"></div>
+  <div class="container position-relative">
     <div class="row align-items-center g-5">
       <div class="col-lg-6">
-        <span class="eyebrow"><span class="dot"></span> Direct from Indian farms</span>
-        <h1 class="mt-4 mb-3">Fresh from the farm.<br><span>Fair for the farmer.</span></h1>
-        <p class="lead mb-4">Buy graded produce directly from verified farmers. Farmers see mandi prices, a price forecast and a clear “sell now or wait” advice before they sell.</p>
-        <form class="hero-search mb-3" action="{{ url_for('public.marketplace') }}" method="get" role="search">
+        <span class="lp-eyebrow pop" style="--d:.05s"><span class="pulse"></span> Direct from Indian farms</span>
+        <h1 class="lp-title pop-words">Fresh from the farm. <span class="grad-text">Fair for the farmer.</span></h1>
+        <p class="lp-lead pop" style="--d:.7s">Buy graded produce directly from verified farmers. Farmers see mandi prices, a price forecast and a clear “sell now or wait” advice before they sell.</p>
+        <form class="lp-search pop" style="--d:.85s" action="{{ url_for('public.marketplace') }}" method="get" role="search">
           <i class="bi bi-search"></i>
           <input name="q" placeholder="Search tomato, arecanut, jasmine…" aria-label="Search produce">
-          <button class="btn btn-primary">Search</button>
+          <button class="btn btn-white">Search</button>
         </form>
-        <div class="d-flex flex-wrap gap-2">
-          <a href="{{ url_for('public.marketplace') }}" class="btn btn-outline-primary">Browse produce <i class="bi bi-arrow-right"></i></a>
-          <a href="{{ url_for('auth.register', role='farmer') }}" class="btn btn-ghost">I am a farmer — start selling</a>
+        <div class="d-flex flex-wrap gap-2 pop" style="--d:1s">
+          <a href="{{ url_for('public.marketplace') }}" class="btn btn-white">Browse produce <i class="bi bi-arrow-right"></i></a>
+          <a href="{{ url_for('auth.register', role='farmer') }}" class="btn btn-glass">I am a farmer, start selling</a>
         </div>
       </div>
       <div class="col-lg-6">
-        {% if hero %}
-          <img class="hero-photo" src="{{ url_for('static', filename=hero) }}" alt="Farmer in a green field">
-        {% else %}
-          <div class="price-panel">
-            <div class="price-panel-head">
-              <div><div class="fw-semibold">Mandi prices · {{ state }}</div><div class="small text-muted">Average per quintal, last 4 weeks</div></div>
-              <span class="badge-soft b-green"><span class="dot dot-live" style="background:#16A34A"></span> Live data</span>
-            </div>
-            {% for m in overview[:5] %}
-            <div class="price-row">
-              <img src="{{ url_for('static', filename=crop_image(m.crop)) }}" alt="">
-              <div><div class="nm">{{ m.crop }}</div><div class="sub">Week of {{ m.date.strftime('%d %b %Y') }}</div></div>
-              <div class="pr">{{ m.price|inr }}
-                {% if m.change_pct is not none %}<div class="ch trend-{{ m.trend }}">{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}%</div>{% endif %}</div>
-            </div>
-            {% else %}
-            <div class="price-row text-muted">Mandi prices appear here once market data is loaded.</div>
-            {% endfor %}
-          </div>
-        {% endif %}
+        <div class="lp-visual">
+          <div class="frame"><img src="{{ url_for('static', filename=hero or site_photo('farmer')) }}" alt="Farmer in a green field"></div>
+          {% if top %}
+          <div class="hero-chip c1"><img src="{{ url_for('static', filename=crop_image(top.crop)) }}" alt="" class="ci" style="object-fit:cover;padding:0"><span><b>{{ top.crop }} {{ top.price|inr }}</b><small>per quintal · {{ state }}{% if top.change_pct is not none %} · <span class="trend-{{ top.trend }}">{{ '▲' if top.trend=='up' else ('▼' if top.trend=='down' else '●') }} {{ top.change_pct|abs }}%</span>{% endif %}</small></span></div>
+          {% endif %}
+          <div class="hero-chip c2"><span class="ci"><i class="bi bi-hourglass-split"></i></span><span><b>Wait 2 weeks</b><small>price expected to rise</small></span></div>
+          <div class="hero-chip c3"><span class="ci"><i class="bi bi-truck"></i></span><span><b>Out for delivery</b><small>straight from the farm</small></span></div>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- FACTS -->
-{% if facts.rows %}
-<section class="facts">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-6 col-md-3"><div class="num">{{ '{:,}'.format(facts.rows) }}</div><div class="lbl2">Mandi price records</div></div>
-      <div class="col-6 col-md-3"><div class="num">{{ '{:,}'.format(facts.mandis) }}</div><div class="lbl2">Mandis covered</div></div>
-      <div class="col-6 col-md-3"><div class="num">{{ facts.crops }} crops</div><div class="lbl2">With price history</div></div>
-      <div class="col-6 col-md-3"><div class="num">{{ facts.first.year if facts.first }}–{{ facts.last.year if facts.last }}</div><div class="lbl2">Years of Agmarknet data</div></div>
+    {% if facts.rows %}
+    <div class="hero-stats lp-stats">
+      <div><div class="n" data-count="{{ facts.rows }}">{{ '{:,}'.format(facts.rows) }}</div><div class="l">Mandi price records</div></div>
+      <div><div class="n" data-count="{{ facts.mandis }}">{{ '{:,}'.format(facts.mandis) }}</div><div class="l">Mandis covered</div></div>
+      <div><div class="n"><span data-count="{{ facts.crops }}">{{ facts.crops }}</span> crops</div><div class="l">With price history</div></div>
+      <div><div class="n">{{ facts.first.year if facts.first }}–{{ facts.last.year if facts.last }}</div><div class="l">Years of Agmarknet data</div></div>
     </div>
+    {% endif %}
   </div>
+  <a href="#cats" class="lp-scroll" aria-label="Scroll down"><span></span></a>
 </section>
-{% endif %}
 
 <!-- CATEGORIES -->
-<section class="section">
+<section class="section" id="cats">
   <div class="container">
-    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 sr" data-sr="left">
       <div><h2 class="section-title mb-2">Shop by category</h2><p class="section-sub mb-0">Fresh harvests listed directly by the farmers who grew them.</p></div>
       <a href="{{ url_for('public.marketplace') }}" class="link-arrow">View all produce <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="row g-3 g-lg-4">
       {% for name, img, n in tiles %}
-      <div class="col-6 col-lg-3">
+      <div class="col-6 col-lg-3 sr" data-sr="up" style="--d:{{ loop.index0 * 0.08 }}s">
         <a class="tile hover-lift" href="{{ url_for('public.marketplace', category=name) }}">
           <img class="tile-img" src="{{ url_for('static', filename=img) }}" alt="{{ name }}" loading="lazy">
           <div class="tile-body"><div><h3>{{ name }}</h3><p>{{ n }} active listing{{ 's' if n != 1 }}</p></div><i class="bi bi-arrow-up-right"></i></div>
@@ -85,13 +70,13 @@
 {% if overview %}
 <section class="section section-white" id="prices">
   <div class="container">
-    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 sr" data-sr="left">
       <div><h2 class="section-title mb-2">Latest mandi prices</h2><p class="section-sub mb-0">{{ state }} average price per quintal, from Government of India Agmarknet records.</p></div>
       <a href="{{ url_for('auth.login') }}" class="link-arrow">All prices and selling advice <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="row g-3">
       {% for m in overview %}
-      <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3 d-flex flex-row gap-3 align-items-center">
+      <div class="col-6 col-md-4 col-xl-3 sr" data-sr="up" style="--d:{{ (loop.index0 % 4) * 0.06 }}s"><div class="card h-100 p-3 d-flex flex-row gap-3 align-items-center">
         <img src="{{ url_for('static', filename=crop_image(m.crop)) }}" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--subtle)" loading="lazy">
         <div class="min-w-0">
           <div class="fw-semibold text-truncate">{{ m.crop }}</div>
@@ -105,18 +90,29 @@
 </section>
 {% endif %}
 
+<!-- PHOTO BAND -->
+<section class="lp-band" style="--bg:url('{{ url_for('static', filename=site_photo('login') or hero) }}')">
+  <div class="container">
+    <p class="sr" data-sr="up">From the field</p>
+    <h2 class="sr" data-sr="up" style="--d:.1s">to your kitchen, <span class="grad-text">in one connected flow.</span></h2>
+  </div>
+</section>
+
 <!-- HOW IT WORKS -->
 <section class="section" id="how">
   <div class="container">
-    <div class="text-center mb-5"><h2 class="section-title mb-2">How it works</h2><p class="section-sub mx-auto mb-0">Simple for farmers in the field, clear for buyers.</p></div>
-    <div class="row g-4">
-      {% for icon, t, d in [('graph-up-arrow','Check the mandi price','See the latest price at mandis near you, the expected price for the next weeks and whether to sell now or wait.'),
-        ('basket','List or buy directly','Farmers list a harvest in a minute with crop, quantity and price. Buyers order directly or bid in an auction.'),
-        ('truck','Delivered and paid','Each order is tracked from pickup to delivery. Delivery cost is based on real distance and weight.')] %}
-      <div class="col-md-4"><div class="card feature">
-        <div class="f-ico ico-green"><i class="bi bi-{{ icon }}"></i></div>
-        <div class="small text-muted mb-1">Step {{ loop.index }}</div>
-        <h5>{{ t }}</h5><p class="text-muted mb-0">{{ d }}</p></div></div>
+    <div class="text-center mb-5 sr" data-sr="up"><div class="section-kicker mb-2">How it works</div><h2 class="section-title mb-2">Three steps. One fair deal.</h2><p class="section-sub mx-auto mb-0">Simple for farmers in the field, clear for buyers.</p></div>
+    <div class="lp-flow" id="flow">
+      <div class="lp-line"><div class="fill"></div></div>
+      {% for icon, t, d, who in [('graph-up-arrow','Check the mandi price','See the latest price at mandis near you, the expected price for the next weeks and whether to sell now or wait.','Farmer'),
+        ('basket','List or buy directly','Farmers list a harvest in a minute with crop, quantity and price. Buyers order directly or bid in an auction.','Farmer + buyer'),
+        ('truck','Delivered and paid','Each order is tracked from pickup to delivery. Delivery cost is based on real distance and weight.','Buyer')] %}
+      <div class="lp-step sr" data-sr="up" style="--d:{{ loop.index0 * 0.15 }}s">
+        <div class="node"><i class="bi bi-{{ icon }}"></i></div>
+        <div class="card feature">
+          <div class="d-flex justify-content-between small mb-1"><span class="text-success fw-semibold">Step {{ loop.index }}</span><span class="text-muted">{{ who }}</span></div>
+          <h5>{{ t }}</h5><p class="text-muted mb-0">{{ d }}</p></div>
+      </div>
       {% endfor %}
     </div>
   </div>
@@ -126,7 +122,7 @@
 <section class="section section-white" id="tools">
   <div class="container">
     <div class="row g-5 align-items-center">
-      <div class="col-lg-5">
+      <div class="col-lg-5 sr" data-sr="left">
         <div class="section-kicker mb-2">Market help for farmers</div>
         <h2 class="section-title mb-3">Know when to sell, not just where.</h2>
         <p class="section-sub mb-4">Every tool was tested on mandi prices and photos it had never seen, and we show the results honestly so you know how much to trust each answer.</p>
@@ -140,8 +136,8 @@
           {% endfor %}
         </div>
       </div>
-      <div class="col-lg-7">
-        <div class="ai-card p-4">
+      <div class="col-lg-7 sr" data-sr="right" style="--d:.15s">
+        <div class="ai-card p-4 lp-tilt">
           <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
             <div><span class="ai-chip"><i class="bi bi-eye"></i> Example advice</span>
               <h3 class="mt-3 mb-0" style="font-size:1.35rem">Onion · 20 quintal</h3><div class="text-muted small">Farmer in Maharashtra</div></div>
@@ -164,11 +160,11 @@
 {% if featured %}
 <section class="section">
   <div class="container">
-    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 sr" data-sr="left">
       <div><h2 class="section-title mb-2">Fresh produce listed now</h2><p class="section-sub mb-0">Buy directly from the farmer. No middlemen.</p></div>
       <a href="{{ url_for('public.marketplace') }}" class="link-arrow">See all produce <i class="bi bi-arrow-right"></i></a>
     </div>
-    <div class="row g-4">{% for p in featured %}<div class="col-sm-6 col-lg-3">{{ product_card(p) }}</div>{% endfor %}</div>
+    <div class="row g-4">{% for p in featured %}<div class="col-sm-6 col-lg-3 sr" data-sr="up" style="--d:{{ loop.index0 * 0.08 }}s">{{ product_card(p) }}</div>{% endfor %}</div>
   </div>
 </section>
 {% endif %}
@@ -176,13 +172,13 @@
 <!-- AUCTIONS & DELIVERY -->
 <section class="section pt-0" id="auctions">
   <div class="container"><div class="row g-4">
-    <div class="col-lg-6"><div class="card-soft h-100 p-4">
+    <div class="col-lg-6 sr" data-sr="left"><div class="card-soft h-100 p-4">
       <div class="stat-ico ico-amber mb-3"><i class="bi bi-hammer"></i></div>
       <h3 class="mb-2" style="font-size:1.3rem">Let buyers compete for a big harvest</h3>
       <p class="text-muted mb-3">Put a large lot up for auction. Shops and wholesalers bid live, and the highest bid wins when the time ends.</p>
       <a href="{{ url_for('auction.list_auctions') }}" class="link-arrow">See live auctions <i class="bi bi-arrow-right"></i></a>
     </div></div>
-    <div class="col-lg-6" id="logistics"><div class="card-soft h-100 p-4">
+    <div class="col-lg-6 sr" data-sr="right" style="--d:.12s" id="logistics"><div class="card-soft h-100 p-4">
       <div class="stat-ico ico-blue mb-3"><i class="bi bi-truck"></i></div>
       <h3 class="mb-2" style="font-size:1.3rem">Follow every delivery</h3>
       <p class="text-muted mb-2">Each order shows clear steps from pickup to delivery.</p>
@@ -195,7 +191,7 @@
 
 <!-- CTA -->
 <section class="section pt-0">
-  <div class="container"><div class="cta text-center">
+  <div class="container"><div class="cta text-center sr" data-sr="zoom">
     <h2 class="mb-2" style="font-size:clamp(1.7rem,3vw,2.3rem)">Your hard work deserves a fair price.</h2>
     <p class="mb-4 fs-5 mx-auto" style="max-width:560px">Join as a farmer to sell, or as a buyer to get fresh produce straight from the farm.</p>
     <div class="d-flex justify-content-center gap-2 flex-wrap">

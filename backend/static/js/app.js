@@ -149,6 +149,29 @@ AG.chartDefaults();
   items.forEach((el, i) => { el.classList.add('reveal-on'); el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
 })();
 
+// home page: slide-ins on scroll, reading bar, and the "how it works" line that draws as you scroll
+(function () {
+  const sr = document.querySelectorAll('.sr');
+  if (sr.length) {
+    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) sr.forEach(e => e.classList.add('in'));
+    else { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -60px 0px' }); sr.forEach(e => io.observe(e)); }
+  }
+  const bar = document.getElementById('readbar'), flow = document.getElementById('flow');
+  if (!bar && !flow) return;
+  const steps = flow ? flow.querySelectorAll('.lp-step') : [], fill = flow && flow.querySelector('.lp-line .fill');
+  const tick = () => {
+    const h = document.documentElement;
+    if (bar) bar.style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100) + '%';
+    if (flow && fill) {
+      const r = flow.getBoundingClientRect(), vh = innerHeight;
+      const k = Math.max(0, Math.min(1, (vh * 0.75 - r.top) / (r.height * 0.9)));
+      if (innerWidth < 992) flow.style.setProperty('--h', (k * 100) + '%'); else fill.style.width = (k * 100) + '%';
+      steps.forEach((st, i) => st.classList.toggle('lit', k >= (steps.length > 1 ? i / (steps.length - 1) : 0) - 0.02));
+    }
+  };
+  addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
+})();
+
 // real-time notifications (Socket.IO)
 if (window.io) {
   try {
