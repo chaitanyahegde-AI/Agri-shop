@@ -48,7 +48,8 @@ class Product(db.Model, TimestampMixin, Serializer):
 
     @property
     def image_url(self):
-        return self.image or "images/products/default.svg"
+        from utils.helpers import best_image
+        return best_image(self.image or "images/products/default.svg")
 
 
 class ProductView(db.Model):

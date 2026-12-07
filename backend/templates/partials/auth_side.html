@@ -1,0 +1,15 @@
+{% set photo = site_photo('login') %}
+<div class="auth-side {{ 'has-photo' if photo }}">
+  {% if photo %}<img class="auth-bg" src="{{ url_for('static', filename=photo) }}" alt="">{% endif %}
+  <a class="brand" href="{{ url_for('public.landing') }}"><span class="brand-mark"><i class="bi bi-flower1"></i></span><span>Agri Shop<small>Farm to buyer, fairly</small></span></a>
+  <div>
+    <h2 class="mb-3">{{ headline }}</h2>
+    <p class="fs-5 mb-4" style="max-width:440px">{{ sub }}</p>
+    <ul class="auth-points">
+      <li><i class="bi bi-graph-up-arrow"></i><span>Mandi prices for 39 crops, with a 1, 2 and 4-week forecast</span></li>
+      <li><i class="bi bi-signpost-split"></i><span>Clear “sell now or wait” advice, with the reasons</span></li>
+      <li><i class="bi bi-truck"></i><span>Direct orders and tracked delivery, no middlemen</span></li>
+    </ul>
+  </div>
+  <div class="small" style="color:rgba(255,255,255,.65)">Price data: Agmarknet, Government of India</div>
+</div>

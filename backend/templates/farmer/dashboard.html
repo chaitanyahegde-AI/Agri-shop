@@ -5,8 +5,8 @@
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
   <div><h1 class="page-title">{{ greeting }}, {{ current_user.name.split(' ')[0] }}</h1><p class="page-sub">Here is your farm business today.</p></div>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-primary btn-lg"><i class="bi bi-plus-lg"></i> Add produce to sell</a>
-    <a href="{{ url_for('farmer.ai_insights') }}" class="btn btn-outline-primary btn-lg"><i class="bi bi-signpost-split"></i> Should I sell now?</a>
+    <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add produce to sell</a>
+    <a href="{{ url_for('farmer.ai_insights') }}" class="btn btn-outline-primary"><i class="bi bi-signpost-split"></i> Should I sell now?</a>
   </div>
 </div>
 
@@ -22,7 +22,7 @@
     <div class="ai-card h-100">
       <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
         <div><span class="ai-chip"><i class="bi bi-signpost-split"></i> Latest selling advice</span>
-          <h3 class="mt-2 mb-0">{{ rec.product.name if rec and rec.product else crop }}</h3>
+          <h3 class="mt-3 mb-0" style="font-size:1.3rem">{{ rec.product.name if rec and rec.product else crop }}</h3>
           {% if rec %}<div class="text-muted">{{ state }} · {{ rec.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>{% endif %}</div>
         {% if rec and rec.product_id %}<a href="{{ url_for('farmer.ai_report', pid=rec.product_id) }}" class="btn btn-outline-primary">See full report <i class="bi bi-arrow-right"></i></a>{% endif %}
       </div>
@@ -34,7 +34,7 @@
         <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Market supply</div><div class="m-val" style="font-size:1.05rem">{{ supply_text(rec.demand_level) }}</div></div></div>
         <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Rain</div><div class="m-val" style="font-size:1.05rem">{{ risk_text(rec.weather_risk) }}</div></div></div>
       </div>
-      {% if reasons %}<div class="mt-3"><div class="fw-bold mb-1">Why?</div><ul class="reasons">{% for r in reasons[:3] %}<li>{{ r }}</li>{% endfor %}</ul></div>{% endif %}
+      {% if reasons %}<div class="mt-3"><div class="fw-semibold mb-1">Why?</div><ul class="reasons">{% for r in reasons[:3] %}<li>{{ r }}</li>{% endfor %}</ul></div>{% endif %}
       {% else %}
       <p class="mt-3 fs-5">Add your produce to get a price forecast and clear advice on whether to sell now or wait.</p>
       <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add produce</a>
@@ -46,7 +46,7 @@
 
 <div class="row g-4 mb-4">
   <div class="col-xl-8"><div class="card-soft h-100">
-    <div class="card-header-x"><h5>{{ crop }} mandi price in {{ state }}{% if horizons %} and forecast{% endif %}</h5><span class="text-muted">₹ per quintal, weekly average</span></div>
+    <div class="card-header-x"><h5>{{ crop }} mandi price in {{ state }}{% if horizons %} and forecast{% endif %}</h5><span class="small text-muted">₹ per quintal, weekly average</span></div>
     {% if chart.labels %}<div class="chart-box"><canvas id="priceChart" aria-label="Price chart"></canvas></div>
     {% if horizons %}<div class="small text-muted mt-2">Dashed line = forecast. Shaded area = the likely range (8 out of 10 past forecasts fell inside a range like this).</div>{% endif %}
     {% else %}{{ empty('graph-up', 'No mandi prices stored for this crop and state yet.') }}{% endif %}
@@ -54,9 +54,10 @@
   <div class="col-xl-4"><div class="card-soft h-100">
     <div class="card-header-x"><h5>Mandi prices · {{ current_user.farmer.state or 'Karnataka' }}</h5><a href="{{ url_for('farmer.market_prices') }}">All prices</a></div>
     {% for m in overview %}
-    <a href="{{ url_for('farmer.market_prices', crop=m.crop) }}" class="d-flex justify-content-between align-items-center py-2 border-bottom text-reset">
-      <span class="fw-bold">{{ m.crop }}</span><span>{{ m.price|inr }}</span>
-      <span class="fw-bold trend-{{ m.trend }}" style="min-width:70px;text-align:right">{% if m.change_pct is not none %}{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}%{% else %}-{% endif %}</span>
+    <a href="{{ url_for('farmer.market_prices', crop=m.crop) }}" class="d-flex align-items-center gap-3 py-2 border-bottom text-reset">
+      <img src="{{ url_for('static', filename=crop_image(m.crop)) }}" alt="" style="width:36px;height:36px;border-radius:9px;object-fit:cover">
+      <span class="fw-medium flex-fill text-truncate">{{ m.crop }}</span><span class="tnum fw-semibold">{{ m.price|inr }}</span>
+      <span class="small fw-medium trend-{{ m.trend }}" style="min-width:62px;text-align:right">{% if m.change_pct is not none %}{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}%{% else %}-{% endif %}</span>
     </a>
     {% else %}{{ empty('shop', 'No mandi prices stored yet.') }}{% endfor %}
     <div class="small text-muted mt-2">Average price per quintal; change over the last 4 weeks.</div>

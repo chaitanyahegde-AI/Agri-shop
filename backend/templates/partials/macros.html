@@ -68,23 +68,24 @@
 
 {% macro product_card(p, km=None) -%}
 <div class="card p-card hover-lift">
-  <a href="{{ url_for('public.product_detail', pid=p.product_id) }}"><img class="p-img" src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.name }}"></a>
+  <a class="p-media" href="{{ url_for('public.product_detail', pid=p.product_id) }}">
+    <img class="p-img" src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.name }}" loading="lazy">
+    <span class="badge-soft {{ 'b-green' if p.quality in ['A','Organic'] else 'b-gray' }}">{{ 'Organic' if p.quality=='Organic' else 'Grade ' ~ p.quality }}</span>
+  </a>
   <div class="p-body">
-    <div class="d-flex justify-content-between align-items-start gap-2">
-      <a href="{{ url_for('public.product_detail', pid=p.product_id) }}" class="p-name">{{ p.name }}</a>
-      <span class="badge-soft {{ 'b-green' if p.quality in ['A','Organic'] else 'b-brown' }}">{{ 'Organic' if p.quality=='Organic' else 'Grade ' ~ p.quality }}</span>
-    </div>
-    <div class="p-meta mt-1"><i class="bi bi-person"></i> {{ p.farmer.user.name }} · <i class="bi bi-geo-alt"></i> {{ p.location }}{% if km is not none %} · <b>≈ {{ km|round|int }} km away</b>{% endif %}</div>
-    <div class="p-meta"><i class="bi bi-calendar3"></i> Harvested {{ p.harvest_date.strftime('%d %b') if p.harvest_date else '-' }} · {{ stars(p.rating) }}</div>
-    <div class="d-flex align-items-end justify-content-between mt-auto pt-2">
-      <div><span class="p-price">{{ p.price_per_kg|inr(2) }}</span><span class="text-muted small">/kg</span>
+    <a href="{{ url_for('public.product_detail', pid=p.product_id) }}" class="p-name">{{ p.name }}</a>
+    <div class="p-meta mt-1">{{ p.farmer.user.name }} · {{ p.location }}</div>
+    <div class="p-meta">{% if km is not none %}<span class="p-dist"><i class="bi bi-geo-alt"></i> ≈ {{ km|round|int }} km away</span> · {% endif %}Harvested {{ p.harvest_date.strftime('%d %b') if p.harvest_date else '-' }}</div>
+    <div class="d-flex align-items-end justify-content-between gap-2 mt-auto pt-3">
+      <div><span class="p-price">{{ p.price_per_kg|inr(2) }}</span><span class="text-muted small"> / kg</span>
         <div class="small text-muted">{{ p.quantity|round|int }} kg available</div></div>
+      {% if p.rating %}<div class="small text-muted text-nowrap"><span class="stars">★</span> {{ p.rating }}</div>{% endif %}
     </div>
     {% if not current_user or current_user.role == 'customer' %}
-    <form method="post" action="{{ url_for('customer.cart_add') }}" class="d-grid gap-2 mt-2">
+    <form method="post" action="{{ url_for('customer.cart_add') }}" class="d-flex gap-2 mt-3">
       <input type="hidden" name="product_id" value="{{ p.product_id }}"><input type="hidden" name="quantity" value="1">
-      <button class="btn btn-light-green btn-sm"><i class="bi bi-cart-plus"></i> Add to cart</button>
-      <button class="btn btn-primary btn-sm" name="buy_now" value="1">Buy now</button>
+      <button class="btn btn-outline-primary btn-sm flex-fill" aria-label="Add {{ p.name }} to cart"><i class="bi bi-bag-plus"></i> Add</button>
+      <button class="btn btn-primary btn-sm flex-fill" name="buy_now" value="1">Buy now</button>
     </form>
     {% endif %}
   </div>

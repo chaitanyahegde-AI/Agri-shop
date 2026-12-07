@@ -6,7 +6,7 @@
 {%- endmacro %}
 <div class="app">
   <aside class="sidebar" id="sidebar" aria-label="Main menu">
-    <a class="brand" href="{{ url_for('public.landing') }}"><span class="brand-mark">🌱</span><span>Agri Shop<small>{{ {'farmer': 'Farmer account', 'customer': 'Buyer account'}.get(role, 'Admin') }}</small></span></a>
+    <a class="brand" href="{{ url_for('public.landing') }}"><span class="brand-mark"><i class="bi bi-flower1"></i></span><span>Agri Shop<small>{{ {'farmer': 'Farmer account', 'customer': 'Buyer account'}.get(role, 'Admin') }}</small></span></a>
     <nav class="side-nav">
       {% if role == 'farmer' %}
         {{ link('/farmer/dashboard', 'house-door', 'Home') }}
@@ -65,14 +65,14 @@
     <header class="topbar">
       <div class="d-flex align-items-center gap-2">
         <button class="icon-btn sidebar-toggle" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
-        <div class="d-none d-md-block text-muted"><i class="bi bi-calendar3"></i> {{ now.strftime('%A, %d %B %Y') }}</div>
+        <div class="d-none d-md-block date">{{ now.strftime('%A, %d %B %Y') }}</div>
       </div>
       <div class="d-flex align-items-center gap-2">
         {% if role == 'customer' %}<a href="{{ url_for('customer.cart') }}" class="icon-btn" aria-label="Cart"><i class="bi bi-cart3"></i>{% if cart_count %}<span class="pip">{{ cart_count }}</span>{% endif %}</a>{% endif %}
         <a href="{{ url_for('public.notifications') }}" class="icon-btn" aria-label="Messages"><i class="bi bi-bell"></i>{% if unread_count %}<span class="pip" id="notif-pip">{{ unread_count }}</span>{% endif %}</a>
         <div class="d-flex align-items-center gap-2 ms-2">
           <div class="avatar">{{ current_user.name[:1] }}</div>
-          <div class="d-none d-sm-block lh-sm"><div class="fw-bold">{{ current_user.name }}</div><div class="text-muted small">{{ {'farmer': 'Farmer', 'customer': 'Buyer'}.get(role, 'Admin') }}{% if role=='customer' and current_user.customer.customer_type != 'individual' %} · {{ current_user.customer.customer_type|title }}{% endif %}</div></div>
+          <div class="d-none d-sm-block lh-sm"><div class="fw-semibold small">{{ current_user.name }}</div><div class="text-muted small">{{ {'farmer': 'Farmer', 'customer': 'Buyer'}.get(role, 'Admin') }}{% if role=='customer' and current_user.customer.customer_type != 'individual' %} · {{ current_user.customer.customer_type|title }}{% endif %}</div></div>
         </div>
       </div>
     </header>

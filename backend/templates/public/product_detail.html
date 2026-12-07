@@ -2,43 +2,43 @@
 {% from "partials/macros.html" import product_card, stars, status_badge %}
 {% block title %}{{ p.name }}{% endblock %}
 {% block content %}
-<div class="{{ '' if current_user and current_user.role=='customer' else 'container py-4' }}">
-  <nav class="small mb-3"><a href="{{ url_for('public.marketplace') }}">Marketplace</a> / <a href="{{ url_for('public.marketplace', category=p.category.name) }}">{{ p.category.name }}</a> / <span class="text-muted">{{ p.name }}</span></nav>
-  <div class="row g-4">
+<div class="{{ '' if current_user and current_user.role=='customer' else 'container py-4 py-lg-5' }}">
+  <nav class="small mb-4 text-muted" aria-label="Breadcrumb"><a href="{{ url_for('public.marketplace') }}" class="text-muted">Marketplace</a> <i class="bi bi-chevron-right mx-1" style="font-size:.7rem"></i> <a href="{{ url_for('public.marketplace', category=p.category.name) }}" class="text-muted">{{ p.category.name }}</a> <i class="bi bi-chevron-right mx-1" style="font-size:.7rem"></i> <span class="text-dark">{{ p.name }}</span></nav>
+  <div class="row g-4 g-lg-5">
     <div class="col-lg-6">
-      <div class="card overflow-hidden"><img src="{{ url_for('static', filename=p.image_url) }}" class="w-100" style="aspect-ratio:4/3;object-fit:cover" alt="{{ p.name }}"></div>
+      <img src="{{ url_for('static', filename=p.image_url) }}" class="pd-img" alt="{{ p.name }}">
     </div>
     <div class="col-lg-6">
-      <div class="d-flex gap-2 mb-2">{% if p.status != 'ACTIVE' %}{{ status_badge(p.status) }}{% endif %}<span class="badge-soft b-green">{{ 'Organic' if p.quality=='Organic' else 'Grade ' ~ p.quality }}</span><span class="badge-soft b-brown">{{ p.category.icon }} {{ p.category.name }}</span></div>
-      <h1 class="page-title">{{ p.name }}</h1>
-      <div class="my-2">{{ stars(p.rating) }} <span class="small text-muted">({{ reviews|length }} reviews)</span></div>
-      <div class="d-flex align-items-end gap-2 my-3"><span class="p-price" style="font-size:2.2rem">{{ p.price_per_kg|inr(2) }}</span><span class="text-muted mb-2">/ kg</span>
-        <span class="text-muted small mb-2 ms-2">({{ p.expected_price|inr }} per quintal)</span></div>
-      <p class="text-muted">{{ p.description }}</p>
-      <div class="row g-2 mb-3">
-        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Available</div><div class="m-val">{{ p.quantity|round|int }} kg</div></div></div>
-        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Harvested</div><div class="m-val" style="font-size:1rem">{{ p.harvest_date.strftime('%d %b %Y') if p.harvest_date else '-' }}</div></div></div>
-        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Quality</div><div class="m-val">{{ p.quality }}</div></div></div>
-        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Location</div><div class="m-val" style="font-size:.95rem">{{ p.location }}</div>{% if km is not none %}<div class="small text-muted">≈ {{ km|round|int }} km from you</div>{% endif %}</div></div>
-      </div>
+      <div class="d-flex flex-wrap gap-2 mb-3">{% if p.status != 'ACTIVE' %}{{ status_badge(p.status) }}{% endif %}<span class="badge-soft b-green">{{ 'Organic' if p.quality=='Organic' else 'Grade ' ~ p.quality }}</span><span class="badge-soft b-gray">{{ p.category.name }}</span></div>
+      <h1 class="page-title" style="font-size:clamp(1.7rem,3vw,2.2rem)">{{ p.name }}</h1>
+      <div class="mt-2">{{ stars(p.rating) }} <span class="small text-muted">· {{ reviews|length }} review{{ 's' if reviews|length != 1 }}</span></div>
+      <div class="d-flex align-items-baseline flex-wrap gap-2 my-4"><span class="p-price" style="font-size:2.4rem;letter-spacing:-.03em">{{ p.price_per_kg|inr(2) }}</span><span class="text-muted">/ kg</span>
+        <span class="text-muted small ms-1">· {{ p.expected_price|inr }} per quintal</span></div>
+      {% if p.description %}<p class="text-muted mb-4">{{ p.description }}</p>{% endif %}
       {% if p.status == 'ACTIVE' and (not current_user or current_user.role == 'customer') %}
-      <form method="post" action="{{ url_for('customer.cart_add') }}" class="card-soft">
+      <form method="post" action="{{ url_for('customer.cart_add') }}" class="mb-4">
         <input type="hidden" name="product_id" value="{{ p.product_id }}">
-        <label class="form-label">Quantity (kg)</label>
+        <label class="form-label" for="qty">Quantity (kg)</label>
         <div class="d-flex gap-2 flex-wrap">
-          <input type="number" name="quantity" class="form-control" style="max-width:140px" value="5" min="1" max="{{ p.quantity }}" step="1">
-          <button class="btn btn-light-green"><i class="bi bi-cart-plus"></i> Add to cart</button>
-          <button class="btn btn-primary" name="buy_now" value="1">Buy now</button>
+          <input type="number" id="qty" name="quantity" class="form-control" style="max-width:130px" value="5" min="1" max="{{ p.quantity }}" step="1">
+          <button class="btn btn-outline-primary flex-fill"><i class="bi bi-bag-plus"></i> Add to cart</button>
+          <button class="btn btn-primary flex-fill" name="buy_now" value="1">Buy now</button>
         </div>
-        <div class="small text-muted mt-2"><i class="bi bi-truck"></i> Delivered by Agri Shop logistics · tracked on map</div>
+        <div class="small text-muted mt-2"><i class="bi bi-truck"></i> Delivered by Agri Shop logistics, tracked on a map. Fee depends on distance and weight.</div>
       </form>
       {% elif p.status == 'SOLD_OUT' %}<div class="alert alert-warning">Sold out.</div>{% endif %}
+      <div class="card-soft py-2">
+        <div class="spec"><span>Available</span><span>{{ p.quantity|round|int }} kg</span></div>
+        <div class="spec"><span>Harvested</span><span>{{ p.harvest_date.strftime('%d %b %Y') if p.harvest_date else '-' }}</span></div>
+        <div class="spec"><span>Quality</span><span>{{ 'Organic' if p.quality=='Organic' else 'Grade ' ~ p.quality }}</span></div>
+        <div class="spec"><span>Location</span><span>{{ p.location }}{% if km is not none %}<br><span class="small text-muted fw-normal">≈ {{ km|round|int }} km from you</span>{% endif %}</span></div>
+      </div>
     </div>
   </div>
 
-  <div class="row g-4 mt-1">
+  <div class="row g-4 mt-4">
     <div class="col-lg-6"><div class="card-soft h-100">
-      <div class="card-header-x"><h5><i class="bi bi-person-badge text-success"></i> Farmer information</h5></div>
+      <div class="card-header-x"><h5>Farmer</h5></div>
       <div class="d-flex gap-3 align-items-center mb-3"><div class="avatar" style="width:52px;height:52px;font-size:1.3rem">{{ p.farmer.user.name[:1] }}</div>
         <div><div class="fw-bold">{{ p.farmer.user.name }} <i class="bi bi-patch-check-fill text-success" title="Verified farmer"></i></div><div class="small text-muted">{{ p.farmer.farm_name }} · {{ p.farmer.village }}, {{ p.farmer.district }}, {{ p.farmer.state }}</div></div></div>
       <p class="small text-muted mb-2">{{ p.farmer.bio }}</p>
@@ -46,7 +46,7 @@
       <a href="{{ url_for('public.marketplace', farmer=p.farmer_id) }}" class="btn btn-outline-primary btn-sm mt-3">More from this farmer</a>
     </div></div>
     <div class="col-lg-6"><div class="card-soft h-100">
-      <div class="card-header-x"><h5><i class="bi bi-diagram-3 text-success"></i> Traceability</h5></div>
+      <div class="card-header-x"><h5>Traceability</h5></div>
       <div class="timeline">
         <div class="tl-item done"><b>Production</b><div class="small text-muted">Grown at {{ p.farmer.farm_name }}, {{ p.farmer.district }} ({{ p.farmer.state }})</div></div>
         <div class="tl-item done"><b>Harvest</b><div class="small text-muted">Harvested on {{ p.harvest_date.strftime('%d %b %Y') if p.harvest_date else '-' }} · Graded {{ p.quality }}</div></div>
@@ -59,7 +59,7 @@
   <div class="card-soft mt-4">
     <div class="card-header-x"><h5>Reviews</h5></div>
     {% if can_review %}
-    <form method="post" action="{{ url_for('customer.review', pid=p.product_id) }}" class="mb-4 p-3 rounded-3" style="background:#FBFAF6">
+    <form method="post" action="{{ url_for('customer.review', pid=p.product_id) }}" class="mb-4 p-3 rounded-3" style="background:var(--bg);border:1px solid var(--line)">
       <div class="row g-2 align-items-end"><div class="col-md-2"><label class="form-label">Rating</label><select class="form-select" name="rating">{% for r in [5,4,3,2,1] %}<option value="{{ r }}">{{ '★' * r }}</option>{% endfor %}</select></div>
       <div class="col-md-8"><label class="form-label">Comment</label><input class="form-control" name="comment" maxlength="500" placeholder="How was the produce?"></div>
       <div class="col-md-2"><button class="btn btn-primary w-100">Submit</button></div></div>
@@ -72,7 +72,7 @@
   </div>
 
   {% if similar %}
-  <h5 class="fw-bold mt-5 mb-3">You may also like</h5>
+  <h2 class="section-title mt-5 mb-4" style="font-size:1.5rem">You may also like</h2>
   <div class="row g-4">{% for s in similar %}<div class="col-sm-6 col-lg-3">{{ product_card(s) }}</div>{% endfor %}</div>
   {% endif %}
 </div>

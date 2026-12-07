@@ -2,7 +2,7 @@
 {% block title %}Awaiting approval{% endblock %}
 {% block content %}
 <div class="container py-5 text-center" style="max-width:620px">
-  <div style="font-size:4rem">⏳</div>
+  <div class="empty p-0"><i class="bi bi-hourglass-split"></i></div>
   <h1 class="page-title mt-2">Your farmer account is awaiting approval</h1>
   <p class="text-muted mt-2">The Agri Shop admin team verifies every farmer before they can sell. You will receive a notification once approved.</p>
   <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-primary mt-3">Log out</a>

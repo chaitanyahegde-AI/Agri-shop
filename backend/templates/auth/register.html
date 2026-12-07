@@ -2,21 +2,16 @@
 {% block title %}Register{% endblock %}
 {% block body %}
 <div class="auth-wrap">
-  <div class="auth-side">
-    <a class="brand" href="{{ url_for('public.landing') }}"><span class="brand-mark">🌱</span><span>Agri Shop<small>Farm to buyer, fairly</small></span></a>
-    <div>
-      <h2 class="fw-800" style="font-size:2rem;line-height:1.2">Join the farm market.</h2>
-      <p class="mt-2 fs-5 text-muted" style="max-width:460px">Farmers: sell directly and get selling advice. Buyers: get fresh produce straight from farms. Shops and wholesalers: bid in auctions.</p>
-    </div>
-    <img class="hero-art" src="{{ url_for('static', filename='images/fields.svg') }}" alt="">
-  </div>
+  {% with headline="Join the farm market.", sub="Farmers sell directly and get selling advice. Buyers get fresh produce straight from farms." %}{% include "partials/auth_side.html" %}{% endwith %}
   <div class="auth-form"><div class="auth-box" style="max-width:520px">
     {% include "partials/flash.html" %}
+    <a href="{{ url_for('public.landing') }}" class="brand d-lg-none mb-4"><span class="brand-mark"><i class="bi bi-flower1"></i></span><span>Agri Shop</span></a>
+    <div class="seg mb-4"><a class="on" href="{{ url_for('auth.register') }}">Register</a><a href="{{ url_for('auth.login') }}">Log in</a></div>
     <h1 class="page-title mb-1">Create your account</h1><p class="text-muted mb-4">It takes about one minute. Fields marked * are needed.</p>
     <form method="post">
       <div class="row g-2 mb-3 role-pick">
-        <div class="col-6"><input type="radio" name="role" id="r-f" value="farmer" {{ 'checked' if form.get('role')=='farmer' }} onchange="toggleRole()"><label for="r-f">🧑‍🌾 I am a farmer<br><span class="small fw-normal text-muted">I want to sell</span></label></div>
-        <div class="col-6"><input type="radio" name="role" id="r-c" value="customer" {{ 'checked' if form.get('role')!='farmer' }} onchange="toggleRole()"><label for="r-c">🛒 I am a buyer<br><span class="small fw-normal text-muted">I want to buy</span></label></div>
+        <div class="col-6"><input type="radio" name="role" id="r-f" value="farmer" {{ 'checked' if form.get('role')=='farmer' }} onchange="toggleRole()"><label for="r-f"><i class="bi bi-flower1 d-block fs-4 mb-1"></i>I am a farmer<br><span class="small fw-normal text-muted">I want to sell</span></label></div>
+        <div class="col-6"><input type="radio" name="role" id="r-c" value="customer" {{ 'checked' if form.get('role')!='farmer' }} onchange="toggleRole()"><label for="r-c"><i class="bi bi-bag d-block fs-4 mb-1"></i>I am a buyer<br><span class="small fw-normal text-muted">I want to buy</span></label></div>
       </div>
       <div class="row g-3">
         <div class="col-md-6"><label class="form-label">Full name *</label><input name="name" class="form-control" value="{{ form.get('name','') }}" required></div>
@@ -34,7 +29,7 @@
       <div class="note mt-3 farmer-only"><i class="bi bi-shield-check"></i> The admin checks every farmer account before it is switched on. This keeps buyers' trust high.</div>
       <button class="btn btn-primary btn-lg w-100 mt-4">Create account</button>
     </form>
-    <p class="text-center mt-3">Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-bold">Log in</a></p>
+    <p class="text-center text-muted mt-3">Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Log in</a></p>
   </div></div>
 </div>
 {% endblock %}

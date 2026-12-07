@@ -70,7 +70,7 @@
 {% block scripts %}
 <script>
 const r = {{ recs|tojson }}, cd = {{ conds|tojson }};
-if (document.getElementById('recs')) new Chart(document.getElementById('recs'), { type: 'bar', data: { labels: r.map(x => x[0]), datasets: [{ data: r.map(x => x[1]), backgroundColor: ['#43A047', '#C62828', '#E8B64C', '#795548'], borderRadius: 6 }] }, options: { plugins: { legend: { display: false } } } });
-if (document.getElementById('conds')) new Chart(document.getElementById('conds'), { type: 'doughnut', data: { labels: cd.map(x => x[0]), datasets: [{ data: cd.map(x => x[1]), backgroundColor: ['#43A047', '#E8B64C', '#C62828', '#795548', '#0B6BA8', '#A5B4A0', '#1B5E20'] }] }, options: { cutout: '60%', plugins: { legend: { position: 'bottom' } } } });
+if (document.getElementById('recs')) new Chart(document.getElementById('recs'), { type: 'bar', data: { labels: r.map(x => x[0]), datasets: [{ data: r.map(x => x[1]), backgroundColor: ['#16A34A', '#DC2626', '#F59E0B', '#A16207'], borderRadius: 6 }] }, options: { plugins: { legend: { display: false } } } });
+if (document.getElementById('conds')) new Chart(document.getElementById('conds'), { type: 'doughnut', data: { labels: cd.map(x => x[0]), datasets: [{ data: cd.map(x => x[1]), backgroundColor: ['#16A34A', '#F59E0B', '#DC2626', '#A16207', '#2563EB', '#CBD5E1', '#14532D'] }] }, options: { cutout: '60%', plugins: { legend: { position: 'bottom' } } } });
 </script>
 {% endblock %}

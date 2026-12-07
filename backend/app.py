@@ -90,12 +90,14 @@ def create_app():
     for bp in (public.bp, auth.bp, farmer.bp, customer.bp, admin.bp, auction.bp, api.bp, ai_api.bp):
         app.register_blueprint(bp)
 
-    from utils.helpers import inr, datefmt, by_category, CROP_CATEGORY
+    from utils.helpers import inr, datefmt, by_category, CROP_CATEGORY, crop_image, site_photo
     from utils.auth import current_user
     app.jinja_env.filters["inr"] = inr
     app.jinja_env.filters["datefmt"] = datefmt
     app.jinja_env.filters["by_category"] = by_category
     app.jinja_env.globals["crop_category"] = CROP_CATEGORY
+    app.jinja_env.globals["crop_image"] = crop_image
+    app.jinja_env.globals["site_photo"] = site_photo
 
     @app.context_processor
     def inject():

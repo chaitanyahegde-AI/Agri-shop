@@ -42,17 +42,17 @@
 {% endblock %}
 {% block scripts %}
 <script>
-const c = {{ charts|tojson }}, pal = ['#1B5E20', '#43A047', '#A5D6A7', '#795548', '#E8B64C', '#0B6BA8', '#A5B4A0'];
+const c = {{ charts|tojson }}, pal = ['#14532D', '#16A34A', '#86EFAC', '#A16207', '#F59E0B', '#2563EB', '#CBD5E1'];
 new Chart(document.getElementById('rev'), { data: { labels: c.months, datasets: [
-  { type: 'bar', label: 'Revenue (₹)', data: c.revenue, backgroundColor: '#43A047', borderRadius: 6, yAxisID: 'y' },
-  { type: 'line', label: 'Orders', data: c.orders, borderColor: '#8B5E3C', pointRadius: 3, yAxisID: 'y1' }] },
+  { type: 'bar', label: 'Revenue (₹)', data: c.revenue, backgroundColor: '#16A34A', borderRadius: 6, yAxisID: 'y' },
+  { type: 'line', label: 'Orders', data: c.orders, borderColor: '#A16207', pointRadius: 3, yAxisID: 'y1' }] },
   options: { scales: { y: { ticks: { callback: v => AG.inr(v) } }, y1: { position: 'right', grid: { display: false } }, x: { grid: { display: false } } } } });
 new Chart(document.getElementById('users'), { type: 'doughnut', data: { labels: c.users.map(x => x[0]), datasets: [{ data: c.users.map(x => x[1]), backgroundColor: pal }] }, options: { cutout: '62%', plugins: { legend: { position: 'bottom' } } } });
-new Chart(document.getElementById('crops'), { type: 'bar', data: { labels: c.crops.map(x => x[0]), datasets: [{ label: 'kg', data: c.crops.map(x => x[1]), backgroundColor: '#43A047', borderRadius: 6 }] }, options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
-new Chart(document.getElementById('demand'), { type: 'bar', data: { labels: ['Less than usual', 'Normal', 'More than usual'], datasets: [{ data: c.demand, backgroundColor: ['#43A047', '#A5B4A0', '#E8B64C'], borderRadius: 6 }] }, options: { plugins: { legend: { display: false } } } });
+new Chart(document.getElementById('crops'), { type: 'bar', data: { labels: c.crops.map(x => x[0]), datasets: [{ label: 'kg', data: c.crops.map(x => x[1]), backgroundColor: '#16A34A', borderRadius: 6 }] }, options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
+new Chart(document.getElementById('demand'), { type: 'bar', data: { labels: ['Less than usual', 'Normal', 'More than usual'], datasets: [{ data: c.demand, backgroundColor: ['#16A34A', '#CBD5E1', '#F59E0B'], borderRadius: 6 }] }, options: { plugins: { legend: { display: false } } } });
 new Chart(document.getElementById('status'), { type: 'pie', data: { labels: c.status.map(x => x[0]), datasets: [{ data: c.status.map(x => x[1]), backgroundColor: pal }] }, options: { plugins: { legend: { position: 'bottom' } } } });
 new Chart(document.getElementById('mkt'), { type: 'line', data: { labels: c.price_labels, datasets: [
-  { label: 'Tomato', data: c.tomato, borderColor: '#DC2626', pointRadius: 0 }, { label: 'Onion', data: c.onion, borderColor: '#8B5E3C', pointRadius: 0 }] },
+  { label: 'Tomato', data: c.tomato, borderColor: '#DC2626', pointRadius: 0 }, { label: 'Onion', data: c.onion, borderColor: '#A16207', pointRadius: 0 }] },
   options: { interaction: { mode: 'index', intersect: false }, scales: { x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } } } } });
 </script>
 {% endblock %}

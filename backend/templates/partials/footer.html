@@ -1,21 +1,23 @@
-<footer class="footer mt-5">
+<footer class="footer">
   <div class="container">
-    <div class="row g-4">
+    <div class="row g-4 g-lg-5">
       <div class="col-lg-4">
-        <div class="brand mb-3"><span class="brand-mark">🌱</span><span>Agri Shop<small>Farm to buyer, fairly</small></span></div>
-        <p>Farmers sell directly to households, shops and wholesalers, with clear market information to decide when and where to sell.</p>
+        <div class="brand mb-3"><span class="brand-mark"><i class="bi bi-flower1"></i></span><span>Agri Shop</span></div>
+        <p class="mb-0" style="max-width:340px">Farmers sell directly to households, shops and wholesalers, with clear mandi information to decide when and where to sell.</p>
       </div>
-      <div class="col-6 col-lg-2"><h6>Marketplace</h6><ul class="list-unstyled">
-        <li><a href="{{ url_for('public.marketplace') }}">Buy produce</a></li><li><a href="{{ url_for('auth.register', role='farmer') }}">Sell produce</a></li>
+      <div class="col-6 col-md-4 col-lg-2"><h6>Marketplace</h6><ul class="list-unstyled mb-0">
+        <li><a href="{{ url_for('public.marketplace') }}">Buy produce</a></li>
+        <li><a href="{{ url_for('public.landing') }}#prices">Mandi prices</a></li>
         <li><a href="{{ url_for('public.landing') }}#auctions">Auctions</a></li></ul></div>
-      <div class="col-6 col-lg-3"><h6>Market help</h6><ul class="list-unstyled">
-        <li>Mandi prices</li><li>Price forecast</li><li>Market supply</li><li>Leaf health check</li><li>Sell now or wait?</li></ul></div>
-      <div class="col-lg-3"><h6>Help</h6><ul class="list-unstyled">
+      <div class="col-6 col-md-4 col-lg-3"><h6>For farmers</h6><ul class="list-unstyled mb-0">
+        <li><a href="{{ url_for('auth.register', role='farmer') }}">Join as farmer</a></li>
+        <li><a href="{{ url_for('public.landing') }}#how">How it works</a></li>
+        <li><a href="{{ url_for('public.landing') }}#tools">Selling advice</a></li></ul></div>
+      <div class="col-md-4 col-lg-3"><h6>Help</h6><ul class="list-unstyled mb-0">
         <li><a href="{{ url_for('public.about') }}">About &amp; data sources</a></li>
-        <li>Kisan Call Centre (free): <a href="tel:18001801551">1800-180-1551</a></li></ul>
-        <p class="small mb-0">Price data: Agmarknet, Govt. of India. Weather: NASA POWER, Open-Meteo. Leaf photos: PlantVillage.</p></div>
+        <li>Kisan Call Centre (free)<br><a href="tel:18001801551" class="text-dark fw-semibold">1800-180-1551</a></li></ul></div>
     </div>
-    <hr>
-    <div class="small d-flex justify-content-between flex-wrap gap-2"><span>© {{ now.year }} Agri Shop</span><span>Forecasts are a guide, not a guarantee. Always check your local mandi before selling.</span></div>
+    <hr class="my-4">
+    <div class="small d-flex justify-content-between flex-wrap gap-2"><span>© {{ now.year }} Agri Shop</span><span>Prices: Agmarknet, Govt. of India · Weather: NASA POWER, Open-Meteo · Forecasts are a guide, not a guarantee.</span></div>
   </div>
 </footer>

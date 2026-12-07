@@ -90,13 +90,39 @@ def datefmt(value, fmt="%d %b %Y"):
     return value.strftime(fmt)
 
 
+PHOTO_EXTS = (".jpg", ".jpeg", ".webp", ".png")
+STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static")
+
+
+def best_image(path):
+    """Use a real photo when one is saved next to a built-in crop drawing:
+    images/products/tomato.svg -> images/products/tomato.jpg (if that file exists)."""
+    if path and path.startswith("images/products/") and path.endswith(".svg"):
+        stem = path[:-4]
+        for ext in PHOTO_EXTS:
+            if os.path.exists(os.path.join(STATIC_DIR, stem + ext)):
+                return stem + ext
+    return path
+
+
+def site_photo(name):
+    """Optional page photo (images/site/hero.jpg, login.jpg ...); None when it was not added."""
+    for ext in PHOTO_EXTS:
+        path = f"images/site/{name}{ext}"
+        if os.path.exists(os.path.join(STATIC_DIR, path)):
+            return path
+    return None
+
+
 def crop_image(crop):
-    """Default picture for a crop: 'Black Pepper' -> images/products/black_pepper.svg (default.svg if none)."""
+    """Default picture for a crop: 'Black Pepper' -> images/products/black_pepper.jpg if a photo
+    was added, else black_pepper.svg (default.svg if none)."""
     import re
     slug = re.sub(r"[^a-z0-9]+", "_", (crop or "").lower()).strip("_")
     path = f"images/products/{slug}.svg"
-    here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", path)
-    return path if slug and os.path.exists(here) else "images/products/default.svg"
+    if slug and best_image(path) != path:
+        return best_image(path)
+    return path if slug and os.path.exists(os.path.join(STATIC_DIR, path)) else best_image("images/products/default.svg")
 
 
 # other common names (whole words) -> crop

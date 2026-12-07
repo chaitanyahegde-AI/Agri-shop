@@ -17,7 +17,7 @@
   <div class="note mb-3"><b>Tomorrow:</b> up to {{ t.temp_max|round|int }}°C · chance of rain <b>{{ t.rain_probability|round|int }}%</b> · {{ t.condition }}</div>
   <div class="row g-2">
     {% for d in weather.daily[:5] %}
-    <div class="col"><div class="weather-day"><div class="small text-muted">{{ d.date|datefmt('%a') }}</div><div class="fw-bold">{{ d.temp_max|round|int }}°</div><div class="small" style="color:#0B6BA8"><i class="bi bi-umbrella"></i> {{ d.rain_probability|round|int }}%</div></div></div>
+    <div class="col"><div class="weather-day"><div class="small text-muted">{{ d.date|datefmt('%a') }}</div><div class="fw-bold">{{ d.temp_max|round|int }}°</div><div class="small" style="color:#2563EB"><i class="bi bi-umbrella"></i> {{ d.rain_probability|round|int }}%</div></div></div>
     {% endfor %}
   </div>
   {% elif not weather.live %}

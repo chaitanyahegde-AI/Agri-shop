@@ -109,6 +109,17 @@ python backend/app.py
 
 ---
 
+## Adding real crop photos
+
+Each crop has a built-in drawing. To show a real photo instead, save it with the crop's name in lowercase,
+spaces as `_`, in `backend/static/images/products/`, for example `tomato.jpg`, `black_pepper.jpg`, `lady_finger.jpg`
+or `tur_red_gram.jpg`. `.jpg`, `.jpeg`, `.webp` and `.png` all work. The photo is used everywhere straight away,
+for every product of that crop (photos a farmer uploads for a product still come first).
+For the home page and the login page, add `backend/static/images/site/hero.jpg` (a wide farm photo)
+and `backend/static/images/site/login.jpg` (a farmer in a field). Without them, the home page shows a live
+mandi price panel and the login page a plain green panel. Use photos you are allowed to use (your own,
+or free ones from Pexels, Unsplash or Wikimedia Commons), about 1200 px wide.
+
 ## Demo logins (when `DEMO_MODE=true`)
 
 | Role | E-mail | Password |
@@ -258,6 +269,7 @@ They use a temporary SQLite file. To run them on MySQL, see [docs/DATABASE.md �
 - **Leaf photos:** PlantVillage, Hughes & Salathé (2015).
 - **Places (for distances):** GeoNames (geonames.org, CC BY 4.0) via the cities.json project; Census 2011 district
   boundaries from DataMeet India (MIT licence).
+- **Font:** Inter by Rasmus Andersson (SIL Open Font License, stored in `backend/static/vendor/inter`).
 - Help for farmers: **Kisan Call Centre 1800-180-1551** (free) · your local Krishi Vigyan Kendra (KVK).
 
 The AI gives guidance, not guarantees. Market prices can change quickly. Farmers should also check with their

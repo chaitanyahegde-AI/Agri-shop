@@ -13,10 +13,14 @@ bp = Blueprint("public", __name__)
 def landing():
     from services import market_service, ai_service
     featured = Product.query.filter_by(status="ACTIVE").order_by(Product.created_at.desc()).limit(4).all()
+    counts = dict(db.session.query(Category.name, db.func.count(Product.product_id)).join(Product)
+                  .filter(Product.status == "ACTIVE").group_by(Category.name).all())
+    tiles = [(name, crop, counts.get(name, 0)) for name, crop in
+             (("Vegetables", "Tomato"), ("Fruits", "Mango"), ("Plantation Crops", "Arecanut"), ("Flowers", "Marigold"))]
     u = current_user()
     state = (u.farmer.state if u and u.role == "farmer" and u.farmer else None) or "Karnataka"
     return render_template("public/landing.html", featured=featured, facts=market_service.site_facts(),
-                           models=ai_service.model_facts(), state=state,
+                           models=ai_service.model_facts(), state=state, tiles=tiles,
                            overview=market_service.top_overview(state, limit=12))
 
 

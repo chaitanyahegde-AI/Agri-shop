@@ -1,7 +1,7 @@
 /* Agri Shop - shared front-end helpers */
 const AG = {
-  green: '#2E7D32', dark: '#1B5E20', leaf: '#43A047', brown: '#795548', gold: '#B7791F', sky: '#0B6BA8',
-  light: '#E3F2DF', muted: '#56624F',
+  green: '#14532D', dark: '#0E3F22', leaf: '#16A34A', brown: '#A16207', gold: '#B45309', sky: '#2563EB',
+  light: '#DCFCE7', muted: '#64748B',
   inr(v, d = 0) {
     if (v === null || v === undefined || isNaN(v)) return '₹0';
     return '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -11,7 +11,7 @@ const AG = {
     const box = document.getElementById('toasts');
     if (!box) return;
     const el = document.createElement('div');
-    el.className = 'toast align-items-center border-0 shadow';
+    el.className = 'toast align-items-center';
     el.setAttribute('role', 'status');
     el.innerHTML = `<div class="toast-header"><i class="bi bi-bell me-2 text-success"></i><strong class="me-auto">${AG.esc(title)}</strong>
       <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button></div>
@@ -31,18 +31,18 @@ const AG = {
   },
   chartDefaults() {
     if (!window.Chart) return;
-    Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
-    Chart.defaults.font.size = 13;
-    Chart.defaults.color = '#3F4A3B';
+    Chart.defaults.font.family = '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#64748B';
     Chart.defaults.plugins.legend.labels.usePointStyle = true;
     Chart.defaults.plugins.legend.labels.boxWidth = 10;
     Chart.defaults.plugins.tooltip.backgroundColor = '#FFFFFF';
-    Chart.defaults.plugins.tooltip.titleColor = '#1F2A1F';
-    Chart.defaults.plugins.tooltip.bodyColor = '#1F2A1F';
-    Chart.defaults.plugins.tooltip.borderColor = '#C8E6C9';
+    Chart.defaults.plugins.tooltip.titleColor = '#0F172A';
+    Chart.defaults.plugins.tooltip.bodyColor = '#334155';
+    Chart.defaults.plugins.tooltip.borderColor = '#E5E7EB';
     Chart.defaults.plugins.tooltip.borderWidth = 1;
     Chart.defaults.plugins.tooltip.padding = 10;
-    Chart.defaults.scale.grid.color = '#EDF0E6';
+    Chart.defaults.scale.grid.color = '#F1F5F9';
     Chart.defaults.elements.line.tension = .25;
     Chart.defaults.maintainAspectRatio = false;
     Chart.defaults.animation = false;
@@ -53,7 +53,7 @@ const AG = {
     const sets = [{ label: 'Mandi price (₹/quintal)', data: d.prices, borderColor: AG.dark, backgroundColor: AG.dark,
       pointRadius: 0, pointHoverRadius: 4, borderWidth: 2.5, spanGaps: true, order: 1 }];
     if (d.forecast) {
-      sets.push({ label: 'Likely range', data: d.high, borderColor: 'transparent', backgroundColor: 'rgba(67,160,71,.16)',
+      sets.push({ label: 'Likely range', data: d.high, borderColor: 'transparent', backgroundColor: 'rgba(22,163,74,.12)',
         pointRadius: 0, fill: '+1', order: 3 });
       sets.push({ label: '_low', data: d.low, borderColor: 'transparent', pointRadius: 0, fill: false, order: 4 });
       sets.push({ label: 'Forecast', data: d.forecast, borderColor: AG.leaf, backgroundColor: '#fff', borderDash: [7, 5],
@@ -74,7 +74,7 @@ const AG = {
     if (!canvas || !d || !d.labels || !d.labels.length) return null;
     return new Chart(canvas, {
       type: 'bar', data: { labels: d.labels, datasets: [{ label: 'Produce reaching the mandis (tonnes per week)',
-        data: d.arrivals, backgroundColor: 'rgba(121,85,72,.55)', borderRadius: 3 }] },
+        data: d.arrivals, backgroundColor: 'rgba(161,98,7,.45)', borderRadius: 3 }] },
       options: { plugins: { legend: { display: true } }, scales: { x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
         y: { ticks: { callback: v => Number(v).toLocaleString('en-IN') + ' t' } } } }
     });
