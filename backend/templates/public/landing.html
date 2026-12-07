@@ -69,10 +69,10 @@
       <a href="{{ url_for('public.marketplace') }}" class="link-arrow">View all produce <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="row g-3 g-lg-4">
-      {% for name, crop, n in tiles %}
+      {% for name, img, n in tiles %}
       <div class="col-6 col-lg-3">
         <a class="tile hover-lift" href="{{ url_for('public.marketplace', category=name) }}">
-          <img class="tile-img" src="{{ url_for('static', filename=crop_image(crop)) }}" alt="{{ name }}" loading="lazy">
+          <img class="tile-img" src="{{ url_for('static', filename=img) }}" alt="{{ name }}" loading="lazy">
           <div class="tile-body"><div><h3>{{ name }}</h3><p>{{ n }} active listing{{ 's' if n != 1 }}</p></div><i class="bi bi-arrow-up-right"></i></div>
         </a>
       </div>

@@ -15,8 +15,10 @@ def landing():
     featured = Product.query.filter_by(status="ACTIVE").order_by(Product.created_at.desc()).limit(4).all()
     counts = dict(db.session.query(Category.name, db.func.count(Product.product_id)).join(Product)
                   .filter(Product.status == "ACTIVE").group_by(Category.name).all())
-    tiles = [(name, crop, counts.get(name, 0)) for name, crop in
-             (("Vegetables", "Tomato"), ("Fruits", "Mango"), ("Plantation Crops", "Arecanut"), ("Flowers", "Marigold"))]
+    from utils.helpers import crop_image, site_photo
+    tiles = [(name, site_photo("cat_" + key) or crop_image(crop), counts.get(name, 0)) for name, key, crop in
+             (("Vegetables", "vegetables", "Tomato"), ("Fruits", "fruits", "Mango"),
+              ("Plantation Crops", "plantation", "Arecanut"), ("Flowers", "flowers", "Marigold"))]
     u = current_user()
     state = (u.farmer.state if u and u.role == "farmer" and u.farmer else None) or "Karnataka"
     return render_template("public/landing.html", featured=featured, facts=market_service.site_facts(),

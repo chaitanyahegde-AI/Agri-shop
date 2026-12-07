@@ -111,6 +111,11 @@ python backend/app.py
 
 ## Adding real crop photos
 
+**Photos from the Stitch design:** open `tools/stitch_photos.html` in Chrome (signed in to the Google account used
+for Stitch), press Ctrl+S, choose "Webpage, Complete", then run
+`venv\Scripts\python tools\import_stitch_photos.py "<folder>\stitch_photos_files"`.
+
+
 Each crop has a built-in drawing. To show a real photo instead, save it with the crop's name in lowercase,
 spaces as `_`, in `backend/static/images/products/`, for example `tomato.jpg`, `black_pepper.jpg`, `lady_finger.jpg`
 or `tur_red_gram.jpg`. `.jpg`, `.jpeg`, `.webp` and `.png` all work. The photo is used everywhere straight away,
