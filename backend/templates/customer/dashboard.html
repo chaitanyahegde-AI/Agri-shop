@@ -2,13 +2,20 @@
 {% from "partials/macros.html" import stat, status_badge, product_card, empty %}
 {% block title %}My Dashboard{% endblock %}
 {% block content %}
-<section class="hero-band"><div class="grid-bg"></div>
-  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-    <div><span class="eyebrow"><span class="pulse"></span> Fresh from the farm</span>
-      <h1>Hello, <span class="grad-text">{{ current_user.name.split(' ')[0] }}</span></h1>
-      <p>Buy straight from farmers. Fair prices for them, fresher food for you.</p></div>
-    <div class="d-flex gap-2 flex-wrap"><a href="{{ url_for('public.marketplace') }}" class="btn btn-white"><i class="bi bi-shop"></i> Browse marketplace</a>
-      <a href="{{ url_for('customer.cart') }}" class="btn btn-glass"><i class="bi bi-cart3"></i> Cart ({{ cart_count }})</a></div>
+<section class="hero-band hero-split"><div class="grid-bg"></div>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow pop" style="--d:.05s"><span class="pulse"></span> Fresh from the farm</span>
+      <h1 class="pop-words">Hello, <span class="grad-text">{{ current_user.name.split(' ')[0] }}</span></h1>
+      <p class="pop" style="--d:.45s">Buy straight from farmers. Fair prices for them, fresher food for you.</p>
+      <div class="actions pop" style="--d:.6s"><a href="{{ url_for('public.marketplace') }}" class="btn btn-white"><i class="bi bi-shop"></i> Browse marketplace</a>
+        <a href="{{ url_for('customer.cart') }}" class="btn btn-glass"><i class="bi bi-cart3"></i> Cart ({{ cart_count }})</a></div>
+    </div>
+    <div class="hero-visual">
+      <div class="frame"><img src="{{ url_for('static', filename=site_photo('cat_vegetables')) }}" alt=""></div>
+      <div class="hero-chip c1"><span class="ci"><i class="bi bi-flower2"></i></span><span><b>Harvested this week</b><small>straight from the farmer</small></span></div>
+      <div class="hero-chip c2"><span class="ci"><i class="bi bi-truck"></i></span><span><b>{{ active_count }} on the way</b><small>track your orders</small></span></div>
+    </div>
   </div>
   <div class="hero-stats">
     <div><div class="n" data-count="{{ orders_count }}">{{ orders_count }}</div><div class="l">Total orders</div></div>

@@ -2,13 +2,20 @@
 {% from "partials/macros.html" import stat, status_badge %}
 {% block title %}Admin Dashboard{% endblock %}
 {% block content %}
-<section class="hero-band"><div class="grid-bg"></div>
-  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-    <div><span class="eyebrow"><span class="pulse"></span> Admin · live overview</span>
-      <h1>Everything on <span class="grad-text">Agri Shop</span>, at a glance.</h1>
-      <p>People, orders, market data and deliveries, updated as they happen.</p></div>
-    <div class="d-flex gap-2 flex-wrap"><a href="{{ url_for('admin.reports') }}" class="btn btn-white"><i class="bi bi-download"></i> Reports</a>
-      <a href="{{ url_for('admin.ai_analytics') }}" class="btn btn-glass"><i class="bi bi-graph-up-arrow"></i> AI analytics</a></div>
+<section class="hero-band hero-split"><div class="grid-bg"></div>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow pop" style="--d:.05s"><span class="pulse"></span> Admin · live overview</span>
+      <h1 class="pop-words">Everything on <span class="grad-text">Agri Shop</span>, at a glance.</h1>
+      <p class="pop" style="--d:.45s">People, orders, market data and deliveries, updated as they happen.</p>
+      <div class="actions pop" style="--d:.6s"><a href="{{ url_for('admin.reports') }}" class="btn btn-white"><i class="bi bi-download"></i> Reports</a>
+        <a href="{{ url_for('admin.ai_analytics') }}" class="btn btn-glass"><i class="bi bi-graph-up-arrow"></i> AI analytics</a></div>
+    </div>
+    <div class="hero-visual">
+      <div class="frame"><img src="{{ url_for('static', filename=site_photo('hero')) }}" alt=""></div>
+      <div class="hero-chip c1"><span class="ci"><i class="bi bi-hammer"></i></span><span><b>{{ stats.live_auctions }} live auction{{ "" if stats.live_auctions == 1 else "s" }}</b><small>bidding now</small></span></div>
+      <div class="hero-chip c2"><span class="ci"><i class="bi bi-person-exclamation"></i></span><span><b>{{ stats.pending_approvals }} to approve</b><small>new farmers</small></span></div>
+    </div>
   </div>
   <div class="hero-stats">
     <div><div class="n" data-count="{{ stats.total_farmers }}">{{ stats.total_farmers }}</div><div class="l">Farmers</div></div>

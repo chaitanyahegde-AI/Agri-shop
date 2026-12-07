@@ -2,14 +2,19 @@
 {% from "partials/macros.html" import stat, status_badge, advice_box, supply_text, risk_text, empty %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<section class="hero-band"><div class="grid-bg"></div>
-  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-    <div><span class="eyebrow"><span class="pulse"></span> Your farm business today</span>
-      <h1>{{ greeting }}, <span class="grad-text">{{ current_user.name.split(' ')[0] }}</span></h1>
-      <p>Mandi prices, forecasts and your orders, all in one place.</p></div>
-    <div class="d-flex gap-2 flex-wrap">
-      <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-white"><i class="bi bi-plus-lg"></i> Add produce to sell</a>
-      <a href="{{ url_for('farmer.ai_insights') }}" class="btn btn-glass"><i class="bi bi-signpost-split"></i> Should I sell now?</a>
+<section class="hero-band hero-split"><div class="grid-bg"></div>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow pop" style="--d:.05s"><span class="pulse"></span> Your farm business today</span>
+      <h1 class="pop-words">{{ greeting }}, <span class="grad-text">{{ current_user.name.split(' ')[0] }}</span></h1>
+      <p class="pop" style="--d:.45s">Mandi prices, forecasts and your orders, all in one place.</p>
+      <div class="actions pop" style="--d:.6s"><a href="{{ url_for('farmer.add_produce') }}" class="btn btn-white"><i class="bi bi-plus-lg"></i> Add produce to sell</a>
+        <a href="{{ url_for('farmer.ai_insights') }}" class="btn btn-glass"><i class="bi bi-signpost-split"></i> Should I sell now?</a></div>
+    </div>
+    <div class="hero-visual">
+      <div class="frame"><img src="{{ url_for('static', filename=site_photo('farmer')) }}" alt=""></div>
+      <div class="hero-chip c1"><span class="ci"><i class="bi bi-graph-up-arrow"></i></span><span><b>Price forecast</b><small>next 4 weeks, every crop</small></span></div>
+      <div class="hero-chip c2"><span class="ci"><i class="bi bi-bag-check"></i></span><span><b>{{ stats.pending_orders }} new order{{ "" if stats.pending_orders == 1 else "s" }}</b><small>waiting for you</small></span></div>
     </div>
   </div>
   <div class="hero-stats">

@@ -117,6 +117,24 @@ AG.chartDefaults();
 
 // About-style motion on app pages: cards fade up as they scroll in, numbers count up
 (function () {
+  // welcome headline: each word pops in after the other (keeps inner spans such as the gradient name)
+  document.querySelectorAll('.pop-words').forEach(h => {
+    let i = 0;
+    const wrap = node => Array.from(node.childNodes).forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+          const w = document.createElement('span'); w.className = 'w'; w.textContent = t; w.style.animationDelay = (0.12 + i++ * 0.07) + 's'; frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && n.classList.contains('grad-text')) {
+        n.classList.add('w'); n.style.animationDelay = (0.12 + i++ * 0.07) + 's';
+      } else if (n.nodeType === 1) wrap(n);
+    });
+    wrap(h);
+  });
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('[data-count]').forEach(el => {
     const to = parseFloat(el.dataset.count) || 0, money = el.dataset.money !== undefined;
