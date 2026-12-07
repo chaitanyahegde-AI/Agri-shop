@@ -25,13 +25,18 @@ from ai_engine.decision_engine.selling_advisor import advise
 
 
 def price_prediction(crop, state, farmer_price=None, product_id=None, save=True):
-    from ai_engine.crops import NO_MANDI_PRICES
-    if crop in NO_MANDI_PRICES:              # e.g. coconut: mandis use different units -> say so, do not guess
-        raise ValueError(f"No mandi price forecast for {crop}. {NO_MANDI_PRICES[crop]}")
+    from ai_engine.crops import NO_MANDI_PRICES, PRICE_CROPS
+    from ai_engine.price_prediction.seasonal import predict_seasonal
     history = market_service.weekly_history(crop, state)
-    last = history[-1][0] if history else None
-    res = predict_price(crop, state, [(d, p, a) for d, p, a, _ in history],
-                        market_service.weather_rows(state, last))
+    if crop in NO_MANDI_PRICES or crop not in PRICE_CROPS:
+        # crops the trained model does not cover: simple seasonal-trend forecast on the stored prices
+        if not history:                      # e.g. coconut with real data only: mandis use different units
+            raise ValueError(f"No mandi price forecast for {crop}. {NO_MANDI_PRICES.get(crop, '')}".strip())
+        res = predict_seasonal(crop, state, [(d, p, a) for d, p, a, _ in history])
+    else:
+        last = history[-1][0] if history else None
+        res = predict_price(crop, state, [(d, p, a) for d, p, a, _ in history],
+                            market_service.weather_rows(state, last))
     if save:
         db.session.add(PricePrediction(
             product_id=product_id, crop=crop, location=state, current_price=res["market_price"],

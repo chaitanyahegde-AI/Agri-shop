@@ -2,19 +2,26 @@
 {% from "partials/macros.html" import stat, status_badge %}
 {% block title %}Admin Dashboard{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
-  <div><h1 class="page-title">Admin Dashboard</h1><p class="page-sub">Everything happening on Agri Shop: people, orders, market data and deliveries.</p></div>
-  <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-primary"><i class="bi bi-download"></i> Reports</a>
-</div>
+<section class="hero-band"><div class="grid-bg"></div>
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div><span class="eyebrow"><span class="pulse"></span> Admin · live overview</span>
+      <h1>Everything on <span class="grad-text">Agri Shop</span>, at a glance.</h1>
+      <p>People, orders, market data and deliveries, updated as they happen.</p></div>
+    <div class="d-flex gap-2 flex-wrap"><a href="{{ url_for('admin.reports') }}" class="btn btn-white"><i class="bi bi-download"></i> Reports</a>
+      <a href="{{ url_for('admin.ai_analytics') }}" class="btn btn-glass"><i class="bi bi-graph-up-arrow"></i> AI analytics</a></div>
+  </div>
+  <div class="hero-stats">
+    <div><div class="n" data-count="{{ stats.total_farmers }}">{{ stats.total_farmers }}</div><div class="l">Farmers</div></div>
+    <div><div class="n" data-count="{{ stats.total_customers }}">{{ stats.total_customers }}</div><div class="l">Customers</div></div>
+    <div><div class="n" data-count="{{ stats.orders }}">{{ stats.orders }}</div><div class="l">Orders</div></div>
+    <div><div class="n" data-count="{{ stats.revenue }}" data-money>{{ stats.revenue|inr }}</div><div class="l">Revenue (successful payments)</div></div>
+  </div>
+</section>
 <div class="row g-3 mb-4">
-  <div class="col-6 col-xl-3">{{ stat('person-badge', stats.total_farmers, 'Total Farmers') }}</div>
-  <div class="col-6 col-xl-3">{{ stat('people', stats.total_customers, 'Total Customers', 'blue') }}</div>
   <div class="col-6 col-xl-3">{{ stat('basket', stats.total_products, 'Products', 'brown', stats.active_listings ~ ' active listings') }}</div>
-  <div class="col-6 col-xl-3">{{ stat('receipt', stats.orders, 'Orders', 'green') }}</div>
-  <div class="col-6 col-xl-3">{{ stat('currency-rupee', stats.revenue|inr, 'Revenue (successful payments)', 'green') }}</div>
-  <div class="col-6 col-xl-3">{{ stat('person-exclamation', stats.pending_approvals, 'Pending Approvals', 'amber') }}</div>
-  <div class="col-6 col-xl-3">{{ stat('hammer', stats.live_auctions, 'Live Auctions', 'red') }}</div>
-  <div class="col-6 col-xl-3">{{ stat('truck', stats.deliveries, 'Active Deliveries', 'blue', stats.ai_predictions ~ ' AI predictions made') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('person-exclamation', stats.pending_approvals, 'Pending approvals', 'amber') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('hammer', stats.live_auctions, 'Live auctions', 'red') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('truck', stats.deliveries, 'Active deliveries', 'blue', stats.ai_predictions ~ ' AI predictions made') }}</div>
 </div>
 {% if pending %}
 <div class="card-soft mb-4" style="border-color:#FDE68A;background:#FFFBEB"><div class="card-header-x"><h5><i class="bi bi-person-exclamation"></i> Farmers awaiting approval</h5></div>
@@ -22,16 +29,16 @@
     <form method="post" action="{{ url_for('admin.user_status', uid=u.user_id) }}"><button name="action" value="approve" class="btn btn-primary btn-sm">Approve farmer</button></form></div>{% endfor %}</div>
 {% endif %}
 <div class="row g-4 mb-4">
-  <div class="col-xl-8"><div class="card-soft h-100"><h5 class="fw-bold">Revenue & orders</h5><div class="chart-box"><canvas id="rev"></canvas></div></div></div>
-  <div class="col-xl-4"><div class="card-soft h-100"><h5 class="fw-bold">Users</h5><div class="chart-box"><canvas id="users"></canvas></div></div></div>
+  <div class="col-xl-8"><div class="card-soft h-100"><h5 class="fw-bold mb-1">Revenue & orders</h5><div class="chart-sub">Money received each month (area) and number of orders (bars)</div><div class="chart-box"><canvas id="rev"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-soft h-100"><h5 class="fw-bold mb-1">Users</h5><div class="chart-sub">Who is on the platform</div><div class="chart-box"><canvas id="users"></canvas></div></div></div>
 </div>
 <div class="row g-4 mb-4">
-  <div class="col-xl-4"><div class="card-soft h-100"><h5 class="fw-bold">Popular crops (kg sold)</h5><div class="chart-box"><canvas id="crops"></canvas></div></div></div>
-  <div class="col-xl-4"><div class="card-soft h-100"><h5 class="fw-bold">Market supply outlooks</h5><div class="chart-box"><canvas id="demand"></canvas></div></div></div>
-  <div class="col-xl-4"><div class="card-soft h-100"><h5 class="fw-bold">Order status</h5><div class="chart-box"><canvas id="status"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-soft h-100"><h5 class="fw-bold mb-1">Popular crops</h5><div class="chart-sub">Kilograms sold, top crops</div><div class="chart-box"><canvas id="crops"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-soft h-100"><h5 class="fw-bold mb-1">Market supply outlooks</h5><div class="chart-sub">How many crop markets expect less, normal or more produce</div><div class="chart-box"><canvas id="demand"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-soft h-100"><h5 class="fw-bold mb-1">Order status</h5><div class="chart-sub">Where every order is right now</div><div class="chart-box"><canvas id="status"></canvas></div></div></div>
 </div>
 <div class="row g-4">
-  <div class="col-xl-8"><div class="card-soft h-100"><div class="card-header-x"><h5>Weekly mandi prices · Karnataka (₹/quintal)</h5></div><div class="chart-box"><canvas id="mkt"></canvas></div></div></div>
+  <div class="col-xl-8"><div class="card-soft h-100"><h5 class="fw-bold mb-1">Weekly mandi prices · Karnataka</h5><div class="chart-sub">Average ₹ per quintal, Tomato vs Onion</div><div class="chart-box"><canvas id="mkt"></canvas></div></div></div>
   <div class="col-xl-4"><div class="card-soft h-100"><h5 class="fw-bold">Price change in 4 weeks · Karnataka</h5>
     {% for m in overview %}<div class="d-flex justify-content-between py-1 border-bottom"><span>{{ m.crop }}</span><b class="trend-{{ m.trend }}">{% if m.change_pct is not none %}{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}%{% else %}-{% endif %}</b></div>{% endfor %}</div></div>
 </div>
@@ -42,17 +49,35 @@
 {% endblock %}
 {% block scripts %}
 <script>
-const c = {{ charts|tojson }}, pal = ['#14532D', '#16A34A', '#86EFAC', '#A16207', '#F59E0B', '#2563EB', '#CBD5E1'];
+const c = {{ charts|tojson }};
+const pal = ['#14532D', '#16A34A', '#4ADE80', '#A16207', '#F59E0B', '#2563EB', '#94A3B8', '#DC2626'];
+const nice = t => String(t).replace(/_/g, ' ').toLowerCase().replace(/^\w/, m => m.toUpperCase());
+const sum = a => a.reduce((x, y) => x + Number(y || 0), 0);
+const pctTip = { callbacks: { label: x => ` ${x.label}: ${Number(x.raw).toLocaleString('en-IN')} (${AG.pct(x)})` } };
 new Chart(document.getElementById('rev'), { data: { labels: c.months, datasets: [
-  { type: 'bar', label: 'Revenue (₹)', data: c.revenue, backgroundColor: '#16A34A', borderRadius: 6, yAxisID: 'y' },
-  { type: 'line', label: 'Orders', data: c.orders, borderColor: '#A16207', pointRadius: 3, yAxisID: 'y1' }] },
-  options: { scales: { y: { ticks: { callback: v => AG.inr(v) } }, y1: { position: 'right', grid: { display: false } }, x: { grid: { display: false } } } } });
-new Chart(document.getElementById('users'), { type: 'doughnut', data: { labels: c.users.map(x => x[0]), datasets: [{ data: c.users.map(x => x[1]), backgroundColor: pal }] }, options: { cutout: '62%', plugins: { legend: { position: 'bottom' } } } });
-new Chart(document.getElementById('crops'), { type: 'bar', data: { labels: c.crops.map(x => x[0]), datasets: [{ label: 'kg', data: c.crops.map(x => x[1]), backgroundColor: '#16A34A', borderRadius: 6 }] }, options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
-new Chart(document.getElementById('demand'), { type: 'bar', data: { labels: ['Less than usual', 'Normal', 'More than usual'], datasets: [{ data: c.demand, backgroundColor: ['#16A34A', '#CBD5E1', '#F59E0B'], borderRadius: 6 }] }, options: { plugins: { legend: { display: false } } } });
-new Chart(document.getElementById('status'), { type: 'pie', data: { labels: c.status.map(x => x[0]), datasets: [{ data: c.status.map(x => x[1]), backgroundColor: pal }] }, options: { plugins: { legend: { position: 'bottom' } } } });
+  { type: 'line', label: 'Revenue', data: c.revenue, borderColor: '#14532D', backgroundColor: AG.fade('#16A34A', .38, .02), fill: true, borderWidth: 2.5,
+    pointRadius: 4, pointBackgroundColor: '#fff', pointBorderWidth: 2, yAxisID: 'y', order: 1 },
+  { type: 'bar', label: 'Orders', data: c.orders, backgroundColor: 'rgba(161,98,7,.22)', hoverBackgroundColor: 'rgba(161,98,7,.45)', maxBarThickness: 28, yAxisID: 'y1', order: 2 }] },
+  options: { interaction: { mode: 'index', intersect: false },
+    plugins: { tooltip: { callbacks: { label: x => x.dataset.label === 'Revenue' ? ` Revenue: ${AG.inr(x.raw)}` : ` Orders: ${x.raw}` } } },
+    scales: { y: { beginAtZero: true, ticks: { callback: v => v >= 1e5 ? '₹' + (v / 1e5).toFixed(1) + 'L' : v >= 1e3 ? '₹' + Math.round(v / 1e3) + 'k' : '₹' + v } },
+      y1: { position: 'right', beginAtZero: true, grid: { display: false }, ticks: { precision: 0 }, title: { display: true, text: 'Orders' } }, x: { grid: { display: false } } } } });
+new Chart(document.getElementById('users'), { type: 'doughnut', data: { labels: c.users.map(x => nice(x[0]) + 's'), datasets: [{ data: c.users.map(x => x[1]), backgroundColor: ['#14532D', '#2563EB', '#F59E0B', '#94A3B8'], hoverOffset: 8 }] },
+  options: { cutout: '70%', plugins: { legend: { position: 'bottom' }, tooltip: pctTip, centerText: { value: sum(c.users.map(x => x[1])).toLocaleString('en-IN'), label: 'users' } } } });
+new Chart(document.getElementById('crops'), { type: 'bar', data: { labels: c.crops.map(x => x[0]), datasets: [{ label: 'kg sold', data: c.crops.map(x => x[1]),
+  backgroundColor: c.crops.map((_, i) => `rgba(22,163,74,${1 - i * 0.09})`), maxBarThickness: 22 }] },
+  options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: x => ` ${Number(x.raw).toLocaleString('en-IN')} kg sold` } } },
+    scales: { x: { ticks: { maxRotation: 0, maxTicksLimit: 5, callback: v => Number(v).toLocaleString('en-IN') + ' kg' } }, y: { grid: { display: false } } } } });
+new Chart(document.getElementById('demand'), { type: 'bar', data: { labels: ['Less than usual', 'Normal', 'More than usual'], datasets: [{ data: c.demand,
+  backgroundColor: ['#16A34A', '#CBD5E1', '#F59E0B'], maxBarThickness: 56 }] },
+  options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: x => ` ${x.raw} markets (${AG.pct(x)})`, footer: i => (i[0].dataIndex === 0 ? 'Less supply: prices tend to rise' : i[0].dataIndex === 2 ? 'More supply: prices tend to fall' : '') } } },
+    scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Crop markets' } }, x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false } } } } });
+new Chart(document.getElementById('status'), { type: 'doughnut', data: { labels: c.status.map(x => nice(x[0])), datasets: [{ data: c.status.map(x => x[1]), backgroundColor: pal, hoverOffset: 8 }] },
+  options: { cutout: '64%', plugins: { legend: { position: 'bottom' }, tooltip: pctTip, centerText: { value: sum(c.status.map(x => x[1])), label: 'orders' } } } });
 new Chart(document.getElementById('mkt'), { type: 'line', data: { labels: c.price_labels, datasets: [
-  { label: 'Tomato', data: c.tomato, borderColor: '#DC2626', pointRadius: 0 }, { label: 'Onion', data: c.onion, borderColor: '#A16207', pointRadius: 0 }] },
-  options: { interaction: { mode: 'index', intersect: false }, scales: { x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } } } } });
+  { label: 'Tomato', data: c.tomato, borderColor: '#DC2626', backgroundColor: AG.fade('#DC2626', .16, 0), fill: true, pointRadius: 0, borderWidth: 2.2 },
+  { label: 'Onion', data: c.onion, borderColor: '#A16207', backgroundColor: AG.fade('#A16207', .16, 0), fill: true, pointRadius: 0, borderWidth: 2.2 }] },
+  options: { interaction: { mode: 'index', intersect: false }, plugins: { tooltip: { callbacks: { label: x => ` ${x.dataset.label}: ${AG.inr(x.raw)} / quintal` } } },
+    scales: { y: { ticks: { callback: v => '₹' + Number(v).toLocaleString('en-IN') } }, x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } } } } });
 </script>
 {% endblock %}

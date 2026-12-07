@@ -21,6 +21,15 @@ CROP_CATEGORY = {"Tomato": "Vegetables", "Onion": "Vegetables", "Potato": "Veget
                                               "Green Peas", "Garlic", "Sweet Potato", "Coriander Leaves", "Spinach",
                                               "Methi Leaves"]},
                  **{c: "Flowers" for c in ["Marigold", "Jasmine", "Rose", "Chrysanthemum", "Crossandra", "Tuberose"]}}
+CATEGORY_ICON = {"Vegetables": "basket", "Fruits": "apple", "Grains": "flower2", "Pulses": "circle-square",
+                 "Spices": "fire", "Organic Produce": "tree", "Plantation Crops": "tree-fill", "Oilseeds": "droplet-half",
+                 "Commercial Crops": "building", "Flowers": "flower1"}
+
+
+def category_icon(name):
+    return CATEGORY_ICON.get(name, "basket")
+
+
 CATEGORY_ORDER = ["Vegetables", "Fruits", "Grains", "Pulses", "Spices", "Oilseeds", "Plantation Crops",
                   "Commercial Crops", "Flowers", "Organic Produce"]
 

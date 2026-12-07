@@ -312,6 +312,10 @@ def _crop_state(default_crop=None):
     return crop, state
 
 
+def chart_has(crop, state):
+    return bool(market_service.weekly_history(crop, state, 4))
+
+
 @bp.route("/market-prices")
 def market_prices():
     crop, state = _crop_state("Tomato")
@@ -335,7 +339,7 @@ def market_prices():
                            overview=shown,
                            fresh=market_service.freshness(crop, state),
                            chart=market_service.chart_data(crop, state, 104),
-                           no_data=NO_MANDI_PRICES.get(crop))
+                           no_data=NO_MANDI_PRICES.get(crop) if not chart_has(crop, state) else None)
 
 
 @bp.route("/ai/price")

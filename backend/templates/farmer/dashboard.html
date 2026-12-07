@@ -2,20 +2,23 @@
 {% from "partials/macros.html" import stat, status_badge, advice_box, supply_text, risk_text, empty %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
-  <div><h1 class="page-title">{{ greeting }}, {{ current_user.name.split(' ')[0] }}</h1><p class="page-sub">Here is your farm business today.</p></div>
-  <div class="d-flex gap-2 flex-wrap">
-    <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add produce to sell</a>
-    <a href="{{ url_for('farmer.ai_insights') }}" class="btn btn-outline-primary"><i class="bi bi-signpost-split"></i> Should I sell now?</a>
+<section class="hero-band"><div class="grid-bg"></div>
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div><span class="eyebrow"><span class="pulse"></span> Your farm business today</span>
+      <h1>{{ greeting }}, <span class="grad-text">{{ current_user.name.split(' ')[0] }}</span></h1>
+      <p>Mandi prices, forecasts and your orders, all in one place.</p></div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-white"><i class="bi bi-plus-lg"></i> Add produce to sell</a>
+      <a href="{{ url_for('farmer.ai_insights') }}" class="btn btn-glass"><i class="bi bi-signpost-split"></i> Should I sell now?</a>
+    </div>
   </div>
-</div>
-
-<div class="row g-3 mb-4">
-  <div class="col-6 col-xl-3"><a href="{{ url_for('farmer.produce') }}" class="text-reset">{{ stat('basket', stats.active_listings, 'Produce for sale', 'green') }}</a></div>
-  <div class="col-6 col-xl-3"><a href="{{ url_for('farmer.orders', status='PLACED') }}" class="text-reset">{{ stat('hourglass-split', stats.pending_orders, 'New orders to accept', 'amber') }}</a></div>
-  <div class="col-6 col-xl-3"><a href="{{ url_for('farmer.orders', status='DELIVERED') }}" class="text-reset">{{ stat('bag-check', stats.total_sales, 'Orders delivered', 'brown') }}</a></div>
-  <div class="col-6 col-xl-3"><a href="{{ url_for('farmer.earnings') }}" class="text-reset">{{ stat('wallet2', stats.earnings|inr, 'Money received', 'blue') }}</a></div>
-</div>
+  <div class="hero-stats">
+    <a href="{{ url_for('farmer.produce') }}" class="text-white text-decoration-none" style="background:rgba(4,20,11,.85);padding:1rem 1.25rem"><div class="n" data-count="{{ stats.active_listings }}">{{ stats.active_listings }}</div><div class="l">Produce for sale</div></a>
+    <a href="{{ url_for('farmer.orders', status='PLACED') }}" class="text-white text-decoration-none" style="background:rgba(4,20,11,.85);padding:1rem 1.25rem"><div class="n" data-count="{{ stats.pending_orders }}">{{ stats.pending_orders }}</div><div class="l">New orders to accept</div></a>
+    <a href="{{ url_for('farmer.orders', status='DELIVERED') }}" class="text-white text-decoration-none" style="background:rgba(4,20,11,.85);padding:1rem 1.25rem"><div class="n" data-count="{{ stats.total_sales }}">{{ stats.total_sales }}</div><div class="l">Orders delivered</div></a>
+    <a href="{{ url_for('farmer.earnings') }}" class="text-white text-decoration-none" style="background:rgba(4,20,11,.85);padding:1rem 1.25rem"><div class="n" data-count="{{ stats.earnings|round|int }}" data-money>{{ stats.earnings|inr }}</div><div class="l">Money received</div></a>
+  </div>
+</section>
 
 <div class="row g-4 mb-4">
   <div class="col-xl-8">

@@ -151,7 +151,7 @@ def categories():
             flash("Category already exists.", "warning")
         else:
             db.session.add(Category(name=name, description=request.form.get("description"),
-                                    icon=request.form.get("icon") or "🌱"))
+                                    icon=request.form.get("icon") or "basket"))
             db.session.commit()
             flash("Category added.", "success")
         return redirect(url_for("admin.categories"))

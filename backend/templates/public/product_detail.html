@@ -60,14 +60,14 @@
     <div class="card-header-x"><h5>Reviews</h5></div>
     {% if can_review %}
     <form method="post" action="{{ url_for('customer.review', pid=p.product_id) }}" class="mb-4 p-3 rounded-3" style="background:var(--bg);border:1px solid var(--line)">
-      <div class="row g-2 align-items-end"><div class="col-md-2"><label class="form-label">Rating</label><select class="form-select" name="rating">{% for r in [5,4,3,2,1] %}<option value="{{ r }}">{{ '★' * r }}</option>{% endfor %}</select></div>
+      <div class="row g-2 align-items-end"><div class="col-md-2"><label class="form-label">Rating</label><select class="form-select" name="rating">{% for r in [5,4,3,2,1] %}<option value="{{ r }}">{{ r }} star{{ 's' if r > 1 }}</option>{% endfor %}</select></div>
       <div class="col-md-8"><label class="form-label">Comment</label><input class="form-control" name="comment" maxlength="500" placeholder="How was the produce?"></div>
       <div class="col-md-2"><button class="btn btn-primary w-100">Submit</button></div></div>
     </form>
     {% endif %}
     {% for r in reviews %}
     <div class="py-3 border-bottom"><div class="d-flex justify-content-between"><b>{{ r.customer.user.name }}</b><span class="small text-muted">{{ r.created_at.strftime('%d %b %Y') }}</span></div>
-      <div class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</div><div class="text-muted">{{ r.comment }}</div></div>
+      <div class="stars">{% for i in range(5) %}<i class="bi bi-star{{ '-fill' if i < r.rating }}"></i>{% endfor %}</div><div class="text-muted">{{ r.comment }}</div></div>
     {% else %}<div class="text-muted">No reviews yet.</div>{% endfor %}
   </div>
 

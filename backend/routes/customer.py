@@ -46,7 +46,25 @@ def recommended_products(limit=8):
 def dashboard():
     orders = Order.query.filter_by(customer_id=g.customer.customer_id).order_by(Order.created_at.desc())
     live = Auction.query.filter_by(status="LIVE").order_by(Auction.end_time).limit(3).all()
-    return render_template("customer/dashboard.html", recs=recommended_products(4),
+    # spending per month (last 6 months, cancelled/rejected orders left out) and what the buyer buys most
+    from datetime import date
+    today = date.today()
+    months = [date(today.year + (today.month - 1 - i) // 12, (today.month - 1 - i) % 12 + 1, 1) for i in range(5, -1, -1)]
+    spend, kinds, saved = {m: 0.0 for m in months}, defaultdict(float), 0.0
+    for o in orders.filter(Order.status.notin_(["REJECTED", "CANCELLED"])).all():
+        m = date(o.created_at.year, o.created_at.month, 1)
+        if m in spend:
+            spend[m] += o.total
+        for it in o.items:
+            cat = it.product.category.name if it.product and it.product.category else "Other"
+            kinds[cat] += it.line_total
+    top = sorted(kinds.items(), key=lambda x: -x[1])
+    if len(top) > 5:
+        top = top[:5] + [("Other", sum(v for _, v in top[5:]))]
+    charts = {"months": [m.strftime("%b") for m in months], "spend": [round(spend[m]) for m in months],
+              "kinds": [[k, round(v)] for k, v in top]}
+    return render_template("customer/dashboard.html", recs=recommended_products(4), charts=charts,
+                           total_spent=sum(kinds.values()),
                            orders=orders.limit(5).all(), orders_count=orders.count(),
                            active_count=orders.filter(Order.status.notin_(["DELIVERED", "REJECTED", "CANCELLED"])).count(),
                            cart_count=CartItem.query.filter_by(customer_id=g.customer.customer_id).count(),

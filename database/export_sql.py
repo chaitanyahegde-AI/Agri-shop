@@ -81,7 +81,10 @@ def main():
                 "-- This file is large: in MySQL Workbench use  File > Run SQL Script...  (do not open it in the editor).",
                 "USE agri_shop;", "SET NAMES utf8mb4;", "SET FOREIGN_KEY_CHECKS = 0;", "SET autocommit = 0;", ""]
         for t in tables:
-            rows = db.session.execute(t.select()).fetchall()
+            q = t.select()
+            if "source" in t.c:  # sample prices are made by the app at start-up; they don't belong in the file
+                q = q.where((t.c.source != "sample") | t.c.source.is_(None))
+            rows = db.session.execute(q).fetchall()
             if not rows:
                 continue
             cols = ", ".join(f"`{c.name}`" for c in t.columns)

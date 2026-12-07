@@ -6,7 +6,7 @@
 |---|---|
 | `check_connection.py` | `python database/check_connection.py` tests your `.env` settings, the connection, the tables, and insert / read / update / delete and the safety rules. It changes nothing. Add `--create` to create the empty database. |
 | `create_app_user.sql` | (Recommended) Creates a MySQL account `agri_app` that can only use `agri_shop`. Change the password inside, then run it as root. |
-| `schema.sql` | Creates the `agri_shop` database and its 25 tables with keys, relationships, rules and indexes. ⚠️ Running it again deletes the tables and their data. |
+| `schema.sql` | Creates the `agri_shop` database and its 25 tables with keys, relationships, rules and indexes. Running it again deletes the tables and their data. |
 | `seed.sql` | Real data (weekly Agmarknet prices, NASA weather) + sample accounts. About 9 MB: in Workbench use **File → Run SQL Script…** |
 | `export_sql.py` | Regenerates `schema.sql` and `seed.sql` from the Python models (for developers). |
 

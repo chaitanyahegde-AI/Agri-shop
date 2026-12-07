@@ -6,7 +6,7 @@
   {% if weather.current %}
   {% set c = weather.current.condition|lower %}
   <div class="d-flex align-items-center gap-3 mb-3">
-    <div class="fs-1" aria-hidden="true">{{ '⛈️' if 'thunder' in c else ('🌧️' if 'rain' in c or 'drizzle' in c or 'shower' in c else ('☁️' if 'overcast' in c or 'cloud' in c or 'fog' in c else '☀️')) }}</div>
+    <div class="stat-ico ico-blue" style="width:56px;height:56px;font-size:1.6rem" aria-hidden="true"><i class="bi bi-{{ 'cloud-lightning-rain' if 'thunder' in c else ('cloud-rain' if 'rain' in c or 'drizzle' in c or 'shower' in c else ('cloud' if 'overcast' in c or 'cloud' in c or 'fog' in c else 'sun')) }}"></i></div>
     <div><div class="stat-val">{{ weather.current.temperature|round(1) }}°C</div>
       <div class="text-muted">{{ 'Now' if weather.live else 'Last recorded day (' ~ (weather.recorded_date|datefmt) ~ ')' }} · {{ weather.current.condition }}</div></div>
     <div class="ms-auto text-end"><div><i class="bi bi-droplet"></i> Humidity {{ weather.current.humidity|round|int }}%</div><div><i class="bi bi-cloud-rain"></i> Rain {{ weather.current.rainfall_mm|round(1) }} mm</div></div>

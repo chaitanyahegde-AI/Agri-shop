@@ -28,7 +28,7 @@ This guide assumes you have **never used MySQL before**. Follow the parts in ord
 
 Use **MySQL 8.4 LTS** (the long-term-support version). MySQL 8.0 and 9.x also work.
 
-> ✍️ **Write down the root password** you choose during installation. You will need it several times.
+> **Write down the root password** you choose during installation. You will need it several times.
 > "root" is MySQL's main administrator account.
 
 ### Windows 10 / 11
@@ -49,7 +49,7 @@ Use **MySQL 8.4 LTS** (the long-term-support version). MySQL 8.0 and 9.x also wo
    If the installer says **Visual C++ Redistributable** is missing, install it from the link it shows,
    then run the Workbench installer again.
 
-✅ **Check:** press **Win + R**, type `services.msc`, and press Enter. Find **MySQL84** (or MySQL80) in the
+**Check:** press **Win + R**, type `services.msc`, and press Enter. Find **MySQL84** (or MySQL80) in the
 list. Its status should be **Running**.
 
 ### macOS
@@ -62,7 +62,7 @@ list. Its status should be **Running**.
 3. Install **MySQL Workbench** from <https://dev.mysql.com/downloads/workbench/>: open the `.dmg` and drag
    **MySQLWorkbench** into **Applications**.
 
-✅ **Check:** open **System Settings → MySQL** (at the bottom of the list). It should say the server is **running**.
+**Check:** open **System Settings → MySQL** (at the bottom of the list). It should say the server is **running**.
 
 (Homebrew alternative: `brew install mysql@8.4`, then `brew services start mysql@8.4`, then
 `mysql_secure_installation` to set the root password.)
@@ -97,7 +97,7 @@ so on Linux you **must** do Part C. Run the script with `sudo mysql < database/c
 > If Workbench shows a **"Connection Warning: Incompatible/nonstandard server version"** message, click
 > **Continue Anyway**. It happens when Workbench is older than the server, and it is harmless.
 
-✅ **Check:** type `SELECT VERSION();` in the query window and click the ⚡ (lightning) button.
+**Check:** type `SELECT VERSION();` in the query window and click the lightning (Execute) button.
 You should see a version number such as `8.4.x`.
 
 ---
@@ -111,7 +111,7 @@ would still be protected.
 1. In Workbench, go to **File → Open SQL Script…** and choose `database/create_app_user.sql` from this project.
 2. In the line `IDENTIFIED BY 'Change-This-Password-1'`, replace `Change-This-Password-1` with **your own
    password**. Keep the quotes. Use at least 8 characters with letters, a number and a symbol.
-3. Click ⚡ to run the script. It creates the empty database `agri_shop` and the user `agri_app`,
+3. Click the lightning (Execute) button to run the script. It creates the empty database `agri_shop` and the user `agri_app`,
    and allows `agri_app` to use **only** `agri_shop`.
 4. Close the script **without saving**, so your password does not stay in the file.
 
@@ -172,9 +172,9 @@ This takes about 10 seconds. On every later start it only checks; it never delet
 
 ### Way 2: run the SQL files in Workbench
 
-1. **File → Open SQL Script…** → choose `database/schema.sql` → click ⚡.
+1. **File → Open SQL Script…** → choose `database/schema.sql` → click the lightning (Execute) button.
    This creates the `agri_shop` database and its 25 empty tables.
-   ⚠️ Running `schema.sql` again **deletes** all `agri_shop` tables and their data.
+   Running `schema.sql` again **deletes** all `agri_shop` tables and their data.
 2. **File → Run SQL Script…** (*Run*, not *Open*: the file is about 9 MB, too big for the editor) →
    choose `database/seed.sql` → click **Run**. This loads the same real data and sample accounts as Way 1.
 3. In the **Schemas** panel, right-click → **Refresh All**. You should see **agri_shop** with 25 tables.
@@ -241,7 +241,7 @@ If your password contains special characters, write them with URL codes: `#` →
 In the **Schemas** panel, open **agri_shop → Tables**. To see a table's contents, right-click it, for example
 `market_prices`, and choose **Select Rows – Limit 1000**.
 
-Some useful queries. Paste one into the query window and click ⚡.
+Some useful queries. Paste one into the query window and click the lightning (Execute) button.
 
 ```sql
 USE agri_shop;
@@ -367,7 +367,7 @@ Command line: `mysqldump -u root -p agri_shop > agri_shop_backup.sql`
 **Restore.** In Workbench, go to **Server → Data Import → Import from Self-Contained File**.
 Command line: `mysql -u root -p agri_shop < agri_shop_backup.sql`
 
-**Start again with fresh sample data** (⚠️ deletes everything in `agri_shop`): `python backend/seed.py --reset`
+**Start again with fresh sample data** (deletes everything in `agri_shop`): `python backend/seed.py --reset`
 
 **Reload only the market prices and weather from `datasets/`:** `python backend/seed.py --load-market-data`
 

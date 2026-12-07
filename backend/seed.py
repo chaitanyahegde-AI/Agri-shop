@@ -33,14 +33,14 @@ from models import (User, Farmer, Customer, Admin, Category, Product, Order, Ord
 random.seed(7)
 NOW = datetime.now().replace(microsecond=0)
 
-CATEGORIES = [("Vegetables", "Tomato, onion, beans, brinjal, gourds, leafy greens and more", "🥬"), ("Fruits", "Seasonal fruits", "🍎"),
-              ("Grains", "Rice, wheat, maize and millets", "🌾"), ("Pulses", "Dal and legumes", "🫘"),
-              ("Spices", "Chilli, turmeric, pepper, ginger and more", "🌶️"),
-              ("Organic Produce", "Certified / natural farming", "🌿"),
-              ("Plantation Crops", "Arecanut, coconut, copra and coffee", "🌴"),
-              ("Oilseeds", "Groundnut and other oilseeds", "🥜"),
-              ("Commercial Crops", "Cotton and jaggery", "🏭"),
-              ("Flowers", "Marigold, jasmine, rose, chrysanthemum and more", "💐")]
+CATEGORIES = [("Vegetables", "Tomato, onion, beans, brinjal, gourds, leafy greens and more", "basket"), ("Fruits", "Seasonal fruits", "apple"),
+              ("Grains", "Rice, wheat, maize and millets", "flower2"), ("Pulses", "Dal and legumes", "circle"),
+              ("Spices", "Chilli, turmeric, pepper, ginger and more", "fire"),
+              ("Organic Produce", "Certified / natural farming", "tree"),
+              ("Plantation Crops", "Arecanut, coconut, copra and coffee", "tree-fill"),
+              ("Oilseeds", "Groundnut and other oilseeds", "droplet"),
+              ("Commercial Crops", "Cotton and jaggery", "building"),
+              ("Flowers", "Marigold, jasmine, rose, chrysanthemum and more", "flower1")]
 SETTINGS = [("platform_name", "Agri Shop", "Name shown across the app"),
             ("delivery_charge", "49", "Base delivery charge per farmer shipment (Rs)"),
             ("free_delivery_above", "1000", "Free delivery when a shipment is above this amount (Rs)..."),

@@ -1,4 +1,4 @@
-# 🌱 Agri Shop — sell directly, sell at the right time
+# Agri Shop — sell directly, sell at the right time
 
 Agri Shop is a website where **farmers sell their produce directly to customers, retailers and wholesalers**,
 and get **honest market help**:
@@ -59,7 +59,7 @@ the `.env` file, and testing.
 ### Step 1 — Install (one time)
 
 1. **Python 3.11, 3.12 or 3.13** from <https://www.python.org/downloads/>.
-   ⚠️ On Windows, tick **"Add Python to PATH"** on the first installer screen.
+   **Note:** On Windows, tick **"Add Python to PATH"** on the first installer screen.
 2. **MySQL 8.4 LTS + MySQL Workbench**. See [Database guide → Part A](docs/DATABASE.md#part-a--install-mysql-server-and-mysql-workbench).
    **Write down the root password** you choose.
 
@@ -255,7 +255,7 @@ They use a temporary SQLite file. To run them on MySQL, see [docs/DATABASE.md �
 | Port 5000 already in use | In `.env`, set `PORT=5050`, then open <http://localhost:5050>. |
 | "Prices for … were last updated on …" | That crop has no recent mandi prices. Add newer prices (Admin → Market Data). |
 | Weather says the live forecast could not be reached | The live forecast needs internet. The app shows the last recorded day instead. |
-| Start again with fresh sample data | `python backend/seed.py --reset` (⚠️ deletes all data) |
+| Start again with fresh sample data | `python backend/seed.py --reset` (deletes all data) |
 
 ---
 
@@ -280,6 +280,8 @@ They use a temporary SQLite file. To run them on MySQL, see [docs/DATABASE.md �
 - **Leaf photos:** PlantVillage, Hughes & Salathé (2015).
 - **Places (for distances):** GeoNames (geonames.org, CC BY 4.0) via the cities.json project; Census 2011 district
   boundaries from DataMeet India (MIT licence).
+- **Crop photos:** Wikimedia Commons contributors (CC BY, CC BY-SA and public domain). The photographer and licence
+  of every photo are listed in [docs/PHOTO_CREDITS.txt](docs/PHOTO_CREDITS.txt).
 - **Font:** Inter by Rasmus Andersson (SIL Open Font License, stored in `backend/static/vendor/inter`).
 - Help for farmers: **Kisan Call Centre 1800-180-1551** (free) · your local Krishi Vigyan Kendra (KVK).
 

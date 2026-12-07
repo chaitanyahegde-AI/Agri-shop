@@ -2,15 +2,27 @@
 {% from "partials/macros.html" import stat, status_badge, product_card, empty %}
 {% block title %}My Dashboard{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
-  <div><h1 class="page-title">Hello, {{ current_user.name.split(' ')[0] }} 👋</h1><p class="page-sub">Fresh produce, straight from the farm.</p></div>
-  <a href="{{ url_for('public.marketplace') }}" class="btn btn-primary"><i class="bi bi-shop"></i> Browse marketplace</a>
+<section class="hero-band"><div class="grid-bg"></div>
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div><span class="eyebrow"><span class="pulse"></span> Fresh from the farm</span>
+      <h1>Hello, <span class="grad-text">{{ current_user.name.split(' ')[0] }}</span></h1>
+      <p>Buy straight from farmers. Fair prices for them, fresher food for you.</p></div>
+    <div class="d-flex gap-2 flex-wrap"><a href="{{ url_for('public.marketplace') }}" class="btn btn-white"><i class="bi bi-shop"></i> Browse marketplace</a>
+      <a href="{{ url_for('customer.cart') }}" class="btn btn-glass"><i class="bi bi-cart3"></i> Cart ({{ cart_count }})</a></div>
+  </div>
+  <div class="hero-stats">
+    <div><div class="n" data-count="{{ orders_count }}">{{ orders_count }}</div><div class="l">Total orders</div></div>
+    <div><div class="n" data-count="{{ active_count }}">{{ active_count }}</div><div class="l">On the way</div></div>
+    <div><div class="n" data-count="{{ cart_count }}">{{ cart_count }}</div><div class="l">Items in cart</div></div>
+    <div><div class="n" data-count="{{ total_spent|round|int }}" data-money>{{ total_spent|inr }}</div><div class="l">Spent with farmers</div></div>
+  </div>
+</section>
+{% if orders_count %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-8"><div class="card-soft h-100"><h5 class="fw-bold mb-1">Your spending</h5><div class="chart-sub">Money paid to farmers each month (last 6 months)</div><div class="chart-box sm"><canvas id="spend"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card-soft h-100"><h5 class="fw-bold mb-1">What you buy</h5><div class="chart-sub">Share of spending by category</div><div class="chart-box sm"><canvas id="kinds"></canvas></div></div></div>
 </div>
-<div class="row g-3 mb-4">
-  <div class="col-md-4">{{ stat('box-seam', orders_count, 'Total orders') }}</div>
-  <div class="col-md-4">{{ stat('truck', active_count, 'Active orders', 'blue') }}</div>
-  <div class="col-md-4">{{ stat('cart3', cart_count, 'Items in cart', 'brown') }}</div>
-</div>
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-3"><h4 class="fw-bold mb-0"><i class="bi bi-stars text-success"></i> Recommended For You</h4><a href="{{ url_for('customer.recommendations') }}" class="small">See all</a></div>
 <div class="row g-4 mb-4">{% for p, score, reason in recs %}<div class="col-sm-6 col-xl-3"><div class="small text-success fw-semibold mb-1"><i class="bi bi-magic"></i> {{ reason }}</div>{{ product_card(p) }}</div>{% endfor %}</div>
 <div class="row g-4 mt-2">
@@ -24,4 +36,21 @@
     {% else %}<div class="text-muted small">No live auctions.</div>{% endfor %}
     <a href="{{ url_for('auction.list_auctions') }}" class="btn btn-outline-primary btn-sm mt-3 w-100">View auctions</a></div></div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const c = {{ charts|tojson }};
+if (document.getElementById('spend')) {
+  new Chart(document.getElementById('spend'), { type: 'line', data: { labels: c.months, datasets: [{ label: 'Spent', data: c.spend, borderColor: '#14532D',
+    backgroundColor: AG.fade('#16A34A', .35, .02), fill: true, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderWidth: 2 }] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: x => ' ' + AG.inr(x.raw) } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => AG.inr(v) } }, x: { grid: { display: false } } } } });
+  const k = c.kinds.length ? c.kinds : [['No purchases yet', 1]];
+  new Chart(document.getElementById('kinds'), { type: 'doughnut', data: { labels: k.map(x => x[0]), datasets: [{ data: k.map(x => x[1]),
+    backgroundColor: ['#14532D', '#16A34A', '#4ADE80', '#A16207', '#F59E0B', '#94A3B8'], hoverOffset: 8 }] },
+    options: { cutout: '68%', plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: x => ` ${x.label}: ${AG.inr(x.raw)} (${AG.pct(x)})` } },
+      centerText: { value: c.kinds.length, label: c.kinds.length === 1 ? 'category' : 'categories' } } } });
+}
+</script>
 {% endblock %}

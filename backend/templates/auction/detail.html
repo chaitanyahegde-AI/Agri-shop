@@ -16,7 +16,7 @@
       </div>
       <div class="text-center my-4"><div class="small-caps">{{ 'Time remaining' if a.status=='LIVE' else ('Starts in' if a.status=='SCHEDULED' else 'Auction ended') }}</div>
         <div class="countdown" id="cd" data-end="{{ (a.end_time if a.status != 'SCHEDULED' else a.start_time).isoformat() }}">{{ '00:00:00' if a.status=='CLOSED' else '--:--:--' }}</div>
-        {% if a.status=='CLOSED' and a.winner_customer_id %}<div class="mt-2 badge-soft b-green">🏆 Won by Buyer #{{ a.winner_customer_id }} at {{ a.current_price|inr }}/q</div>{% endif %}</div>
+        {% if a.status=='CLOSED' and a.winner_customer_id %}<div class="mt-2 badge-soft b-green"><i class="bi bi-trophy"></i> Won by Buyer #{{ a.winner_customer_id }} at {{ a.current_price|inr }}/q</div>{% endif %}</div>
       {% if current_user.role == 'customer' and a.status == 'LIVE' %}
       <form id="bidForm" method="post" class="d-flex gap-2">
         <div class="input-group"><span class="input-group-text">₹</span><input type="number" name="amount" id="amt" class="form-control form-control-lg" min="{{ (a.current_price + (a.min_increment if top else 0))|int }}" value="{{ (a.current_price + a.min_increment)|int }}" required><span class="input-group-text">/quintal</span></div>

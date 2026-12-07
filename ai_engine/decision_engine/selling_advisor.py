@@ -4,7 +4,7 @@ AI Selling Recommendation = price forecast (XGBoost) + market arrivals (Random F
 
 Output:  SELL NOW  |  WAIT (1 / 2 / 4 weeks)  |  CONSIDER AUCTION   - with reasons in simple language.
 """
-from ai_engine.crops import PERISHABLE
+from ai_engine.crops import PERISHABLE, FLOWERS, LEAFY_GREENS
 
 # approximate value lost per week of storage on a farm (weight loss, spoilage, quality drop)
 STORAGE_LOSS_PER_WEEK = {"Tomato": 0.06, "Banana": 0.05, "Mango": 0.05, "Onion": 0.015, "Potato": 0.01,
@@ -19,8 +19,11 @@ STORAGE_LOSS_PER_WEEK = {"Tomato": 0.06, "Banana": 0.05, "Mango": 0.05, "Onion":
                          "Beetroot": 0.03, "Radish": 0.05, "Bottle Gourd": 0.04, "Sweet Potato": 0.02,
                          "Pumpkin": 0.01, "Garlic": 0.005}
 # fresh vegetables cannot wait for a 2- or 4-week forecast; pumpkin and garlic store well
+# flowers and leafy greens wilt within a day or two: they must be sold now
+STORAGE_LOSS_PER_WEEK.update({c: 0.6 for c in FLOWERS + LEAFY_GREENS})
 MAX_WAIT_WEEKS = {"Tomato": 1, "Banana": 1, "Mango": 1, "Onion": 4, "Potato": 4,
-                  **{c: 1 for c in PERISHABLE if c not in ("Onion", "Potato", "Sweet Potato")}, "Sweet Potato": 2}
+                  **{c: 1 for c in PERISHABLE if c not in ("Onion", "Potato", "Sweet Potato")}, "Sweet Potato": 2,
+                  **{c: 0 for c in FLOWERS + LEAFY_GREENS}}
 
 
 def advise(crop, farmer_price, market_price, forecast, supply_level=None, weather_risk="LOW",

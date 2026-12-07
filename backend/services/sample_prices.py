@@ -64,7 +64,7 @@ def fill():
             continue
         hist = (MarketPrice.query.filter_by(crop=crop, location=state, market=STATE_MARKET)
                 .order_by(MarketPrice.date).all())
-        if len(hist) < 8:
+        if not hist:
             continue
         rng = _rng(crop, state)
         prices = [h.price for h in hist]
@@ -113,6 +113,60 @@ def fill():
                                  arrivals_tonnes=round(ma * rng.uniform(0.7, 1.3), 1) if ma else None,
                                  n_markets=None, date=wk, source=SAMPLE))
             wk += timedelta(weeks=1)
+    for i in range(0, len(rows), 2000):
+        db.session.bulk_insert_mappings(MarketPrice, rows[i:i + 2000])
+    db.session.commit()
+    return len(rows)
+
+
+# Typical price (Rs per quintal) for crops that have no mandi series at all; used only for demo sample data.
+TYPICAL = {"Coconut": 3800, "Coffee": 32000, "Cardamom": 240000, "Marigold": 4500, "Jasmine": 42000,
+           "Rose": 11000, "Chrysanthemum": 8000, "Crossandra": 52000, "Tuberose": 16000,
+           "Coriander Leaves": 3200, "Spinach": 2200, "Methi Leaves": 2600}
+VOLATILE = {"Marigold", "Jasmine", "Rose", "Chrysanthemum", "Crossandra", "Tuberose",
+            "Coriander Leaves", "Spinach", "Methi Leaves"}
+
+
+def fill_missing(weeks=156):
+    """Demo: gives every crop sold on Agri Shop a 3-year sample price series in every state where it has none,
+    so every crop shows a chart and a forecast. Level: the crop's own prices in other states, else TYPICAL."""
+    from utils.helpers import CROP_CATEGORY, STATES
+    end = last_week()
+    have = set(db.session.query(MarketPrice.crop, MarketPrice.location).filter(
+        MarketPrice.market == STATE_MARKET).distinct().all())
+    rows = []
+    for crop in CROP_CATEGORY:
+        for state in STATES:
+            if (crop, state) in have:
+                continue
+            other = [p for (p,) in db.session.query(MarketPrice.price).filter(
+                MarketPrice.crop == crop, MarketPrice.market == STATE_MARKET,
+                MarketPrice.date > end - timedelta(weeks=26)).all()]
+            base = sorted(other)[len(other) // 2] if other else TYPICAL.get(crop)
+            if not base:
+                continue
+            rng = _rng("missing", crop, state)
+            base *= rng.uniform(0.92, 1.08)                      # states differ a little
+            sigma = 0.09 if crop in VOLATILE else 0.035
+            amp = 0.25 if crop in VOLATILE else 0.10
+            phase = rng.uniform(0, 52)
+            mandis = (db.session.query(MarketPrice.market, MarketPrice.district)
+                      .filter(MarketPrice.location == state, MarketPrice.market != STATE_MARKET,
+                              MarketPrice.source != SAMPLE)
+                      .group_by(MarketPrice.market, MarketPrice.district)
+                      .order_by(func.count().desc()).limit(5).all())
+            ratios = [rng.uniform(0.9, 1.1) for _ in mandis]
+            p = base
+            for i in range(weeks, -1, -1):
+                wk = end - timedelta(weeks=i)
+                season = 1 + amp * math.sin(2 * math.pi * (wk.isocalendar()[1] - phase) / 52)
+                p = p * math.exp(0.15 * math.log(base * season / p) + rng.gauss(0, sigma))
+                rows.append(dict(crop=crop, market=STATE_MARKET, district=None, location=state, price=round(p),
+                                 arrivals_tonnes=None, n_markets=len(mandis) or 1, date=wk, source=SAMPLE))
+                for (m, dist), r in zip(mandis, ratios):
+                    rows.append(dict(crop=crop, market=m, district=dist, location=state,
+                                     price=round(p * r * rng.uniform(0.96, 1.04)), arrivals_tonnes=None,
+                                     n_markets=None, date=wk, source=SAMPLE))
     for i in range(0, len(rows), 2000):
         db.session.bulk_insert_mappings(MarketPrice, rows[i:i + 2000])
     db.session.commit()

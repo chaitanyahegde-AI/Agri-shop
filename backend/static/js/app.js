@@ -29,6 +29,30 @@ const AG = {
   postJSON(url, body) {
     return AG.api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   },
+  // vertical gradient fill for area/bar charts
+  fade(hex, a1 = .35, a2 = 0) {
+    const rgb = hex.match(/\w\w/g).map(x => parseInt(x, 16)).join(',');
+    return ctx => {
+      const { chart } = ctx, area = chart.chartArea;
+      if (!area) return `rgba(${rgb},${a1})`;
+      const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+      g.addColorStop(0, `rgba(${rgb},${a1})`); g.addColorStop(1, `rgba(${rgb},${a2})`);
+      return g;
+    };
+  },
+  // text in the middle of a doughnut: options.plugins.centerText = {value, label}
+  centerPlugin: {
+    id: 'centerText',
+    afterDraw(chart, _a, o) {
+      if (!o || o.value === undefined) return;
+      const m = chart.getDatasetMeta(0).data[0]; if (!m) return;
+      const { ctx } = chart; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#0F172A'; ctx.font = '700 22px Inter, system-ui, sans-serif'; ctx.fillText(o.value, m.x, m.y - 8);
+      ctx.fillStyle = '#64748B'; ctx.font = '500 11px Inter, system-ui, sans-serif'; ctx.fillText(o.label || '', m.x, m.y + 12);
+      ctx.restore();
+    }
+  },
+  pct(ctx) { const t = ctx.dataset.data.reduce((a, b) => a + Number(b || 0), 0); return t ? Math.round(ctx.raw * 100 / t) + '%' : ''; },
   chartDefaults() {
     if (!window.Chart) return;
     Chart.defaults.font.family = '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
@@ -45,12 +69,21 @@ const AG = {
     Chart.defaults.scale.grid.color = '#F1F5F9';
     Chart.defaults.elements.line.tension = .25;
     Chart.defaults.maintainAspectRatio = false;
-    Chart.defaults.animation = false;
+    Chart.defaults.animation.duration = 700;
+    Chart.defaults.animation.easing = 'easeOutQuart';
+    Chart.defaults.plugins.tooltip.cornerRadius = 10;
+    Chart.defaults.plugins.tooltip.titleFont = { weight: '600' };
+    Chart.defaults.plugins.legend.labels.padding = 14;
+    Chart.defaults.elements.bar.borderRadius = 6;
+    Chart.defaults.elements.arc.borderWidth = 2;
+    Chart.defaults.elements.arc.borderColor = '#fff';
+    Chart.defaults.elements.point.hoverRadius = 5;
+    Chart.register(AG.centerPlugin);
   },
   // Weekly mandi price + forecast with the likely range (shaded).  d = {labels, prices, forecast?, low?, high?}
   forecastChart(canvas, d) {
     if (!canvas || !d || !d.labels || !d.labels.length) return null;
-    const sets = [{ label: 'Mandi price (₹/quintal)', data: d.prices, borderColor: AG.dark, backgroundColor: AG.dark,
+    const sets = [{ label: 'Mandi price (₹/quintal)', data: d.prices, borderColor: AG.dark, backgroundColor: AG.fade('#14532D', .18, 0), fill: 'start',
       pointRadius: 0, pointHoverRadius: 4, borderWidth: 2.5, spanGaps: true, order: 1 }];
     if (d.forecast) {
       sets.push({ label: 'Likely range', data: d.high, borderColor: 'transparent', backgroundColor: 'rgba(22,163,74,.12)',
@@ -74,13 +107,29 @@ const AG = {
     if (!canvas || !d || !d.labels || !d.labels.length) return null;
     return new Chart(canvas, {
       type: 'bar', data: { labels: d.labels, datasets: [{ label: 'Produce reaching the mandis (tonnes per week)',
-        data: d.arrivals, backgroundColor: 'rgba(161,98,7,.45)', borderRadius: 3 }] },
+        data: d.arrivals, backgroundColor: AG.fade('#A16207', .7, .25), borderRadius: 3 }] },
       options: { plugins: { legend: { display: true } }, scales: { x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
         y: { ticks: { callback: v => Number(v).toLocaleString('en-IN') + ' t' } } } }
     });
   }
 };
 AG.chartDefaults();
+
+// About-style motion on app pages: cards fade up as they scroll in, numbers count up
+(function () {
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const to = parseFloat(el.dataset.count) || 0, money = el.dataset.money !== undefined;
+    const fmt = v => money ? AG.inr(v) : Math.round(v).toLocaleString('en-IN');
+    if (reduce || !to) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), dur = 1100;
+    (function step(t) { const k = Math.min(1, (t - t0) / dur); el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
+  });
+  if (reduce || !('IntersectionObserver' in window)) return;
+  const items = document.querySelectorAll('main.content .card, main.content .card-soft, main.content .ai-card');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' });
+  items.forEach((el, i) => { el.classList.add('reveal-on'); el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
+})();
 
 // real-time notifications (Socket.IO)
 if (window.io) {

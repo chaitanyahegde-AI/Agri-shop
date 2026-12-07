@@ -90,7 +90,7 @@ def create_app():
     for bp in (public.bp, auth.bp, farmer.bp, customer.bp, admin.bp, auction.bp, api.bp, ai_api.bp):
         app.register_blueprint(bp)
 
-    from utils.helpers import inr, datefmt, by_category, CROP_CATEGORY, crop_image, site_photo
+    from utils.helpers import inr, datefmt, by_category, CROP_CATEGORY, crop_image, site_photo, category_icon
     from utils.auth import current_user
     app.jinja_env.filters["inr"] = inr
     app.jinja_env.filters["datefmt"] = datefmt
@@ -98,6 +98,7 @@ def create_app():
     app.jinja_env.globals["crop_category"] = CROP_CATEGORY
     app.jinja_env.globals["crop_image"] = crop_image
     app.jinja_env.globals["site_photo"] = site_photo
+    app.jinja_env.globals["category_icon"] = category_icon
 
     @app.context_processor
     def inject():
@@ -161,7 +162,7 @@ def create_app():
                 load_market_data()
             if app.config["DEMO_MODE"]:
                 from services import sample_prices
-                n = sample_prices.fill()
+                n = sample_prices.fill() + sample_prices.fill_missing()
                 if n:
                     log.info("DEMO_MODE=true - added %s sample price rows up to last week (labelled 'sample').", n)
             if app.config["DEMO_MODE"] and User.query.filter_by(role="farmer").count() == 0:

@@ -57,9 +57,9 @@ Result: **924,645 weekly mandi rows** and **74,713 weekly state rows** (25 state
 
 | Crop | Recent enough for forecasts? |
 |---|---|
-| Tomato, Onion, Potato | ✅ all 5 states (Karnataka, Maharashtra, Tamil Nadu, Telangana, Andhra Pradesh) |
-| Rice, Wheat, Maize, Mango, Banana, Chilli, Turmeric, Copra, Black Pepper, Ginger, Groundnut, Ragi, Jowar, Tur, Cotton, Jaggery, and the 19 other vegetables (beans, brinjal, cabbage, …) | ❌ newest prices are from Aug 2026 or older. The app explains this and asks the admin to add newer prices. |
-| Arecanut | ❌ main-grade prices only up to Jun 2021 (Karnataka). Newer public records are by-product grades. |
+| Tomato, Onion, Potato | Yes: all 5 states (Karnataka, Maharashtra, Tamil Nadu, Telangana, Andhra Pradesh) |
+| Rice, Wheat, Maize, Mango, Banana, Chilli, Turmeric, Copra, Black Pepper, Ginger, Groundnut, Ragi, Jowar, Tur, Cotton, Jaggery, and the 19 other vegetables (beans, brinjal, cabbage, …) | No: newest prices are from Aug 2026 or older. The app explains this and asks the admin to add newer prices. |
+| Arecanut | No: main-grade prices only up to Jun 2021 (Karnataka). Newer public records are by-product grades. |
 | Flowers, leafy greens | — flower and leafy-green prices are rarely reported to Agmarknet for these states. Farmers can still list and sell them. |
 | Coconut, Coffee, Cardamom | — no mandi prices: coconuts are sold per nut / per 1,000 nuts (see Copra instead), coffee and cardamom through curing works and Spices Board auctions. Farmers can still list and sell them. |
 
