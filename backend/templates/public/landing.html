@@ -25,8 +25,8 @@
       </div>
       <div class="col-lg-6">
         <div class="lp-visual lp-duo">
-          <div class="frame"><img src="{{ url_for('static', filename=site_photo('home_farmer') or hero) }}" alt="A farmer relaxing on the veranda of his farmhouse"></div>
-          <div class="inset"><img src="{{ url_for('static', filename=crop_image('Arecanut')) }}" alt="Freshly harvested areca nuts"><span>Areca harvest</span></div>
+          <div class="frame"><img src="{{ url_for('static', filename=hero or site_photo('farmer')) }}" alt="Green farm fields"></div>
+          <div class="inset"><img src="{{ url_for('static', filename=site_photo('areca_pile') or crop_image('Arecanut')) }}" alt="Freshly harvested areca nuts"><span>Areca harvest</span></div>
           {% if top %}
           <div class="hero-chip c1"><img src="{{ url_for('static', filename=crop_image(top.crop)) }}" alt="" class="ci" style="object-fit:cover;padding:0"><span><b>{{ top.crop }} {{ top.price|inr }}</b><small>per quintal · {{ state }}{% if top.change_pct is not none %} · <span class="trend-{{ top.trend }}">{{ '▲' if top.trend=='up' else ('▼' if top.trend=='down' else '●') }} {{ top.change_pct|abs }}%</span>{% endif %}</small></span></div>
           {% endif %}
@@ -92,10 +92,21 @@
 {% endif %}
 
 <!-- PHOTO BAND -->
-<section class="lp-band" style="--bg:url('{{ url_for('static', filename=site_photo('login') or hero) }}')">
+<section class="lp-band lp-band-split" style="--bg:url('{{ url_for('static', filename=site_photo('areca_harvest') or hero) }}')">
   <div class="container">
-    <p class="sr" data-sr="up">From the field</p>
-    <h2 class="sr" data-sr="up" style="--d:.1s">to your kitchen, <span class="grad-text">in one connected flow.</span></h2>
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7 text-center text-lg-start">
+        <p class="sr" data-sr="left">From the field</p>
+        <h2 class="sr" data-sr="left" style="--d:.1s">to your kitchen, <span class="grad-text">in one connected flow.</span></h2>
+        <div class="lp-band-sub sr" data-sr="left" style="--d:.2s">Simple people, honest harvests. Agri Shop gives every farmer the same price information a trader has, and a direct way to sell.</div>
+      </div>
+      <div class="col-lg-5">
+        <div class="lp-portrait sr" data-sr="right" style="--d:.15s">
+          <img src="{{ url_for('static', filename=site_photo('home_farmer') or hero) }}" alt="A farmer relaxing on the veranda of his farmhouse" loading="lazy">
+          <div class="tag"><i class="bi bi-flower1"></i> Areca farmer · Karnataka</div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 

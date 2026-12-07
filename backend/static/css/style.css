@@ -594,3 +594,16 @@ textarea.form-control { min-height: 104px; }
 @media (max-width: 575px) { .lp-duo { height: 400px; } .lp-duo .frame img { object-position: 50% 8%; } .lp-duo .frame { inset: 0 0 0 18%; } .lp-duo .inset { width: 46%; height: 40%; bottom: 40px; }
   .lp-duo .hero-chip.c1 { left: 20%; bottom: -10px; } .lp-duo .hero-chip.c2 { right: 6px; top: auto; bottom: 120px; } }
 @media (prefers-reduced-motion: reduce) { .lp-duo .inset { animation: none; } }
+
+/* photo band: areca harvest behind, farmer portrait in front */
+.lp-band-split { text-align: left; padding: 6rem 0; background: linear-gradient(90deg, rgba(4,20,11,.92) 0%, rgba(4,20,11,.7) 55%, rgba(4,20,11,.45) 100%), var(--bg) center / cover no-repeat; background-attachment: scroll, fixed; }
+.lp-band-split h2 { margin: 0; max-width: 640px; }
+.lp-band-sub { color: rgba(255,255,255,.7); font-size: 1.1rem; line-height: 1.6; max-width: 520px; margin-top: 1.25rem; }
+.lp-portrait { position: relative; width: min(340px, 100%); aspect-ratio: 576 / 820; margin-left: auto; border-radius: 26px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.2); box-shadow: 0 40px 80px -30px rgba(0,0,0,.9); }
+.lp-portrait.sr.in { transform: rotate(2deg); }
+.lp-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.lp-portrait .tag { position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.94); color: #0F172A; font-size: .82rem; font-weight: 600; padding: .4rem .8rem; border-radius: 999px; }
+.lp-portrait .tag i { color: #16A34A; }
+@media (max-width: 991px) { .lp-band-split { padding: 4rem 0; background-attachment: scroll, scroll; background-image: linear-gradient(180deg, rgba(4,20,11,.85), rgba(4,20,11,.7)), var(--bg); }
+  .lp-band-split h2, .lp-band-sub { margin-left: auto; margin-right: auto; } .lp-portrait { margin: 0 auto; width: min(280px, 80%); } }
