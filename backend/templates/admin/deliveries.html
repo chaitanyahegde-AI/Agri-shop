@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}Deliveries{% endblock %}
+{% block content %}
+<h1 class="page-title">Delivery Management</h1><p class="page-sub mb-4">All shipments: farmer → hub → customer.</p>
+<div class="card"><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Order</th><th>Pickup</th><th>Hub</th><th>Drop</th><th>Vehicle / driver</th><th>Distance</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for d in deliveries %}<tr><td class="fw-semibold">{{ d.order.order_number }}</td><td class="small">{{ d.pickup_location }}</td><td class="small">{{ d.hub_name }}</td><td class="small">{{ d.drop_location }}</td>
+    <td class="small">{{ d.vehicle }}<br>{{ d.driver_name }}</td><td>{{ d.distance_km }} km</td><td>{{ status_badge(d.status) }}</td>
+    <td>{% if d.status != 'Delivered' %}<form method="post" action="{{ url_for('admin.order_next', oid=d.order_id) }}"><button class="btn btn-light-green btn-sm">Advance →</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8">{{ empty('truck', 'No deliveries.') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

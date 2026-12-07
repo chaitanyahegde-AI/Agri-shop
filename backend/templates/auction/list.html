@@ -1,0 +1,34 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}Live Auctions{% endblock %}
+{% block content %}
+<h1 class="page-title">Live Auctions</h1><p class="page-sub mb-4">Bid on bulk agricultural produce directly from farmers. Prices are per quintal (100 kg).</p>
+<div class="row g-4 mb-4">
+  {% for a in live %}
+  <div class="col-md-6 col-xl-4"><div class="card-soft hover-lift h-100">
+    <div class="d-flex justify-content-between">{{ status_badge('LIVE') }}<span class="small text-muted">{{ a.bids.count() }} bids</span></div>
+    <h5 class="fw-bold mt-2 mb-0">{{ a.crop_name }}</h5><div class="small text-muted">{{ a.quantity_kg|round|int }} kg · Grade {{ a.quality }} · {{ a.farmer.user.name }}, {{ a.farmer.district }}</div>
+    <div class="d-flex justify-content-between align-items-end mt-3">
+      <div><div class="small text-muted">Current highest bid</div><div class="fs-3 fw-800 font-head text-success">{{ a.current_price|inr }}</div></div>
+      <div class="text-end"><div class="small text-muted">Ends</div><div class="fw-bold" data-end="{{ a.end_time.isoformat() }}">--:--:--</div></div>
+    </div>
+    <a href="{{ url_for('auction.detail', aid=a.auction_id) }}" class="btn btn-primary w-100 mt-3">{{ 'PLACE BID' if current_user.role=='customer' else 'VIEW AUCTION' }}</a>
+  </div></div>
+  {% else %}<div class="col-12">{{ empty('hammer', 'No live auctions right now.') }}</div>{% endfor %}
+</div>
+{% if upcoming %}<h5 class="fw-bold">Upcoming</h5>
+<div class="card mb-4"><div class="table-wrap"><table class="table-clean"><thead><tr><th>Produce</th><th>Qty</th><th>Starting price</th><th>Starts</th><th></th></tr></thead><tbody>
+{% for a in upcoming %}<tr><td class="fw-semibold">{{ a.crop_name }}</td><td>{{ a.quantity_kg|round|int }} kg</td><td>{{ a.starting_price|inr }}</td><td>{{ a.start_time.strftime('%d %b %H:%M') }}</td><td><a href="{{ url_for('auction.detail', aid=a.auction_id) }}" class="small">Details</a></td></tr>{% endfor %}
+</tbody></table></div></div>{% endif %}
+{% if closed %}<h5 class="fw-bold">Recently closed</h5>
+<div class="card"><div class="table-wrap"><table class="table-clean"><thead><tr><th>Produce</th><th>Qty</th><th>Winning bid</th><th>Winner</th><th>Ended</th></tr></thead><tbody>
+{% for a in closed %}<tr><td class="fw-semibold">{{ a.crop_name }}</td><td>{{ a.quantity_kg|round|int }} kg</td><td class="fw-bold">{{ a.current_price|inr }}</td><td>{{ 'Buyer #' ~ a.winner_customer_id if a.winner_customer_id else 'No bids' }}</td><td class="small">{{ a.end_time.strftime('%d %b %H:%M') }}</td></tr>{% endfor %}
+</tbody></table></div></div>{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+function tick() { document.querySelectorAll('[data-end]').forEach(el => { let s = Math.max(0, (new Date(el.dataset.end) - new Date()) / 1000);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = Math.floor(s % 60); el.textContent = [h, m, x].map(v => String(v).padStart(2, '0')).join(':'); }); }
+tick(); setInterval(tick, 1000);
+</script>
+{% endblock %}

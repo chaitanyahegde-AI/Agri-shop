@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import empty %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1 class="page-title">Notifications</h1><p class="page-sub mb-4">Orders, payments, deliveries, auction bids, AI updates and weather warnings.</p>
+{% set icons = {'new_order':'receipt','order_accepted':'check2-circle','payment':'credit-card','delivery':'truck','bid':'hammer','outbid':'hammer',
+  'auction_won':'trophy','auction_closed':'hammer','ai':'stars','price_up':'graph-up-arrow','price_down':'graph-down-arrow','demand':'bar-chart',
+  'weather':'cloud-rain','approval':'person-check','order_rejected':'x-circle','order_cancelled':'x-circle'} %}
+<div class="card">
+  {% for n in items %}
+  <div class="d-flex gap-3 p-3 border-bottom notif-item {{ 'unread' if n.notification_id in unread_ids }}">
+    <div class="stat-ico ico-{{ 'red' if n.type in ['weather','price_down','order_rejected','order_cancelled','outbid'] else ('amber' if n.type in ['bid','approval'] else 'green') }}" style="width:40px;height:40px;font-size:1.05rem"><i class="bi bi-{{ icons.get(n.type, 'bell') }}"></i></div>
+    <div class="flex-fill"><div class="d-flex justify-content-between"><b>{{ n.title }}</b><span class="small text-muted">{{ n.created_at.strftime('%d %b, %I:%M %p') }}</span></div>
+      <div class="text-muted small">{{ n.message }}</div>{% if n.link %}<a href="{{ n.link }}" class="small">Open <i class="bi bi-arrow-right"></i></a>{% endif %}</div>
+  </div>
+  {% else %}{{ empty('bell', 'No notifications yet.') }}{% endfor %}
+</div>
+{% endblock %}

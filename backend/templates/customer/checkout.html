@@ -1,0 +1,36 @@
+{% extends "app_base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1 class="page-title">Checkout</h1><p class="page-sub mb-4">Delivery address and payment.</p>
+<form method="post"><div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-soft mb-4"><h5 class="fw-bold mb-3"><i class="bi bi-geo-alt text-success"></i> Delivery address</h5>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Customer name</label><input name="name" class="form-control" value="{{ form.get('name') or '' }}" required></div>
+        <div class="col-md-6"><label class="form-label">Phone</label><input name="phone" class="form-control" value="{{ form.get('phone') or '' }}" pattern="[6-9][0-9]{9}" required></div>
+        <div class="col-12"><label class="form-label">Address</label><input name="address" class="form-control" value="{{ form.get('address') or '' }}" required></div>
+        <div class="col-md-6"><label class="form-label">Village / area</label><input name="village" class="form-control" value="{{ form.get('village') or '' }}"></div>
+        <div class="col-md-6"><label class="form-label">District</label><input name="district" class="form-control" value="{{ form.get('district') or '' }}" required></div>
+        <div class="col-md-6"><label class="form-label">State</label><select name="state" class="form-select">{% for s in states %}<option {{ 'selected' if form.get('state')==s }}>{{ s }}</option>{% endfor %}</select></div>
+        <div class="col-md-6"><label class="form-label">Pincode</label><input name="pincode" class="form-control" value="{{ form.get('pincode') or '' }}" pattern="[0-9]{6}" required></div>
+      </div></div>
+    <div class="card-soft"><h5 class="fw-bold mb-3"><i class="bi bi-credit-card text-success"></i> Payment method</h5>
+      <div class="row g-2 role-pick">
+        {% for v, l, i in [('UPI','UPI','phone'),('CARD','Card','credit-card'),('NETBANKING','Net Banking','bank'),('COD','Cash on Delivery','cash')] %}
+        <div class="col-6 col-md-3"><input type="radio" name="payment_method" id="pm{{ v }}" value="{{ v }}" {{ 'checked' if (form.get('payment_method') or 'UPI')==v }}><label for="pm{{ v }}"><i class="bi bi-{{ i }} d-block fs-4"></i>{{ l }}</label></div>
+        {% endfor %}
+      </div>
+      <div class="small text-muted mt-3"><i class="bi bi-shield-lock"></i> Payment gateway runs in <b>TEST MODE</b> for this prototype — no real money is charged and no card details are collected.</div>
+    </div>
+  </div>
+  <div class="col-lg-5"><div class="card-soft position-sticky" style="top:90px">
+    <h5 class="fw-bold mb-3">Order summary</h5>
+    {% for s in cart.shipments %}<div class="small fw-semibold text-muted mt-2">From {{ s.farmer.user.name }}</div>
+      {% for it in s['items'] %}<div class="d-flex justify-content-between small py-1"><span>{{ it.product.name }} × {{ it.quantity|round(1) }} kg</span><span>{{ (it.quantity * it.product.price_per_kg)|inr(2) }}</span></div>{% endfor %}{% endfor %}
+    <hr><div class="d-flex justify-content-between"><span>Subtotal</span><b>{{ cart.subtotal|inr(2) }}</b></div>
+    <div class="d-flex justify-content-between"><span>Delivery</span><b>{{ cart.delivery|inr(2) }}</b></div>
+    <div class="d-flex justify-content-between fs-5 mt-2"><span class="fw-bold">Total</span><span class="fw-800 font-head text-success">{{ cart.total|inr(2) }}</span></div>
+    <button class="btn btn-primary btn-lg w-100 mt-3">Place order</button>
+  </div></div>
+</div></form>
+{% endblock %}

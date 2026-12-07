@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1 class="page-title">System Settings</h1><p class="page-sub mb-4">Platform configuration. Secrets (database password, API keys) live only in the server's .env file.</p>
+<form method="post" class="card-soft" style="max-width:760px">
+  {% for s in settings %}
+  <div class="mb-3"><label class="form-label">{{ s.setting_key|replace('_',' ')|title }}</label><input name="{{ s.setting_key }}" class="form-control" value="{{ s.setting_value }}"><div class="small text-muted mt-1">{{ s.description }}</div></div>
+  {% endfor %}
+  <button class="btn btn-primary">Save settings</button>
+</form>
+{% endblock %}

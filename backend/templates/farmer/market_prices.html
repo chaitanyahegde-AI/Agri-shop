@@ -1,0 +1,39 @@
+{% extends "app_base.html" %}
+{% block title %}Market Prices{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+  <div><h1 class="page-title">Market Prices</h1><p class="page-sub">Live mandi prices, trends and market comparison (₹ per quintal).</p></div>
+  <form class="d-flex gap-2" method="get">
+    <select name="crop" class="form-select" onchange="this.form.submit()">{% for c in crops %}<option {{ 'selected' if c==crop }}>{{ c }}</option>{% endfor %}</select>
+    <select name="state" class="form-select" onchange="this.form.submit()">{% for s in states %}<option {{ 'selected' if s==state }}>{{ s }}</option>{% endfor %}</select>
+  </form>
+</div>
+<div class="row g-3 mb-4">
+  {% for m in overview %}
+  <div class="col-6 col-md-4 col-xl-2"><a href="?crop={{ m.crop }}&state={{ state }}" class="card stat hover-lift {{ 'border-success' if m.crop==crop }}" style="display:block">
+    <div class="small text-muted fw-semibold">{{ m.crop }}</div><div class="fw-800 font-head fs-5 text-dark">{{ m.price|inr }}</div>
+    <div class="fw-bold small trend-{{ m.trend }}">{{ '↑' if m.trend=='up' else ('↓' if m.trend=='down' else '→') }} {{ m.change_pct|abs }}% <span class="text-muted fw-normal">30d</span></div></a></div>
+  {% endfor %}
+</div>
+<div class="row g-4">
+  <div class="col-xl-8"><div class="card-soft"><div class="card-header-x"><h5>{{ crop }} — 90-day price & supply ({{ state }})</h5></div>
+    <div class="chart-box"><canvas id="c"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card h-100"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Compare markets · {{ crop }}</h5><div class="small text-muted">Latest prices across mandis</div></div>
+    <div class="table-wrap"><table class="table-clean"><thead><tr><th>Market</th><th>Price</th><th>7d</th></tr></thead><tbody>
+    {% for m in markets %}<tr><td><div class="fw-semibold">{{ m.market }}</div><div class="small text-muted">{{ m.location }}</div></td><td class="fw-bold">{{ m.price|inr }}</td>
+      <td class="fw-bold {{ 'trend-up' if m.change_7d and m.change_7d > 0 else 'trend-down' }}">{{ ('+' if m.change_7d and m.change_7d > 0 else '') ~ (m.change_7d|string) ~ '%' if m.change_7d is not none else '-' }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if markets %}<div class="p-3 small text-muted">Best market: <b class="text-success">{{ markets[0].market }}</b> ({{ markets[0].price|inr }}/q) · Data: {{ markets[0].date }}</div>{% endif %}
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const d = {{ chart|tojson }};
+new Chart(document.getElementById('c'), { data: { labels: d.labels, datasets: [
+  { type: 'line', label: 'Avg price (₹/quintal)', data: d.prices, borderColor: AG.dark, backgroundColor: 'rgba(22,163,74,.08)', fill: true, pointRadius: 0, yAxisID: 'y' },
+  { type: 'bar', label: 'Arrivals / supply (tonnes)', data: d.supply, backgroundColor: 'rgba(139,94,60,.25)', yAxisID: 'y1', borderRadius: 3 }]},
+  options: { interaction: { mode: 'index', intersect: false }, scales: { x: { ticks: { maxTicksLimit: 9 }, grid: { display: false } },
+    y: { position: 'left', ticks: { callback: v => '₹' + v.toLocaleString('en-IN') } }, y1: { position: 'right', grid: { display: false } } } } });
+</script>
+{% endblock %}

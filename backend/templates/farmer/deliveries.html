@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}Deliveries{% endblock %}
+{% block content %}
+<h1 class="page-title">Deliveries</h1><p class="page-sub mb-4">Track pickups and shipments of your orders.</p>
+<div class="card"><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Order</th><th>Route</th><th>Vehicle / driver</th><th>Distance</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>
+  {% for d in deliveries %}
+  <tr><td class="fw-semibold">{{ d.order.order_number }}<div class="small text-muted">{{ d.order.customer.user.name }}</div></td>
+    <td class="small">{{ d.pickup_location }} → {{ d.hub_name }} → {{ d.drop_location }}</td>
+    <td class="small">{{ d.vehicle }}<br>{{ d.driver_name }} · {{ d.driver_phone }}</td><td>{{ d.distance_km }} km</td>
+    <td>{{ status_badge(d.status) }}</td><td class="small">{{ d.updated_at.strftime('%d %b %H:%M') }}</td>
+    <td>{% if d.order.status not in ['DELIVERED'] %}<form method="post" action="{{ url_for('farmer.next_order_step', oid=d.order_id) }}"><button class="btn btn-light-green btn-sm">Next step</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7">{{ empty('truck', 'No deliveries yet. Accept an order to start delivery tracking.') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

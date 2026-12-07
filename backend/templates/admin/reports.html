@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import stat %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1 class="page-title">Reports</h1><p class="page-sub mb-4">Platform summary and downloadable CSV reports (open in Excel).</p>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">{{ stat('receipt', orders, 'Total orders') }}</div>
+  <div class="col-md-3">{{ stat('check2-circle', delivered, 'Delivered', 'blue') }}</div>
+  <div class="col-md-3">{{ stat('currency-rupee', gmv|inr, 'Gross sales (paid)', 'green') }}</div>
+  <div class="col-md-3">{{ stat('calculator', avg|inr, 'Average order value', 'brown') }}</div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-5"><div class="card-soft h-100"><h5 class="fw-bold mb-3">Download reports</h5>
+    {% for k, l, i in [('orders','Orders report','receipt'),('products','Products report','basket'),('predictions','AI price predictions','graph-up')] %}
+    <a href="{{ url_for('admin.report_csv', kind=k) }}" class="d-flex align-items-center gap-3 p-3 mb-2 rounded-3 text-dark" style="background:#FBFAF6;border:1px solid var(--line)"><i class="bi bi-{{ i }} fs-4 text-success"></i><div class="flex-fill fw-semibold">{{ l }}</div><i class="bi bi-download"></i></a>
+    {% endfor %}</div></div>
+  <div class="col-lg-7"><div class="card h-100"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Top farmers by sales</h5></div><div class="table-wrap"><table class="table-clean"><thead><tr><th>#</th><th>Farmer</th><th>Sales</th></tr></thead><tbody>
+    {% for n, v in top_farmers %}<tr><td>{{ loop.index }}</td><td>{{ n }}</td><td class="fw-bold">{{ v|inr }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

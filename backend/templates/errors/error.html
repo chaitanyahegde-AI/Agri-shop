@@ -1,0 +1,13 @@
+{% extends "public_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center" style="max-width:640px">
+  <div class="err-code">{{ code }}</div>
+  <h1 class="page-title mt-3">{{ title }}</h1>
+  <p class="text-muted mt-2">{{ message }}</p>
+  <div class="d-flex justify-content-center gap-2 mt-4">
+    <a href="javascript:history.back()" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Go back</a>
+    <a href="{{ url_for('public.landing') }}" class="btn btn-primary">Home</a>
+  </div>
+</div>
+{% endblock %}

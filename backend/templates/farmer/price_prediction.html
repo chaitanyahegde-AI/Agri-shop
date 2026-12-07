@@ -1,0 +1,51 @@
+{% extends "app_base.html" %}
+{% block title %}Price Prediction{% endblock %}
+{% block content %}
+<h1 class="page-title">Price Prediction</h1><p class="page-sub mb-4">XGBoost regression forecasts the market price 7, 15 and 30 days ahead.</p>
+<div class="row g-4">
+  <div class="col-lg-4"><div class="card-soft">
+    <form id="f">
+      <label class="form-label">Crop</label><select name="crop" class="form-select mb-3">{% for c in crops %}<option>{{ c }}</option>{% endfor %}</select>
+      <label class="form-label">Location</label><select name="location" class="form-select mb-3">{% for s in states %}<option {{ 'selected' if s==state }}>{{ s }}</option>{% endfor %}</select>
+      <label class="form-label">Quantity (kg)</label><input name="quantity" type="number" class="form-control mb-3" value="500">
+      <label class="form-label">Quality</label><select name="quality" class="form-select mb-3"><option>A</option><option>B</option><option>C</option></select>
+      <label class="form-label">Current price (₹/quintal)</label><input name="current_price" type="number" class="form-control mb-3" value="2400" required>
+      <button class="btn btn-primary w-100"><i class="bi bi-graph-up-arrow"></i> Predict price</button>
+    </form>
+    <div class="small text-muted mt-3">API: <code>POST /api/ai/price-predict</code></div>
+  </div></div>
+  <div class="col-lg-8">
+    <div class="card-soft mb-4" id="res" style="display:none">
+      <div class="card-header-x"><h5 id="rt">Result</h5><span class="badge-soft b-brown" id="mv"></span></div>
+      <div class="row g-3" id="cards"></div>
+      <div class="mt-3">Confidence <b id="cf"></b><div class="conf-bar mt-1"><span id="cfb"></span></div></div>
+      <pre class="mt-3 small p-3 rounded-3" style="background:#172018;color:#C8F0D4" id="json"></pre>
+    </div>
+    <div class="card"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Prediction history</h5></div><div class="table-wrap"><table class="table-clean">
+      <thead><tr><th>Date</th><th>Crop</th><th>Location</th><th>Current</th><th>7d</th><th>15d</th><th>30d</th><th>Conf.</th></tr></thead><tbody>
+      {% for h in hist %}<tr><td class="small">{{ h.prediction_date.strftime('%d %b %H:%M') }}</td><td>{{ h.crop }}</td><td class="small">{{ h.location }}</td><td>{{ h.current_price|inr }}</td>
+        <td>{{ h.predicted_7_days|inr }}</td><td>{{ h.predicted_15_days|inr }}</td><td>{{ h.predicted_30_days|inr }}</td><td>{{ (h.confidence*100)|round|int }}%</td></tr>{% endfor %}
+      </tbody></table></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const b = Object.fromEntries(new FormData(e.target)); b.quantity = +b.quantity; b.current_price = +b.current_price;
+  try {
+    const r = await AG.postJSON('/api/ai/price-predict', b);
+    document.getElementById('res').style.display = '';
+    document.getElementById('rt').textContent = `${b.crop} · ${b.location}`;
+    document.getElementById('mv').textContent = r.model_version;
+    document.getElementById('cards').innerHTML = [['Current price', r.current_price], ['7 days', r.predicted_7_days], ['15 days', r.predicted_15_days], ['30 days', r.predicted_30_days]]
+      .map(([l, v], i) => { const c = ((v - r.current_price) / r.current_price * 100).toFixed(1);
+        return `<div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">${l}</div><div class="m-val">${AG.inr(v)}</div>${i ? `<div class="small fw-bold ${c >= 0 ? 'trend-up' : 'trend-down'}">${c >= 0 ? '+' : ''}${c}%</div>` : '<div class="small text-muted">per quintal</div>'}</div></div>`; }).join('');
+    document.getElementById('cf').textContent = Math.round(r.confidence * 100) + '%';
+    document.getElementById('cfb').style.width = Math.round(r.confidence * 100) + '%';
+    document.getElementById('json').textContent = JSON.stringify(r, null, 2);
+  } catch (err) { AG.toast('Prediction unavailable', err.message); }
+};
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}Auctions{% endblock %}
+{% block content %}
+<h1 class="page-title">Auctions</h1><p class="page-sub mb-4">Auction large lots — retailers and wholesalers bid in real time.</p>
+<div class="row g-4">
+  <div class="col-lg-4"><div class="card-soft">
+    <h5 class="fw-bold mb-3"><i class="bi bi-hammer text-success"></i> Create auction</h5>
+    <form method="post">
+      <label class="form-label">Product</label>
+      <select name="product_id" class="form-select mb-3" id="prod">
+        {% for p in products %}<option value="{{ p.product_id }}" data-q="{{ p.quantity|round|int }}" data-p="{{ p.expected_price|round|int }}" {{ 'selected' if request.args.get('product')==p.product_id|string }}>{{ p.name }} ({{ p.quantity|round|int }} kg)</option>{% endfor %}
+      </select>
+      <div class="row g-2">
+        <div class="col-6"><label class="form-label">Quantity (kg)</label><input name="quantity_kg" id="q" type="number" class="form-control mb-3" min="1" required></div>
+        <div class="col-6"><label class="form-label">Starting price (₹/q)</label><input name="starting_price" id="sp" type="number" class="form-control mb-3" min="1" required></div>
+      </div>
+      <label class="form-label">Minimum bid increment (₹/q)</label><input name="min_increment" type="number" class="form-control mb-3" value="20" min="1">
+      <label class="form-label">Start time</label><input name="start_time" type="datetime-local" class="form-control mb-3" value="{{ default_start }}" required>
+      <label class="form-label">End time</label><input name="end_time" type="datetime-local" class="form-control mb-3" value="{{ default_end }}" required>
+      <button class="btn btn-primary w-100">Create auction</button>
+    </form>
+  </div></div>
+  <div class="col-lg-8"><div class="card"><div class="table-wrap"><table class="table-clean">
+    <thead><tr><th>Auction</th><th>Qty</th><th>Start</th><th>Highest</th><th>Bids</th><th>Ends</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for a in auctions %}
+    <tr><td class="fw-semibold">{{ a.crop_name }}</td><td>{{ a.quantity_kg|round|int }} kg</td><td>{{ a.starting_price|inr }}</td><td class="fw-bold text-success">{{ a.current_price|inr }}</td>
+      <td>{{ a.bids.count() }}</td><td class="small">{{ a.end_time.strftime('%d %b %H:%M') }}</td><td>{{ status_badge(a.status) }}</td>
+      <td><a href="{{ url_for('auction.detail', aid=a.auction_id) }}" class="btn btn-light-green btn-sm">Open</a></td></tr>
+    {% else %}<tr><td colspan="8">{{ empty('hammer', 'No auctions yet.') }}</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const prod = document.getElementById('prod');
+function fill() { const o = prod.selectedOptions[0]; if (!o) return; document.getElementById('q').value = o.dataset.q; document.getElementById('sp').value = Math.round(o.dataset.p * 0.92); }
+prod.onchange = fill; fill();
+</script>
+{% endblock %}

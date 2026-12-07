@@ -1,0 +1,20 @@
+{% extends "public_base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="section pt-5"><div class="container" style="max-width:900px">
+  <div class="section-kicker">About Agri Shop</div>
+  <h1 class="section-title mt-2 mb-4">An intelligent agricultural marketplace</h1>
+  <p class="lead text-muted">Agri Shop connects farmers directly with customers, retailers and wholesalers, and uses Machine Learning and Deep Learning to help farmers understand market prices, demand, crop health and the best time to sell.</p>
+  <div class="row g-4 mt-2">
+    <div class="col-md-6"><div class="card-soft h-100"><h5 class="fw-bold">The problem</h5><ul class="text-muted mb-0">
+      <li>Lack of price transparency</li><li>Dependence on intermediaries</li><li>Difficulty finding buyers</li>
+      <li>Uncertainty about future prices and demand</li><li>Crop quality / disease uncertainty</li><li>Transportation problems</li></ul></div></div>
+    <div class="col-md-6"><div class="card-soft h-100"><h5 class="fw-bold">Our solution</h5><ul class="text-muted mb-0">
+      <li>Direct marketplace with verified farmers</li><li>XGBoost price prediction (7/15/30 days)</li><li>Random Forest demand prediction</li>
+      <li>MobileNetV2 crop image analysis</li><li>AI selling advisor</li><li>Live auctions, secure payments, tracked delivery</li></ul></div></div>
+  </div>
+  <div class="card-soft mt-4"><h5 class="fw-bold">Technology</h5>
+    <p class="text-muted mb-0">Python · Flask · MySQL · SQLAlchemy · JWT · Flask-SocketIO · XGBoost · Scikit-learn · TensorFlow/Keras (MobileNetV2) · Bootstrap · Chart.js · Leaflet + OpenStreetMap · Open-Meteo weather API.</p></div>
+  <div class="disclaimer mt-4">This is a BE CSE academic prototype. AI models are trained on a simulated (synthetic) market dataset for demonstration. Crop analysis is AI-assisted and does not replace an agricultural expert.</div>
+</div></section>
+{% endblock %}

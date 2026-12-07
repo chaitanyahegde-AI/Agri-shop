@@ -1,0 +1,23 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import reco_badge, empty %}
+{% block title %}AI Recommendations{% endblock %}
+{% block content %}
+<h1 class="page-title">AI Recommendations</h1><p class="page-sub mb-4">Every selling recommendation the AI engine has made for your produce (ML + DL + business rules).</p>
+<div class="row g-4">
+{% for r in recs %}
+  <div class="col-md-6 col-xl-4"><div class="card-soft h-100">
+    <div class="d-flex justify-content-between align-items-start"><div><div class="fw-bold">{{ r.product.name if r.product else r.crop }}</div><div class="small text-muted">{{ r.created_at.strftime('%d %b %Y, %I:%M %p') }}</div></div>{{ reco_badge(r.recommendation) }}</div>
+    <div class="row g-2 mt-2">
+      <div class="col-6"><div class="metric"><div class="m-lbl">Current</div><div class="m-val" style="font-size:1rem">{{ r.current_price|inr }}</div></div></div>
+      <div class="col-6"><div class="metric"><div class="m-lbl">Predicted</div><div class="m-val" style="font-size:1rem">{{ r.predicted_price|inr }}</div></div></div>
+      <div class="col-4"><div class="metric"><div class="m-lbl">Demand</div><div class="fw-bold">{{ r.demand_level }}</div></div></div>
+      <div class="col-4"><div class="metric"><div class="m-lbl">Weather</div><div class="fw-bold">{{ r.weather_risk }}</div></div></div>
+      <div class="col-4"><div class="metric"><div class="m-lbl">Crop</div><div class="fw-bold small">{{ r.crop_condition }}</div></div></div>
+    </div>
+    <div class="mt-2 small text-muted">{% for x in loads(r.reasons or '[]') %}• {{ x }}<br>{% endfor %}</div>
+    <div class="mt-2">Confidence <b>{{ (r.confidence*100)|round|int }}%</b></div>
+    {% if r.product_id %}<a href="{{ url_for('farmer.ai_report', pid=r.product_id) }}" class="small">Open AI report →</a>{% endif %}
+  </div></div>
+{% else %}<div class="col-12">{{ empty('lightbulb', 'No recommendations yet. Add produce to get AI advice.') }}</div>{% endfor %}
+</div>
+{% endblock %}

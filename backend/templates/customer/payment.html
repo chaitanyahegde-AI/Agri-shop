@@ -1,0 +1,19 @@
+{% extends "app_base.html" %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:560px">
+  <div class="card-soft text-center">
+    <span class="badge-soft b-amber mb-3"><i class="bi bi-cone-striped"></i> TEST MODE · Agri Shop Test Gateway</span>
+    <h1 class="page-title">Complete payment</h1>
+    <p class="text-muted">Method: <b>{{ {'UPI':'UPI','CARD':'Card','NETBANKING':'Net Banking'}.get(method, method) }}</b> · {{ orders|length }} order(s)</p>
+    <div class="display-5 fw-800 font-head text-success my-3">{{ amount|inr(2) }}</div>
+    {% for o in orders %}<div class="small text-muted">{{ o.order_number }} — {{ o.farmer.user.name }} — {{ o.total|inr(2) }}</div>{% endfor %}
+    <form method="post" class="mt-4">
+      {% for p in pays %}<input type="hidden" name="sig_{{ p.payment_id }}" value="{{ sigs[p.payment_id] }}">{% endfor %}
+      <button name="result" value="success" class="btn btn-primary btn-lg w-100"><i class="bi bi-lock"></i> Pay {{ amount|inr(2) }}</button>
+      <button name="result" value="fail" class="btn btn-link text-danger w-100 mt-2">Simulate payment failure</button>
+    </form>
+    <div class="small text-muted mt-3">No real money is charged. In production a real gateway (e.g. Razorpay) would be used, with keys stored only on the server.</div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="alert alert-{{ 'success' if cat == 'success' else ('danger' if cat == 'danger' else ('warning' if cat == 'warning' else 'info')) }} alert-dismissible fade show shadow-sm" role="alert">
+    <i class="bi bi-{{ 'check-circle' if cat == 'success' else ('exclamation-triangle' if cat in ['danger','warning'] else 'info-circle') }} me-1"></i> {{ msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+{% endwith %}

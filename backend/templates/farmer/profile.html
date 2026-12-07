@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1 class="page-title">Profile</h1><p class="page-sub mb-4">Your farm details are shown to buyers on your product pages.</p>
+<form method="post" class="card-soft" style="max-width:900px">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Full name</label><input name="name" class="form-control" value="{{ u.name }}"></div>
+    <div class="col-md-6"><label class="form-label">Mobile</label><input name="phone" class="form-control" value="{{ u.phone or '' }}"></div>
+    <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" value="{{ u.email }}" disabled></div>
+    <div class="col-md-6"><label class="form-label">Farm name</label><input name="farm_name" class="form-control" value="{{ f.farm_name or '' }}"></div>
+    <div class="col-md-4"><label class="form-label">Village</label><input name="village" class="form-control" value="{{ f.village or '' }}"></div>
+    <div class="col-md-4"><label class="form-label">District</label><input name="district" class="form-control" value="{{ f.district or '' }}"></div>
+    <div class="col-md-4"><label class="form-label">State</label><select name="state" class="form-select">{% for s in states %}<option {{ 'selected' if f.state==s }}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><label class="form-label">Pincode</label><input name="pincode" class="form-control" value="{{ f.pincode or '' }}"></div>
+    <div class="col-md-4"><label class="form-label">Farm size (acres)</label><input name="farm_size_acres" type="number" step="0.1" class="form-control" value="{{ f.farm_size_acres or '' }}"></div>
+    <div class="col-md-4"><label class="form-label">Main crops</label><input name="main_crops" class="form-control" value="{{ f.main_crops or '' }}"></div>
+    <div class="col-12"><label class="form-label">About your farm</label><textarea name="bio" class="form-control" rows="3">{{ f.bio or '' }}</textarea></div>
+    <div class="col-md-6"><label class="form-label">New password <span class="text-muted fw-normal">(leave blank to keep)</span></label><input type="password" name="new_password" class="form-control" minlength="6"></div>
+  </div>
+  <button class="btn btn-primary mt-4">Save profile</button>
+</form>
+{% endblock %}

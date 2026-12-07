@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<h1 class="page-title">My Orders</h1><p class="page-sub mb-4">Track every order from farm to your door.</p>
+<div class="card"><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Order</th><th>Farmer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for o in orders %}
+  <tr><td class="fw-semibold">{{ o.order_number }}<div class="small text-muted">{{ o.created_at.strftime('%d %b %Y') }}</div></td><td>{{ o.farmer.user.name }}</td>
+    <td class="small">{% for i in o.items %}{{ i.product_name }} ({{ i.quantity|round(1) }} kg){{ ', ' if not loop.last }}{% endfor %}</td>
+    <td class="fw-bold">{{ o.total|inr(2) }}</td><td>{{ status_badge(o.payment_status) }}</td><td>{{ status_badge(o.status) }}</td>
+    <td class="text-nowrap">{% if o.payment_status in ['PENDING','FAILED'] and o.payment_method != 'COD' and o.status == 'PLACED' %}<a href="{{ url_for('customer.pay', ref=o.checkout_ref) }}" class="btn btn-sm btn-brown">Pay now</a>{% endif %}
+      <a href="{{ url_for('customer.order_detail', oid=o.order_id) }}" class="btn btn-light-green btn-sm">Track</a></td></tr>
+  {% else %}<tr><td colspan="7">{{ empty('box-seam', 'No orders yet.') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

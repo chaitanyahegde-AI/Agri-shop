@@ -1,0 +1,20 @@
+{# expects: weather #}
+<div class="card-soft h-100">
+  <div class="card-header-x"><h6><i class="bi bi-cloud-sun text-success"></i> Weather · {{ weather.location }}</h6>
+    <span class="badge-soft {{ 'b-red' if weather.risk=='HIGH' else ('b-amber' if weather.risk=='MEDIUM' else 'b-green') }}">Risk: {{ weather.risk }}</span></div>
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <div class="fs-1">{% set c = weather.current.condition|lower %}{{ '⛈️' if 'thunder' in c else ('🌧️' if 'rain' in c or 'drizzle' in c or 'shower' in c else ('☁️' if 'overcast' in c or 'cloud' in c or 'fog' in c else '☀️')) }}</div>
+    <div><div class="stat-val">{{ weather.current.temperature|round(1) }}°C</div><div class="small text-muted">Today · {{ weather.current.condition }}</div></div>
+    <div class="ms-auto small text-end"><div><i class="bi bi-droplet"></i> Humidity {{ weather.current.humidity|round|int }}%</div><div><i class="bi bi-cloud-rain"></i> Rain {{ weather.current.rainfall_mm|round(1) }} mm</div></div>
+  </div>
+  {% if weather.daily|length > 1 %}
+  {% set t = weather.daily[1] %}
+  <div class="p-2 rounded-3 mb-3" style="background:#FBFAF6;border:1px solid var(--line)"><b>Tomorrow:</b> {{ t.temp_max|round|int }}°C · Rain probability <b>{{ t.rain_probability|round|int }}%</b> · {{ t.condition }}</div>
+  <div class="row g-2">
+    {% for d in weather.daily[:5] %}
+    <div class="col"><div class="weather-day"><div class="small text-muted">{{ d.date[5:] }}</div><div class="fw-bold">{{ d.temp_max|round|int }}°</div><div class="small" style="color:#2563EB">{{ d.rain_probability|round|int }}%</div></div></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="small text-muted mt-2">Source: {{ weather.source }} · used as ML features</div>
+</div>

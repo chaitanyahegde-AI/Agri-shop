@@ -1,0 +1,59 @@
+{% macro status_badge(s) -%}
+{%- set m = {
+  'ACTIVE':'b-green','DELIVERED':'b-green','PAID':'b-green','SUCCESS':'b-green','LIVE':'b-red','active':'b-green',
+  'Delivered':'b-green','HIGH':'b-green','Healthy':'b-green','Good Quality':'b-green',
+  'PLACED':'b-amber','PENDING':'b-amber','pending':'b-amber','SCHEDULED':'b-blue','DRAFT':'b-gray','MEDIUM':'b-amber',
+  'CONFIRMED':'b-blue','PACKED':'b-blue','PICKED_UP':'b-blue','IN_TRANSIT':'b-blue','Pickup Scheduled':'b-amber',
+  'Picked Up':'b-blue','In Transit':'b-blue','Out for Delivery':'b-blue','Attention Required':'b-red',
+  'REJECTED':'b-red','CANCELLED':'b-red','FAILED':'b-red','suspended':'b-red','LOW':'b-red','INACTIVE':'b-gray',
+  'SOLD_OUT':'b-brown','CLOSED':'b-gray','REFUNDED':'b-gray'} -%}
+<span class="badge-soft {{ m.get(s, 'b-gray') }}">{% if s == 'LIVE' %}<span class="dot dot-live"></span>{% endif %}{{ (s or '-')|replace('_',' ') }}</span>
+{%- endmacro %}
+
+{% macro reco_badge(label) -%}
+{%- if label and label.startswith('WAIT') -%}<span class="badge-soft b-green">🟢 {{ label }}</span>
+{%- elif label and label.startswith('SELL') -%}<span class="badge-soft b-red">🔴 {{ label }}</span>
+{%- else -%}<span class="badge-soft b-amber">🟡 {{ label or '-' }}</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro stat(icon, value, label, color='green', sub=None) -%}
+<div class="card stat hover-lift">
+  <div class="stat-ico ico-{{ color }}"><i class="bi bi-{{ icon }}"></i></div>
+  <div><div class="stat-val">{{ value }}</div><div class="stat-lbl">{{ label }}</div>
+  {% if sub %}<div class="small mt-1 text-muted">{{ sub }}</div>{% endif %}</div>
+</div>
+{%- endmacro %}
+
+{% macro stars(r) -%}
+{%- if r -%}<span class="stars">{% for i in range(5) %}{{ '★' if i < r|round(0, 'common') else '☆' }}{% endfor %}</span> <span class="small text-muted">{{ r }}</span>
+{%- else -%}<span class="small text-muted">No ratings yet</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro product_card(p) -%}
+<div class="card p-card hover-lift">
+  <a href="{{ url_for('public.product_detail', pid=p.product_id) }}"><img class="p-img" src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.name }}"></a>
+  <div class="p-body">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <a href="{{ url_for('public.product_detail', pid=p.product_id) }}" class="p-name">{{ p.name }}</a>
+      <span class="badge-soft {{ 'b-green' if p.quality in ['A','Organic'] else 'b-brown' }}">{{ 'Organic' if p.quality=='Organic' else 'Grade ' ~ p.quality }}</span>
+    </div>
+    <div class="p-meta mt-1"><i class="bi bi-person"></i> {{ p.farmer.user.name }} · <i class="bi bi-geo-alt"></i> {{ p.location }}</div>
+    <div class="p-meta"><i class="bi bi-calendar3"></i> Harvested {{ p.harvest_date.strftime('%d %b') if p.harvest_date else '-' }} · {{ stars(p.rating) }}</div>
+    <div class="d-flex align-items-end justify-content-between mt-auto pt-2">
+      <div><span class="p-price">{{ p.price_per_kg|inr(2) }}</span><span class="text-muted small">/kg</span>
+        <div class="small text-muted">{{ p.quantity|round|int }} kg available</div></div>
+    </div>
+    {% if not current_user or current_user.role == 'customer' %}
+    <form method="post" action="{{ url_for('customer.cart_add') }}" class="d-flex gap-2 mt-2">
+      <input type="hidden" name="product_id" value="{{ p.product_id }}"><input type="hidden" name="quantity" value="1">
+      <button class="btn btn-light-green btn-sm flex-fill"><i class="bi bi-cart-plus"></i> Add to cart</button>
+      <button class="btn btn-primary btn-sm flex-fill" name="buy_now" value="1">Buy now</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro empty(icon, text) -%}
+<div class="empty"><i class="bi bi-{{ icon }}"></i>{{ text }}</div>
+{%- endmacro %}

@@ -1,0 +1,36 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import empty %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h1 class="page-title">Your Cart</h1><p class="page-sub mb-4">Items are grouped by farmer — each farmer ships separately.</p>
+{% if cart.count %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% for s in cart.shipments %}
+    <div class="card mb-3">
+      <div class="p-3 border-bottom d-flex justify-content-between"><div><i class="bi bi-person-badge text-success"></i> <b>{{ s.farmer.user.name }}</b> <span class="small text-muted">· {{ s.farmer.district }}, {{ s.farmer.state }}</span></div>
+        <span class="small">{{ 'Free delivery' if s.delivery == 0 else 'Delivery ' ~ (s.delivery|inr) }}</span></div>
+      <div class="table-wrap"><table class="table-clean"><thead><tr><th>Product</th><th>Price</th><th>Quantity (kg)</th><th>Total</th><th></th></tr></thead><tbody>
+      {% for it in s['items'] %}
+      <tr><td><div class="d-flex align-items-center gap-2"><img src="{{ url_for('static', filename=it.product.image_url) }}" style="width:52px;height:42px;object-fit:cover;border-radius:8px" alt=""><a href="{{ url_for('public.product_detail', pid=it.product_id) }}" class="fw-semibold text-dark">{{ it.product.name }}</a></div></td>
+        <td>{{ it.product.price_per_kg|inr(2) }}/kg</td>
+        <td><form method="post" action="{{ url_for('customer.cart_update', item_id=it.cart_item_id) }}" class="qty-box">
+          <button name="action" value="dec">−</button><span>{{ it.quantity|round(1) }}</span><button name="action" value="inc">+</button></form></td>
+        <td class="fw-bold">{{ (it.quantity * it.product.price_per_kg)|inr(2) }}</td>
+        <td><form method="post" action="{{ url_for('customer.cart_update', item_id=it.cart_item_id) }}"><button name="action" value="remove" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td></tr>
+      {% endfor %}</tbody></table></div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="col-lg-4"><div class="card-soft position-sticky" style="top:90px">
+    <h5 class="fw-bold mb-3">Order summary</h5>
+    <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><b>{{ cart.subtotal|inr(2) }}</b></div>
+    <div class="d-flex justify-content-between mb-2"><span>Delivery cost</span><b>{{ cart.delivery|inr(2) }}</b></div>
+    <div class="small text-muted mb-2">Free delivery on shipments above {{ cart.free_above|inr }}</div>
+    <hr><div class="d-flex justify-content-between fs-5"><span class="fw-bold">Total</span><span class="fw-800 font-head text-success">{{ cart.total|inr(2) }}</span></div>
+    <a href="{{ url_for('customer.checkout') }}" class="btn btn-primary btn-lg w-100 mt-3">Proceed to checkout</a>
+    <a href="{{ url_for('public.marketplace') }}" class="btn btn-link w-100">Continue shopping</a>
+  </div></div>
+</div>
+{% else %}<div class="card-soft">{{ empty('cart3', 'Your cart is empty.') }}<div class="text-center"><a href="{{ url_for('public.marketplace') }}" class="btn btn-primary">Explore produce</a></div></div>{% endif %}
+{% endblock %}

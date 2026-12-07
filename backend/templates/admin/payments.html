@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4"><div><h1 class="page-title">Payments</h1><p class="page-sub">Test-mode gateway transactions.</p></div>
+  <div class="card stat"><div class="stat-ico ico-green"><i class="bi bi-currency-rupee"></i></div><div><div class="stat-val">{{ total|inr }}</div><div class="stat-lbl">Successful payments</div></div></div></div>
+<div class="card"><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Transaction</th><th>Order</th><th>Customer</th><th>Method</th><th>Gateway</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
+  {% for p in payments %}<tr><td class="small fw-semibold">{{ p.transaction_ref }}</td><td>{{ p.order.order_number }}</td><td>{{ p.order.customer.user.name }}</td><td>{{ p.method }}</td><td class="small">{{ p.gateway }}</td><td class="fw-bold">{{ p.amount|inr(2) }}</td><td>{{ status_badge(p.status) }}</td><td class="small">{{ p.created_at.strftime('%d %b %Y') }}</td></tr>
+  {% else %}<tr><td colspan="8">{{ empty('credit-card', 'No payments.') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1 class="page-title">Orders</h1><p class="page-sub mb-3">Accept new orders, then move them step by step until delivered.</p>
+<div class="d-flex gap-2 flex-wrap mb-3">
+  {% for s,l in [('', 'All'),('PLACED','New'),('CONFIRMED','Confirmed'),('PACKED','Packed'),('IN_TRANSIT','In transit'),('DELIVERED','Delivered'),('REJECTED','Rejected')] %}
+  <a href="{{ url_for('farmer.orders', status=s or None) }}" class="cat-pill {{ 'active' if (status or '')==s }}">{{ l }}</a>{% endfor %}
+</div>
+<div class="card"><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Order</th><th>Buyer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+  <tr>
+    <td><div class="fw-semibold">{{ o.order_number }}</div><div class="small text-muted">{{ o.created_at.strftime('%d %b, %I:%M %p') }}</div></td>
+    <td>{{ o.customer.user.name }}<div class="small text-muted">{{ o.customer.customer_type|title }} · {{ o.ship_district }}</div></td>
+    <td class="small">{% for i in o.items %}{{ i.product_name }} — {{ i.quantity|round|int }} kg{{ '<br>'|safe if not loop.last }}{% endfor %}</td>
+    <td class="fw-bold">{{ o.total|inr }}</td>
+    <td>{{ status_badge(o.payment_status) }}<div class="small text-muted">{{ o.payment_method }}</div></td>
+    <td>{{ status_badge(o.status) }}{% if o.delivery %}<div class="small text-muted">{{ o.delivery.status }}</div>{% endif %}</td>
+    <td class="text-end">
+      {% if o.status == 'PLACED' %}
+        <div class="d-inline-flex gap-1">
+        <form method="post" action="{{ url_for('farmer.accept_order', oid=o.order_id) }}"><button class="btn btn-primary btn-sm"><i class="bi bi-check-lg"></i> Accept</button></form>
+        <form method="post" action="{{ url_for('farmer.reject_order', oid=o.order_id) }}"><button class="btn btn-outline-danger btn-sm" data-confirm="Reject this order?">Reject</button></form></div>
+      {% else %}
+        {% set ns = next_step(o) %}
+        {% if ns %}<form method="post" action="{{ url_for('farmer.next_order_step', oid=o.order_id) }}" class="d-inline"><button class="btn btn-light-green btn-sm">Mark: {{ ns[2] }} <i class="bi bi-arrow-right"></i></button></form>{% endif %}
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="7">{{ empty('receipt', 'No orders here.') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

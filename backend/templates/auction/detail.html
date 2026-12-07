@@ -1,0 +1,69 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge %}
+{% block title %}Auction · {{ a.crop_name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('auction.list_auctions') if current_user.role != 'farmer' else url_for('farmer.auctions') }}" class="small"><i class="bi bi-arrow-left"></i> All auctions</a>
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <div class="card-soft">
+      <div class="d-flex justify-content-between align-items-center"><span class="small-caps">{{ 'LIVE AUCTION' if a.status=='LIVE' else a.status ~ ' AUCTION' }}</span>{{ status_badge(a.status) }}</div>
+      <h1 class="page-title mt-2">{{ a.crop_name }}</h1>
+      <div class="text-muted">{{ a.quantity_kg|round|int }} kg · Grade {{ a.quality }} · Farmer: {{ a.farmer.user.name }} ({{ a.farmer.district }}, {{ a.farmer.state }})</div>
+      <div class="row g-3 mt-3">
+        <div class="col-md-4"><div class="metric"><div class="m-lbl">Starting price</div><div class="m-val">{{ a.starting_price|inr }}<small class="fs-6 fw-normal">/q</small></div></div></div>
+        <div class="col-md-4"><div class="metric" style="background:#ECFDF3;border-color:#BBF7D0"><div class="m-lbl">Current highest bid</div><div class="m-val text-success" id="cur">{{ a.current_price|inr }}<small class="fs-6 fw-normal">/q</small></div></div></div>
+        <div class="col-md-4"><div class="metric"><div class="m-lbl">Highest bidder</div><div class="m-val" id="top">{{ ('Buyer #' ~ top.customer_id) if top else '—' }}</div></div></div>
+      </div>
+      <div class="text-center my-4"><div class="small-caps">{{ 'Time remaining' if a.status=='LIVE' else ('Starts in' if a.status=='SCHEDULED' else 'Auction ended') }}</div>
+        <div class="countdown" id="cd" data-end="{{ (a.end_time if a.status != 'SCHEDULED' else a.start_time).isoformat() }}">{{ '00:00:00' if a.status=='CLOSED' else '--:--:--' }}</div>
+        {% if a.status=='CLOSED' and a.winner_customer_id %}<div class="mt-2 badge-soft b-green">🏆 Won by Buyer #{{ a.winner_customer_id }} at {{ a.current_price|inr }}/q</div>{% endif %}</div>
+      {% if current_user.role == 'customer' and a.status == 'LIVE' %}
+      <form id="bidForm" method="post" class="d-flex gap-2">
+        <div class="input-group"><span class="input-group-text">₹</span><input type="number" name="amount" id="amt" class="form-control form-control-lg" min="{{ (a.current_price + (a.min_increment if top else 0))|int }}" value="{{ (a.current_price + a.min_increment)|int }}" required><span class="input-group-text">/quintal</span></div>
+        <button class="btn btn-primary btn-lg text-nowrap"><i class="bi bi-hammer"></i> PLACE BID</button>
+      </form>
+      <div class="small text-muted mt-2">Minimum increment {{ a.min_increment|inr }}. Total for the lot at your bid: <b id="lot"></b></div>
+      {% elif current_user.role == 'farmer' %}<div class="disclaimer">You are viewing your auction. Bids update live.</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5"><div class="card h-100">
+    <div class="p-3 pb-2 d-flex justify-content-between"><h5 class="fw-bold mb-0">Bid history</h5><span class="small text-muted"><span class="dot dot-live"></span> real-time</span></div>
+    <div class="table-wrap"><table class="table-clean"><thead><tr><th>Bidder</th><th>Bid (₹/q)</th><th>Time</th></tr></thead>
+      <tbody id="bids">{% for b in bids %}<tr><td>Buyer #{{ b.customer_id }}{% if current_user.role=='customer' and b.customer_id == current_user.customer.customer_id %} <span class="badge-soft b-green">You</span>{% endif %}</td><td class="fw-bold">{{ b.amount|inr }}</td><td class="small text-muted">{{ b.created_at.strftime('%H:%M:%S') }}</td></tr>
+      {% else %}<tr id="nobids"><td colspan="3" class="text-muted">No bids yet.</td></tr>{% endfor %}</tbody></table></div>
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const AID = {{ a.auction_id }}, QTY = {{ a.quantity_kg }}, INC = {{ a.min_increment }};
+const cd = document.getElementById('cd');
+function tick() { if ('{{ a.status }}' === 'CLOSED') return; let s = Math.max(0, (new Date(cd.dataset.end) - new Date()) / 1000);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = Math.floor(s % 60);
+  cd.textContent = [h, m, x].map(v => String(v).padStart(2, '0')).join(':'); if (s <= 0) setTimeout(() => location.reload(), 1500); }
+tick(); const timer = setInterval(tick, 1000);
+const amt = document.getElementById('amt');
+function lot() { if (amt) document.getElementById('lot').textContent = AG.inr(amt.value * QTY / 100); }
+if (amt) { amt.oninput = lot; lot(); }
+if (AG.socket) {
+  AG.socket.emit('join_auction', { auction_id: AID });
+  AG.socket.on('new_bid', d => {
+    if (d.auction_id !== AID) return;
+    document.getElementById('cur').innerHTML = AG.inr(d.amount) + '<small class="fs-6 fw-normal">/q</small>';
+    document.getElementById('top').textContent = d.bidder;
+    const nb = document.getElementById('nobids'); if (nb) nb.remove();
+    const tr = document.createElement('tr'); tr.className = 'bid-flash';
+    tr.innerHTML = `<td>${d.bidder}</td><td class="fw-bold">${AG.inr(d.amount)}</td><td class="small text-muted">${d.time}</td>`;
+    document.getElementById('bids').prepend(tr);
+    if (amt) { amt.min = d.amount + INC; if (+amt.value < d.amount + INC) amt.value = d.amount + INC; lot(); }
+  });
+  AG.socket.on('auction_closed', d => { if (d.auction_id === AID) location.reload(); });
+}
+const bf = document.getElementById('bidForm');
+if (bf) bf.onsubmit = async e => {
+  e.preventDefault();
+  try { await AG.postJSON(`/api/auctions/${AID}/bid`, { amount: +amt.value }); AG.toast('Bid placed', `Your bid of ${AG.inr(+amt.value)}/quintal is now the highest.`); }
+  catch (err) { AG.toast('Bid not accepted', err.message); }
+};
+</script>
+{% endblock %}

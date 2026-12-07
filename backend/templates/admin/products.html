@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<h1 class="page-title">Products</h1><p class="page-sub mb-3">All produce listed on the platform.</p>
+<div class="d-flex gap-2 mb-3">{% for s in ['', 'ACTIVE','DRAFT','SOLD_OUT','INACTIVE'] %}<a href="?status={{ s }}" class="cat-pill {{ 'active' if request.args.get('status','')==s }}">{{ s|replace('_',' ')|title or 'All' }}</a>{% endfor %}</div>
+<div class="card"><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Product</th><th>Farmer</th><th>Category</th><th>Stock</th><th>Price</th><th>Quality</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for p in products %}
+  <tr><td><div class="d-flex align-items-center gap-2"><img src="{{ url_for('static', filename=p.image_url) }}" style="width:44px;height:36px;object-fit:cover;border-radius:6px" alt=""><a href="{{ url_for('public.product_detail', pid=p.product_id) }}" class="fw-semibold text-dark">{{ p.name }}</a></div></td>
+    <td>{{ p.farmer.user.name }}</td><td>{{ p.category.name }}</td><td>{{ p.quantity|round|int }} kg</td><td>{{ p.expected_price|inr }}/q</td><td>{{ p.quality }}</td><td>{{ status_badge(p.status) }}</td>
+    <td><form method="post" action="{{ url_for('admin.product_status', pid=p.product_id) }}"><input type="hidden" name="status" value="{{ 'INACTIVE' if p.status=='ACTIVE' else 'ACTIVE' }}"><button class="btn btn-sm {{ 'btn-outline-danger' if p.status=='ACTIVE' else 'btn-light-green' }}">{{ 'Deactivate' if p.status=='ACTIVE' else 'Activate' }}</button></form></td></tr>
+  {% else %}<tr><td colspan="8">{{ empty('basket', 'No products.') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

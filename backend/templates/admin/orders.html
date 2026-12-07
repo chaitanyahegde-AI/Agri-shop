@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1 class="page-title">Orders</h1><p class="page-sub mb-3">Monitor every order on the platform.</p>
+<div class="d-flex gap-2 flex-wrap mb-3">{% for s in ['', 'PLACED','CONFIRMED','PACKED','PICKED_UP','IN_TRANSIT','DELIVERED','REJECTED','CANCELLED'] %}<a href="?status={{ s }}" class="cat-pill {{ 'active' if request.args.get('status','')==s }}">{{ s|replace('_',' ')|title or 'All' }}</a>{% endfor %}</div>
+<div class="card"><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Order</th><th>Customer</th><th>Farmer</th><th>Total</th><th>Payment</th><th>Status</th><th>Delivery</th><th></th></tr></thead><tbody>
+  {% for o in orders %}
+  <tr><td class="fw-semibold">{{ o.order_number }}<div class="small text-muted">{{ o.created_at.strftime('%d %b %Y') }}</div></td><td>{{ o.customer.user.name }}</td><td>{{ o.farmer.user.name }}</td>
+    <td class="fw-bold">{{ o.total|inr(2) }}</td><td>{{ status_badge(o.payment_status) }}<div class="small text-muted">{{ o.payment_method }}</div></td><td>{{ status_badge(o.status) }}</td>
+    <td class="small">{{ o.delivery.status if o.delivery else '-' }}</td>
+    <td>{% if o.status == 'PLACED' or next_step(o) %}<form method="post" action="{{ url_for('admin.order_next', oid=o.order_id) }}"><button class="btn btn-light-green btn-sm text-nowrap">{{ 'Confirm' if o.status=='PLACED' else next_step(o)[2] }} →</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8">{{ empty('receipt', 'No orders.') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

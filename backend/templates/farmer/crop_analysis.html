@@ -1,0 +1,66 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}AI Crop Analysis{% endblock %}
+{% block content %}
+<h1 class="page-title">AI CROP ANALYSIS</h1><p class="page-sub mb-4">Upload a crop photo — the deep learning model (MobileNetV2) checks crop condition and quality.</p>
+<div class="row g-4 mb-4">
+  <div class="col-lg-5"><div class="card-soft h-100">
+    <form id="f">
+      <label class="form-label">Crop (helps the analysis)</label>
+      <select name="crop" class="form-select mb-3">{% for c in crops %}<option>{{ c }}</option>{% endfor %}</select>
+      <label class="upload-zone d-block" id="zone">
+        <input type="file" name="image" accept="image/png,image/jpeg,image/webp" hidden id="img" required>
+        <div id="zt"><i class="bi bi-image fs-1 text-success"></i><div class="fw-semibold mt-2">[ UPLOAD IMAGE ]</div><div class="small text-muted">Click or drag a photo here · max 5 MB</div></div>
+        <img id="pv" class="d-none w-100" alt="">
+      </label>
+      <button class="btn btn-primary btn-lg w-100 mt-3" id="btn"><i class="bi bi-cpu"></i> [ ANALYZE ]</button>
+    </form>
+  </div></div>
+  <div class="col-lg-7"><div class="card-soft h-100" id="res">
+    <div class="empty" id="ph"><i class="bi bi-camera"></i>Upload a crop image and press Analyze to see the AI result.</div>
+    <div id="out" style="display:none">
+      <div class="card-header-x"><h5>Analysis result</h5><span id="st"></span></div>
+      <div class="row g-3">
+        <div class="col-md-4"><div class="metric"><div class="m-lbl">Detected crop</div><div class="m-val" id="cr"></div></div></div>
+        <div class="col-md-4"><div class="metric"><div class="m-lbl">Detected condition</div><div class="m-val" id="cd" style="font-size:1.05rem"></div></div></div>
+        <div class="col-md-4"><div class="metric"><div class="m-lbl">Confidence</div><div class="m-val" id="cf"></div><div class="conf-bar mt-1"><span id="cfb"></span></div></div></div>
+      </div>
+      <div class="reco reco-green mt-3" id="rb"><div class="fs-2">💡</div><div><div class="small-caps">AI-assisted recommendation</div><div id="rc"></div></div></div>
+      <div class="small text-muted mt-2" id="mv"></div>
+      <div class="disclaimer mt-3"><i class="bi bi-info-circle"></i> AI-assisted crop analysis. It does not replace an agricultural expert — please confirm with your local Krishi Vigyan Kendra (KVK) when in doubt.</div>
+    </div>
+  </div></div>
+</div>
+<div class="card"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Analysis history</h5></div><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Image</th><th>Crop</th><th>Condition</th><th>Confidence</th><th>Status</th><th>Model</th><th>Date</th></tr></thead><tbody>
+  {% for h in hist %}<tr><td><img src="{{ url_for('static', filename=h.image_path) }}" style="width:56px;height:44px;object-fit:cover;border-radius:8px" alt=""></td>
+    <td>{{ h.crop_name }}</td><td>{{ h.crop_condition }}</td><td>{{ (h.confidence*100)|round(1) }}%</td><td>{{ status_badge(h.status) }}</td><td class="small text-muted">{{ h.model_version }}</td><td class="small">{{ h.created_at.strftime('%d %b %H:%M') }}</td></tr>
+  {% else %}<tr><td colspan="7">{{ empty('images', 'No analyses yet.') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const img = document.getElementById('img'), zone = document.getElementById('zone');
+function preview(f) { document.getElementById('pv').src = URL.createObjectURL(f); document.getElementById('pv').classList.remove('d-none'); document.getElementById('zt').classList.add('d-none'); }
+img.onchange = () => img.files[0] && preview(img.files[0]);
+['dragover', 'dragenter'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('drag'); }));
+zone.addEventListener('drop', e => { if (e.dataTransfer.files[0]) { img.files = e.dataTransfer.files; preview(img.files[0]); } });
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const btn = document.getElementById('btn'); btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Analysing…';
+  try {
+    const r = await AG.api('/api/ai/crop-analyze', { method: 'POST', body: new FormData(e.target) });
+    document.getElementById('ph').style.display = 'none'; document.getElementById('out').style.display = '';
+    document.getElementById('cr').textContent = r.crop; document.getElementById('cd').textContent = r.condition;
+    const pct = (r.confidence * 100).toFixed(1); document.getElementById('cf').textContent = pct + '%'; document.getElementById('cfb').style.width = pct + '%';
+    const ok = r.status === 'Good Quality';
+    document.getElementById('st').innerHTML = `<span class="badge-soft ${ok ? 'b-green' : 'b-red'}">${r.status}</span>`;
+    document.getElementById('rb').className = 'reco mt-3 ' + (ok ? 'reco-green' : 'reco-amber');
+    document.getElementById('rc').textContent = r.recommendation;
+    document.getElementById('mv').textContent = 'Model: ' + r.model_version + (r.mode !== 'deep-learning' ? ' — train MobileNetV2 (see README) to switch to deep learning.' : '');
+  } catch (err) { AG.toast('Analysis failed', err.message); }
+  btn.disabled = false; btn.innerHTML = '<i class="bi bi-cpu"></i> [ ANALYZE ]';
+};
+</script>
+{% endblock %}

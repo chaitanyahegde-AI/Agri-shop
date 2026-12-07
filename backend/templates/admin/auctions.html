@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge, empty %}
+{% block title %}Auctions{% endblock %}
+{% block content %}
+<h1 class="page-title">Auction Monitoring</h1><p class="page-sub mb-4">All produce auctions and bids.</p>
+<div class="card"><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Auction</th><th>Farmer</th><th>Qty</th><th>Start price</th><th>Highest</th><th>Bids</th><th>Ends</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for a in auctions %}<tr><td><a href="{{ url_for('auction.detail', aid=a.auction_id) }}" class="fw-semibold">{{ a.crop_name }}</a></td><td>{{ a.farmer.user.name }}</td><td>{{ a.quantity_kg|round|int }} kg</td><td>{{ a.starting_price|inr }}</td>
+    <td class="fw-bold text-success">{{ a.current_price|inr }}</td><td>{{ a.bids.count() }}</td><td class="small">{{ a.end_time.strftime('%d %b %H:%M') }}</td><td>{{ status_badge(a.status) }}</td>
+    <td>{% if a.status == 'LIVE' %}<form method="post" action="{{ url_for('admin.close_auction', aid=a.auction_id) }}"><button class="btn btn-sm btn-outline-danger" data-confirm="Close this auction now?">Close</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="9">{{ empty('hammer', 'No auctions.') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "app_base.html" %}
+{% block title %}AI Market Intelligence{% endblock %}
+{% block content %}
+<div class="mb-4"><span class="badge-soft b-green mb-2"><i class="bi bi-stars"></i> AI-powered</span><h1 class="page-title">AI MARKET INTELLIGENCE</h1>
+  <p class="page-sub">Crop market overview, interactive forecasts and recommended actions.</p></div>
+
+<div class="card-soft mb-4">
+  <div class="card-header-x"><h5>Crop market overview · {{ state }}</h5><span class="small text-muted">30-day change</span></div>
+  <div class="row g-3">
+    {% for m in overview %}
+    <div class="col-6 col-md-4 col-xl-2"><div class="metric"><div class="m-lbl">{{ m.crop }}</div>
+      <div class="m-val trend-{{ m.trend }}">{{ '↑' if m.trend=='up' else ('↓' if m.trend=='down' else '→') }} {{ m.change_pct|abs }}%</div><div class="small text-muted">{{ m.price|inr }}/q</div></div></div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card-soft mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-3"><label class="form-label">Crop</label><select id="crop" class="form-select">{% for c in crops %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label">Location</label><select id="loc" class="form-select">{% for s in states %}<option {{ 'selected' if s==state }}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label">Your current price (₹/quintal)</label><input id="price" type="number" class="form-control" placeholder="auto = market price"></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100" id="run"><i class="bi bi-stars"></i> Run AI forecast</button></div>
+  </div>
+  <div class="d-flex gap-2 mt-3" id="horizon">
+    <span class="small text-muted me-1 align-self-center">Prediction horizon:</span>
+    {% for h in [7,15,30] %}<button class="cat-pill {{ 'active' if h==7 }}" data-h="{{ h }}">{{ h }} Days</button>{% endfor %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8"><div class="card-soft h-100"><div class="card-header-x"><h5 id="chartTitle">Price: history & prediction</h5><span class="small text-muted">₹/quintal</span></div>
+    <div class="chart-box"><canvas id="c"></canvas></div>
+    <div class="row g-3 mt-2">
+      <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Current price</div><div class="m-val" id="mCur">-</div></div></div>
+      <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Market today</div><div class="m-val" id="mMkt">-</div></div></div>
+      <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Supply index</div><div class="m-val" id="mSup">-</div></div></div>
+      <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Weather</div><div class="m-val" style="font-size:1rem">{{ weather.current.temperature|round|int }}°C · {{ weather.risk }} risk</div></div></div>
+    </div>
+  </div></div>
+  <div class="col-xl-4"><div class="ai-card h-100">
+    <span class="ai-chip position-relative" style="z-index:1"><i class="bi bi-lightbulb"></i> AI FORECAST</span>
+    <div class="position-relative mt-3" style="z-index:1">
+      <div class="lbl">Expected price in <span id="hLbl">7</span> days</div><div class="val" style="font-size:2rem" id="exp">-</div>
+      <div class="mt-3 lbl">Confidence</div><div class="val" id="conf">-</div>
+      <div class="mt-3 lbl">Demand level</div><div class="val" id="dem">-</div><div class="small" id="demQ"></div>
+      <div class="reco reco-amber mt-3" id="recoBox"><div class="fs-2" id="recoIco">🟡</div><div><div class="small-caps">Recommended action</div><div class="big" id="reco">-</div></div></div>
+      <div class="small mt-2" id="why" style="color:#C9E9D3"></div>
+    </div>
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let chart, pred = null, hz = 7;
+async function run() {
+  const crop = document.getElementById('crop').value, loc = document.getElementById('loc').value;
+  try {
+    const s = await AG.api(`/api/ai/market-series?crop=${crop}&location=${encodeURIComponent(loc)}&days=60`);
+    let price = parseFloat(document.getElementById('price').value) || s.prices[s.prices.length - 1];
+    const r = await AG.postJSON('/api/ai/selling-advice', { crop, location: loc, current_price: price, quantity: 500 });
+    pred = r; const p = r.price;
+    document.getElementById('mCur').textContent = AG.inr(p.current_price);
+    document.getElementById('mMkt').textContent = AG.inr(p.market_price_today);
+    document.getElementById('mSup').textContent = (s.supply.length ? (s.supply.slice(-7).reduce((a,b)=>a+b,0)/7 / (s.supply.reduce((a,b)=>a+b,0)/s.supply.length)).toFixed(2) : '-');
+    document.getElementById('chartTitle').textContent = `${crop} price: history & prediction (${loc})`;
+    if (chart) chart.destroy();
+    const last = s.labels.length;
+    chart = AG.priceChart(document.getElementById('c'), s.labels, s.prices, ['+7 d', '+15 d', '+30 d'],
+      [p.predicted_7_days, p.predicted_15_days, p.predicted_30_days], p.current_price);
+    show();
+  } catch (e) { AG.toast('Prediction unavailable', e.message); }
+}
+function show() {
+  if (!pred) return;
+  const p = pred.price, d = pred.demand, a = pred.advice;
+  document.getElementById('hLbl').textContent = hz;
+  const v = p[`predicted_${hz}_days`], ch = ((v - p.current_price) / p.current_price * 100).toFixed(1);
+  document.getElementById('exp').innerHTML = `${AG.inr(v)} <small class="fs-6">${ch > 0 ? '+' : ''}${ch}%</small>`;
+  document.getElementById('conf').textContent = Math.round(p.confidence * 100) + '%';
+  document.getElementById('dem').textContent = d.demand_level;
+  document.getElementById('demQ').textContent = `Expected demand ≈ ${d.expected_quantity.toLocaleString('en-IN')} kg / week`;
+  const col = a.color; const box = document.getElementById('recoBox');
+  box.className = 'reco mt-3 reco-' + col;
+  document.getElementById('recoIco').textContent = col === 'green' ? '🟢' : (col === 'red' ? '🔴' : '🟡');
+  document.getElementById('reco').textContent = a.label;
+  document.getElementById('why').innerHTML = a.reasons.map(r => '• ' + r).join('<br>');
+}
+document.getElementById('run').onclick = run;
+document.querySelectorAll('#horizon [data-h]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#horizon [data-h]').forEach(x => x.classList.remove('active')); b.classList.add('active'); hz = +b.dataset.h; show(); });
+run();
+</script>
+{% endblock %}

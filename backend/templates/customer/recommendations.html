@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import product_card, empty %}
+{% block title %}Recommended For You{% endblock %}
+{% block content %}
+<h1 class="page-title">Recommended For You</h1><p class="page-sub mb-4">Content-based recommendations from your purchases and browsing history (category, crop, price, location and quality similarity).</p>
+<div class="row g-4">{% for p, score, reason in recs %}<div class="col-sm-6 col-lg-4 col-xl-3">
+  <div class="d-flex justify-content-between small mb-1"><span class="text-success fw-semibold"><i class="bi bi-magic"></i> {{ reason }}</span>{% if score %}<span class="text-muted">match {{ (score*100)|round|int }}%</span>{% endif %}</div>{{ product_card(p) }}</div>
+{% else %}<div class="col-12">{{ empty('stars', 'Browse a few products to get recommendations.') }}</div>{% endfor %}</div>
+{% endblock %}

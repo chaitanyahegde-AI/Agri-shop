@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% block title %}Market Data{% endblock %}
+{% block content %}
+<h1 class="page-title">Market Price Management</h1><p class="page-sub mb-4">{{ '{:,}'.format(total) }} market price records. New prices are used immediately by the AI models.</p>
+<div class="row g-4">
+  <div class="col-lg-4"><form method="post" class="card-soft"><h5 class="fw-bold mb-3">Add / update price</h5>
+    <label class="form-label">Crop</label><select name="crop" class="form-select mb-3">{% for c in crops %}<option>{{ c }}</option>{% endfor %}</select>
+    <label class="form-label">Market</label><input name="market" class="form-control mb-3" list="mk" required placeholder="e.g. Kolar"><datalist id="mk">{% for m in markets %}<option value="{{ m }}">{% endfor %}</datalist>
+    <label class="form-label">State</label><select name="location" class="form-select mb-3">{% for s in states %}<option>{{ s }}</option>{% endfor %}</select>
+    <label class="form-label">Price (₹/quintal)</label><input name="price" type="number" min="1" class="form-control mb-3" required>
+    <label class="form-label">Arrivals (tonnes, optional)</label><input name="arrivals" type="number" step="0.1" class="form-control mb-3">
+    <label class="form-label">Date</label><input name="date" type="date" class="form-control mb-3" value="{{ today }}" required>
+    <button class="btn btn-primary w-100">Save price</button></form></div>
+  <div class="col-lg-8">
+    <form class="d-flex gap-2 mb-3"><select name="crop" class="form-select" style="max-width:220px" onchange="this.form.submit()"><option value="">All crops</option>{% for c in crops %}<option {{ 'selected' if c==crop }}>{{ c }}</option>{% endfor %}</select></form>
+    <div class="card"><div class="table-wrap"><table class="table-clean"><thead><tr><th>Date</th><th>Crop</th><th>Market</th><th>State</th><th>Price</th><th>Arrivals</th><th>Source</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td class="small">{{ r.date }}</td><td>{{ r.crop }}</td><td>{{ r.market }}</td><td class="small">{{ r.location }}</td><td class="fw-bold">{{ r.price|inr }}</td><td>{{ r.arrivals_tonnes or '-' }}</td><td class="small text-muted">{{ r.source }}</td></tr>{% endfor %}
+    </tbody></table></div></div>
+    <div class="small text-muted mt-2">Showing latest 100 rows.</div>
+  </div>
+</div>
+{% endblock %}

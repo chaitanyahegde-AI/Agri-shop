@@ -1,0 +1,64 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block title %}Order {{ o.order_number }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('customer.orders') }}" class="small"><i class="bi bi-arrow-left"></i> My orders</a>
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mt-2 mb-4">
+  <div><h1 class="page-title">Order {{ o.order_number }}</h1><p class="page-sub">Placed {{ o.created_at.strftime('%d %b %Y, %I:%M %p') }} · from {{ o.farmer.user.name }}</p></div>
+  <div class="d-flex gap-2 align-items-center">{{ status_badge(o.status) }}{{ status_badge(o.payment_status) }}
+    {% if o.status == 'PLACED' %}<form method="post" action="{{ url_for('customer.cancel_order', oid=o.order_id) }}"><button class="btn btn-outline-danger btn-sm" data-confirm="Cancel this order?">Cancel order</button></form>{% endif %}</div>
+</div>
+{% set flow = ['PLACED','CONFIRMED','PACKED','PICKED_UP','IN_TRANSIT','DELIVERED'] %}
+{% set idx = o.step_index %}
+<div class="card-soft mb-4">
+  <div class="steps"><div class="bar" style="width:{{ (92 * (idx if idx >= 0 else 0) / 5)|round|int }}%"></div>
+    {% for s in flow %}<div class="s {{ 'done' if loop.index0 <= idx }}"><div class="c">{% if loop.index0 <= idx %}<i class="bi bi-check"></i>{% else %}{{ loop.index }}{% endif %}</div>{{ s|replace('_',' ')|title }}</div>{% endfor %}
+  </div>
+  {% if o.status in ['REJECTED','CANCELLED'] %}<div class="alert alert-danger mb-0">This order was {{ o.status|lower }}.{% if o.payment_status == 'REFUNDED' %} Your payment will be refunded.{% endif %}</div>{% endif %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% if o.delivery %}
+    <div class="card-soft mb-4"><div class="card-header-x"><h5><i class="bi bi-truck text-success"></i> Live delivery tracking</h5>{{ status_badge(o.delivery.status) }}</div>
+      <div id="map"></div>
+      <div class="row g-2 mt-2 small">
+        <div class="col-md-4"><b>Vehicle:</b> {{ o.delivery.vehicle }}</div><div class="col-md-4"><b>Driver:</b> {{ o.delivery.driver_name }} · {{ o.delivery.driver_phone }}</div>
+        <div class="col-md-4"><b>Distance:</b> {{ o.delivery.distance_km }} km · <b>ETA:</b> {{ o.delivery.eta.strftime('%d %b %I:%M %p') if o.delivery.eta else '-' }}</div></div>
+    </div>
+    {% else %}<div class="card-soft mb-4 text-muted"><i class="bi bi-hourglass-split"></i> Delivery tracking starts after the farmer accepts your order.</div>{% endif %}
+    <div class="card"><div class="table-wrap"><table class="table-clean"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>
+      {% for i in o.items %}<tr><td>{% if i.product_id %}<a href="{{ url_for('public.product_detail', pid=i.product_id) }}">{{ i.product_name }}</a>{% else %}{{ i.product_name }}{% endif %}</td><td>{{ i.quantity|round(1) }} kg</td><td>{{ i.price_per_kg|inr(2) }}/kg</td><td class="fw-bold">{{ i.line_total|inr(2) }}</td></tr>{% endfor %}
+      <tr><td colspan="3" class="text-end">Delivery</td><td>{{ o.delivery_charge|inr(2) }}</td></tr>
+      <tr><td colspan="3" class="text-end fw-bold">Total ({{ o.payment_method }})</td><td class="fw-800 text-success">{{ o.total|inr(2) }}</td></tr></tbody></table></div></div>
+    {% if o.status == 'DELIVERED' %}<div class="small text-muted mt-2">Delivered! You can now rate the products on their product pages.</div>{% endif %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card-soft mb-4"><h5 class="fw-bold mb-3">Delivery timeline</h5>
+      {% if o.delivery %}<div class="timeline">{% for t in o.delivery.tracking|reverse %}<div class="tl-item {{ 'current' if loop.first and o.status != 'DELIVERED' else 'done' }}"><b>{{ t.status }}</b><div class="small text-muted">{{ t.note }}</div><div class="small text-muted">{{ t.created_at.strftime('%d %b, %I:%M %p') }}</div></div>{% endfor %}</div>
+      {% else %}<div class="text-muted small">Waiting for farmer confirmation.</div>{% endif %}</div>
+    <div class="card-soft"><h6 class="fw-bold">Shipping to</h6><div class="small">{{ o.ship_name }} · {{ o.ship_phone }}<br>{{ o.ship_address }}<br>{{ o.ship_village or '' }} {{ o.ship_district }}, {{ o.ship_state }} - {{ o.ship_pincode }}</div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if o.delivery %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script>
+{% set d = o.delivery %}
+const pts = [[{{ d.pickup_lat }}, {{ d.pickup_lng }}], [{{ d.hub_lat }}, {{ d.hub_lng }}], [{{ d.drop_lat }}, {{ d.drop_lng }}]];
+const map = L.map('map', { scrollWheelZoom: false });
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 }).addTo(map);
+const icon = (e, bg) => L.divIcon({ className: '', html: `<div style="background:${bg};width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25);font-size:16px">${e}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
+L.marker(pts[0], { icon: icon('🧑‍🌾', '#DCFCE7') }).addTo(map).bindPopup('<b>Farmer pickup</b><br>{{ d.pickup_location }}');
+L.marker(pts[1], { icon: icon('🏭', '#F3E8DD') }).addTo(map).bindPopup('<b>{{ d.hub_name }}</b><br>Distribution center');
+L.marker(pts[2], { icon: icon('🏠', '#DBEAFE') }).addTo(map).bindPopup('<b>Customer</b><br>{{ d.drop_location }}');
+L.polyline(pts, { color: '#16A34A', weight: 4, dashArray: '8 8' }).addTo(map);
+// truck position along route
+const prog = {{ progress }};
+function along(t) { const seg = t <= .5 ? 0 : 1, f = seg === 0 ? t / .5 : (t - .5) / .5; const a = pts[seg], b = pts[seg + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+L.marker(along(prog), { icon: icon('🚚', '#FEF3C7') }).addTo(map).bindPopup('<b>{{ d.status }}</b>').openPopup();
+map.fitBounds(L.latLngBounds(pts).pad(0.25));
+</script>
+{% endif %}
+{% endblock %}

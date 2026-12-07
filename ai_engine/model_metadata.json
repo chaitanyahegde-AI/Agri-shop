@@ -1,0 +1,59 @@
+{
+  "price_model": {
+    "model_name": "Price Prediction (XGBoost Regressor)",
+    "model_version": "XGBoost v1.0",
+    "training_date": "2026-12-01",
+    "dataset_version": "synthetic-prototype-v1",
+    "metrics": {
+      "MAE": 149.24,
+      "RMSE": 235.08,
+      "R2": 0.9975,
+      "MAPE_by_horizon": {
+        "7": 0.028426194370066275,
+        "15": 0.03566326282440438,
+        "30": 0.04481385057134878
+      }
+    },
+    "train_rows": 37425,
+    "test_rows": 9350
+  },
+  "demand_model": {
+    "model_name": "Demand Prediction (Random Forest)",
+    "model_version": "Random Forest v1.0",
+    "training_date": "2026-12-01",
+    "dataset_version": "synthetic-prototype-v1",
+    "metrics": {
+      "Accuracy": 0.7022,
+      "Precision": 0.6899,
+      "Recall": 0.7103,
+      "F1": 0.6959,
+      "Confusion_matrix": {
+        "labels": [
+          "LOW",
+          "MEDIUM",
+          "HIGH"
+        ],
+        "matrix": [
+          [
+            143,
+            47,
+            0
+          ],
+          [
+            78,
+            188,
+            90
+          ],
+          [
+            0,
+            53,
+            301
+          ]
+        ]
+      },
+      "Quantity_MAE_kg": 58.3
+    },
+    "train_rows": 3700,
+    "test_rows": 900
+  }
+}

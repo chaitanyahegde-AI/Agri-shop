@@ -1,0 +1,90 @@
+{% extends "app_base.html" %}
+{% from "partials/macros.html" import status_badge %}
+{% block title %}AI Report · {{ p.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+  <div><div class="small-caps">AI report</div><h1 class="page-title">{{ p.name }}</h1>
+    <p class="page-sub">{{ p.quantity|round|int }} kg · Grade {{ p.quality }} · {{ p.location }} · Your price {{ p.expected_price|inr }}/quintal · {{ status_badge(p.status) }}</p></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <form method="post" action="{{ url_for('farmer.reanalyze', pid=p.product_id) }}"><button class="btn btn-outline-primary"><i class="bi bi-arrow-repeat"></i> Re-run AI</button></form>
+    {% if p.status != 'ACTIVE' %}
+    <form method="post" action="{{ url_for('farmer.produce_status', pid=p.product_id) }}"><input type="hidden" name="status" value="ACTIVE"><button class="btn btn-primary"><i class="bi bi-shop"></i> LIST PRODUCE IN MARKETPLACE</button></form>
+    {% else %}<a href="{{ url_for('public.product_detail', pid=p.product_id) }}" class="btn btn-primary"><i class="bi bi-eye"></i> View listing</a>{% endif %}
+    <a href="{{ url_for('farmer.auctions') }}?product={{ p.product_id }}" class="btn btn-brown"><i class="bi bi-hammer"></i> Auction</a>
+  </div>
+</div>
+
+{% if rec %}
+{% set col = 'green' if rec.recommendation.startswith('WAIT') else ('red' if rec.recommendation.startswith('SELL') else 'amber') %}
+<div class="ai-card mb-4">
+  <div class="row g-4 align-items-center position-relative" style="z-index:1">
+    <div class="col-lg-5">
+      <span class="ai-chip"><i class="bi bi-lightbulb"></i> AI SELLING RECOMMENDATION</span>
+      <div class="reco reco-{{ col }} mt-3">
+        <div class="fs-1">{{ '🟢' if col=='green' else ('🔴' if col=='red' else '🟡') }}</div>
+        <div><div class="big">{{ rec.recommendation }}</div>
+          {% if col=='green' %}<div class="small text-dark">Expected increase: <b>{{ (((rec.predicted_price - rec.current_price) / rec.current_price) * 100)|round(1) }}%</b> → {{ rec.predicted_price|inr }}/q</div>{% endif %}</div>
+      </div>
+    </div>
+    <div class="col-lg-7"><div class="row g-3">
+      <div class="col-6 col-md-3"><div class="lbl">Current</div><div class="val">{{ rec.current_price|inr }}</div></div>
+      <div class="col-6 col-md-3"><div class="lbl">Demand</div><div class="val">{{ rec.demand_level }}</div></div>
+      <div class="col-6 col-md-3"><div class="lbl">Weather risk</div><div class="val">{{ rec.weather_risk }}</div></div>
+      <div class="col-6 col-md-3"><div class="lbl">Confidence</div><div class="val">{{ (rec.confidence*100)|round|int }}%</div></div>
+      <div class="col-12"><div class="lbl mb-1">Why?</div>{% for r in reasons %}<div class="small"><i class="bi bi-check2 text-white"></i> {{ r }}</div>{% endfor %}</div>
+    </div></div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-warning">AI recommendation unavailable for this crop/location. Try "Re-run AI".</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4"><div class="card-soft h-100">
+    <div class="card-header-x"><h5><i class="bi bi-camera text-success"></i> 1. Crop health analysis</h5></div>
+    {% if analysis %}
+      <img src="{{ url_for('static', filename=analysis.image_path) }}" class="w-100 rounded-3 mb-3" style="max-height:200px;object-fit:cover" alt="">
+      <div class="row g-2">
+        <div class="col-6"><div class="metric"><div class="m-lbl">Crop</div><div class="m-val">{{ analysis.crop_name }}</div></div></div>
+        <div class="col-6"><div class="metric"><div class="m-lbl">Condition</div><div class="m-val" style="font-size:1rem">{{ analysis.crop_condition }}</div></div></div>
+      </div>
+      <div class="mt-3 d-flex justify-content-between"><span>Confidence <b>{{ (analysis.confidence*100)|round(1) }}%</b></span>{{ status_badge(analysis.status) }}</div>
+      <div class="conf-bar mt-1"><span style="width:{{ (analysis.confidence*100)|round|int }}%"></span></div>
+      <div class="small text-muted mt-2">Model: {{ analysis.model_version }}</div>
+    {% else %}
+      <div class="text-muted">No image was uploaded, so crop health is assumed <b>Healthy</b>. <a href="{{ url_for('farmer.crop_analysis') }}">Analyse a photo</a></div>
+    {% endif %}
+    <div class="disclaimer mt-3">AI-assisted crop analysis. Not a replacement for an agricultural expert.</div>
+  </div></div>
+  <div class="col-lg-4"><div class="card-soft h-100">
+    <div class="card-header-x"><h5><i class="bi bi-currency-rupee text-success"></i> 2. Price prediction</h5><span class="badge-soft b-brown">XGBoost</span></div>
+    {% if price %}
+      {% for lbl, v in [('Current price', price.current_price), ('7 days', price.predicted_7_days), ('15 days', price.predicted_15_days), ('30 days', price.predicted_30_days)] %}
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom"><span class="{{ 'fw-bold' if loop.first }}">{{ lbl }}</span>
+        <span class="fw-800 font-head fs-5">{{ v|inr }}{% if not loop.first %} <small class="fw-bold {{ 'trend-up' if v > price.current_price else 'trend-down' }}">{{ '+' if v > price.current_price }}{{ (((v - price.current_price)/price.current_price)*100)|round(1) }}%</small>{% endif %}</span></div>
+      {% endfor %}
+      <div class="mt-3">Confidence <b>{{ (price.confidence*100)|round|int }}%</b><div class="conf-bar mt-1"><span style="width:{{ (price.confidence*100)|round|int }}%"></span></div></div>
+      <div class="small text-muted mt-2">{{ price.model_version }} · ₹/quintal</div>
+    {% else %}<div class="text-muted">Prediction unavailable.</div>{% endif %}
+  </div></div>
+  <div class="col-lg-4"><div class="card-soft h-100">
+    <div class="card-header-x"><h5><i class="bi bi-bar-chart text-success"></i> 3. Demand prediction</h5><span class="badge-soft b-brown">Random Forest</span></div>
+    {% if demand %}
+      <div class="text-center py-2"><div class="small-caps">Demand level</div>
+        <div class="display-6 fw-800 font-head {{ 'trend-up' if demand.demand_level=='HIGH' else ('trend-down' if demand.demand_level=='LOW' else '') }}">{{ demand.demand_level }}</div></div>
+      <div class="metric mt-2" style="height:auto"><div class="m-lbl">Expected demand (this week, {{ p.state }})</div><div class="m-val">{{ '{:,.0f}'.format(demand.expected_quantity) }} kg</div></div>
+      <div class="mt-3">Confidence <b>{{ (demand.confidence*100)|round|int }}%</b><div class="conf-bar mt-1"><span style="width:{{ (demand.confidence*100)|round|int }}%"></span></div></div>
+      <div class="small text-muted mt-2">{{ demand.model_version }}</div>
+    {% else %}<div class="text-muted">Prediction unavailable.</div>{% endif %}
+  </div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card-soft h-100"><div class="card-header-x"><h5>4. Market price trend + forecast</h5><span class="small text-muted">₹/quintal · {{ p.state }}</span></div>
+    <div class="chart-box"><canvas id="c"></canvas></div></div></div>
+  <div class="col-lg-4">{% include "partials/weather.html" %}</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>const ch = {{ chart|tojson }}; AG.priceChart(document.getElementById('c'), ch.labels, ch.hist, ch.pred_labels, ch.pred, ch.current);</script>
+{% endblock %}

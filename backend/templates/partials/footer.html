@@ -1,0 +1,20 @@
+<footer class="footer mt-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="brand mb-3" style="color:#fff"><span class="brand-mark" style="background:#16A34A">🌱</span><span>AGRI SHOP<small style="color:#9CC7AA">INTELLIGENT MARKETPLACE</small></span></div>
+        <p class="small">Connecting farmers directly with customers, retailers and wholesalers — with AI that helps farmers understand prices, demand, crop health and the best time to sell.</p>
+      </div>
+      <div class="col-6 col-lg-2"><h6>Platform</h6><ul class="list-unstyled small">
+        <li><a href="{{ url_for('public.marketplace') }}">Marketplace</a></li><li><a href="{{ url_for('auth.register', role='farmer') }}">Sell produce</a></li>
+        <li><a href="{{ url_for('public.landing') }}#auctions">Live auctions</a></li><li><a href="{{ url_for('public.landing') }}#logistics">Logistics</a></li></ul></div>
+      <div class="col-6 col-lg-2"><h6>AI Tools</h6><ul class="list-unstyled small">
+        <li>Price prediction</li><li>Demand prediction</li><li>Crop analysis</li><li>Selling advisor</li></ul></div>
+      <div class="col-6 col-lg-2"><h6>Company</h6><ul class="list-unstyled small">
+        <li><a href="{{ url_for('public.about') }}">About</a></li><li>Farmer helpline: 1800-123-4567</li></ul></div>
+      <div class="col-6 col-lg-2"><h6>Project</h6><p class="small mb-0">BE CSE academic prototype.<br>Market data used for AI training is simulated for demonstration.</p></div>
+    </div>
+    <hr style="border-color:#2C3A2D">
+    <div class="small d-flex justify-content-between flex-wrap gap-2"><span>© {{ now.year }} Agri Shop · Intelligent Agricultural Marketplace</span><span>Made with 🌾 for Indian farmers</span></div>
+  </div>
+</footer>
