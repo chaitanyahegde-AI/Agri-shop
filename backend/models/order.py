@@ -25,6 +25,12 @@ class Order(db.Model, TimestampMixin, Serializer):
     ship_state = db.Column(db.String(60))
     ship_pincode = db.Column(db.String(10))
 
+    __table_args__ = (
+        db.CheckConstraint("status IN ('PLACED','CONFIRMED','PACKED','PICKED_UP','IN_TRANSIT','DELIVERED',"
+                           "'REJECTED','CANCELLED')", name="ck_order_status"),
+        db.CheckConstraint("payment_status IN ('PENDING','PAID','FAILED','REFUNDED')", name="ck_order_pay_status"),
+        db.CheckConstraint("subtotal >= 0 AND total >= 0 AND delivery_charge >= 0", name="ck_order_amounts"))
+
     items = db.relationship("OrderItem", backref="order", cascade="all, delete-orphan")
     customer = db.relationship("Customer")
     farmer = db.relationship("Farmer")
@@ -46,6 +52,7 @@ class OrderItem(db.Model, Serializer):
     price_per_kg = db.Column(db.Double, nullable=False)
     line_total = db.Column(db.Double, nullable=False)
     product = db.relationship("Product")
+    __table_args__ = (db.CheckConstraint("quantity > 0 AND price_per_kg >= 0", name="ck_order_item_values"),)
 
 
 class Payment(db.Model, Serializer):
@@ -58,3 +65,5 @@ class Payment(db.Model, Serializer):
     transaction_ref = db.Column(db.String(40), unique=True)
     gateway = db.Column(db.String(30), default="TEST-GATEWAY")
     created_at = db.Column(db.DateTime, default=now)
+    __table_args__ = (db.CheckConstraint("amount >= 0", name="ck_payment_amount"),
+                      db.CheckConstraint("status IN ('PENDING','SUCCESS','FAILED')", name="ck_payment_status"))

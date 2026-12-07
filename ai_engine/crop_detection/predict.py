@@ -1,103 +1,110 @@
 """
-AI-assisted crop image analysis used by POST /api/ai/crop-analyze.
+Leaf health check (deep learning) used by the website and POST /api/ai/crop-analyze.
 
-* If models/crop_model.keras exists (trained with train.py) and TensorFlow is
-  installed -> the MobileNetV2 deep-learning model is used.
-* Otherwise -> a lightweight "demo mode" colour analysis is used so the
-  prototype still works on any laptop. The result is clearly labelled so.
+Model : MobileNetV2 transfer learning, trained on real PlantVillage leaf photos (train.py)
+Runs  : models/crop_model.onnx with onnxruntime (small, fast, no TensorFlow needed on the server)
+Covers: Tomato, Potato and Maize leaves - healthy or 14 common diseases.
 
-This is AI-ASSISTED analysis. It does NOT replace an agricultural expert.
+This is AI-assisted analysis. It does NOT replace an agricultural expert.
 """
-import os
 import json
+import os
 
 import numpy as np
 
 from ai_engine.crop_detection.preprocess import load_image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-MODEL_PATH = os.path.join(ROOT, "models", "crop_model.keras")
+MODEL_PATH = os.path.join(ROOT, "models", "crop_model.onnx")
 LABELS_PATH = os.path.join(ROOT, "models", "crop_labels.json")
-_model, _labels, _tried = None, None, False
+MIN_CONFIDENCE = 0.60          # below this the photo is unclear or not a supported leaf
+_session, _labels = None, None
 
+SUPPORTED_CROPS = ["Tomato", "Potato", "Maize"]
+
+# Simple advice in plain language (based on common agronomy guidance - confirm with your local KVK / agri officer)
 ADVICE = {
-    "Healthy": "Produce looks healthy. Good for direct listing at standard / premium price.",
-    "Early Blight": "Brown concentric spots seen. Remove affected leaves/fruits, sort produce before sale "
-                    "and consult your local agriculture officer (KVK) about fungicide.",
-    "Late Blight": "Dark water-soaked patches seen. Sell quickly after sorting; consult an expert.",
-    "Leaf Spot / Blemishes": "Some spots or blemishes detected. Sort and grade the produce; "
-                             "consider a lower grade price or auction.",
-    "Over-ripe / Decay signs": "Signs of over-ripening or decay. Sell immediately and separate damaged produce.",
+    "Healthy": "The leaf looks healthy. Keep watering and feeding the crop as usual.",
+    "Bacterial Spot": "Small dark spots caused by bacteria. Remove badly affected leaves, avoid overhead "
+                      "watering and ask your local agriculture officer about a copper spray.",
+    "Early Blight": "Brown spots with rings (like a target). Remove the lower affected leaves, keep the field "
+                    "clean and ask your agriculture officer about a suitable fungicide.",
+    "Late Blight": "Dark, wet-looking patches that spread fast in cool, damp weather. Act quickly: remove "
+                   "affected plants and contact your agriculture officer (KVK) for a fungicide.",
+    "Leaf Mold": "Yellow patches on top and grey-green mould underneath. Improve air flow between plants "
+                 "and reduce humidity.",
+    "Septoria Leaf Spot": "Many small round spots with grey centres. Remove affected leaves and avoid wetting "
+                          "the leaves when watering.",
+    "Spider Mites": "Tiny pests under the leaves cause speckled, dry leaves. Spray water under the leaves "
+                    "and ask your agriculture officer about a safe miticide.",
+    "Target Spot": "Brown spots with rings. Remove affected leaves and keep good spacing between plants.",
+    "Yellow Leaf Curl Virus": "Leaves curl up and turn yellow. The virus is spread by whiteflies - control "
+                              "whiteflies and remove infected plants early.",
+    "Mosaic Virus": "Light and dark green mottled pattern. Remove infected plants and wash hands and tools "
+                    "after touching them.",
+    "Cercospora Leaf Spot (Gray Leaf Spot)": "Long grey-brown spots on maize leaves. Rotate crops and ask "
+                                             "your agriculture officer about a fungicide if it spreads.",
+    "Common Rust": "Small reddish-brown powdery spots on maize leaves. Usually mild - watch the spread and "
+                   "use resistant seed next season.",
+    "Northern Leaf Blight": "Long cigar-shaped grey-green spots on maize leaves. Rotate crops and use "
+                            "resistant varieties next season.",
+}
+CONDITION_NAMES = {
+    "healthy": "Healthy", "Bacterial_spot": "Bacterial Spot", "Early_blight": "Early Blight",
+    "Late_blight": "Late Blight", "Leaf_Mold": "Leaf Mold", "Septoria_leaf_spot": "Septoria Leaf Spot",
+    "Spider_mites Two-spotted_spider_mite": "Spider Mites", "Target_Spot": "Target Spot",
+    "Tomato_Yellow_Leaf_Curl_Virus": "Yellow Leaf Curl Virus", "Tomato_mosaic_virus": "Mosaic Virus",
+    "Cercospora_leaf_spot Gray_leaf_spot": "Cercospora Leaf Spot (Gray Leaf Spot)", "Common_rust_": "Common Rust",
+    "Northern_Leaf_Blight": "Northern Leaf Blight",
 }
 
 
-def _try_load_dl():
-    global _model, _labels, _tried
-    if _tried:
-        return _model is not None
-    _tried = True
-    if not os.path.exists(MODEL_PATH):
-        return False
-    try:
-        from tensorflow import keras
-        _model = keras.models.load_model(MODEL_PATH)
+def model_available():
+    return os.path.exists(MODEL_PATH) and os.path.exists(LABELS_PATH)
+
+
+def _load():
+    global _session, _labels
+    if _session is None:
+        if not model_available():
+            raise RuntimeError("The leaf health model is not installed. Run: python ai_engine/crop_detection/train.py")
+        import onnxruntime as ort
+        _session = ort.InferenceSession(MODEL_PATH, providers=["CPUExecutionProvider"])
         with open(LABELS_PATH) as f:
             _labels = json.load(f)
-        return True
-    except Exception:
-        _model = None
-        return False
+    return _session, _labels
 
 
-def _split_label(label):
-    # PlantVillage labels look like "Tomato___Early_blight"
+def split_label(label):
+    """'Corn_(maize)___Common_rust_' -> ('Maize', 'Common Rust')"""
     crop, _, cond = label.partition("___")
-    cond = cond.replace("_", " ").strip().title() or "Healthy"
-    return crop.replace("_", " ").split(",")[0].strip().title(), cond
-
-
-def _demo_colour_analysis(img, crop_hint):
-    """Colour-based analysis (no deep learning). Measures share of healthy colours vs brown/dark spots."""
-    hsv = np.asarray(img.convert("HSV"), dtype=np.float32)
-    h, s, v = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
-    obj = (s > 0.25) & (v > 0.15)                            # ignore white/grey background
-    total = max(int(obj.sum()), 1)
-    brown = obj & (h >= 15) & (h <= 45) & (v < 0.55)         # brown / necrotic spots
-    dark = obj & (v < 0.22)                                   # very dark rot
-    yellow = obj & (h > 45) & (h < 65) & (s > 0.45) & (v > 0.55)
-    brown_r, dark_r, yellow_r = brown.sum() / total, dark.sum() / total, yellow.sum() / total
-    damage = brown_r + 0.8 * dark_r + 0.3 * yellow_r
-    if damage < 0.06:
-        cond, conf = "Healthy", 0.90 - damage
-    elif damage < 0.15:
-        cond, conf = "Leaf Spot / Blemishes", 0.70 + damage
-    elif dark_r > brown_r:
-        cond, conf = "Over-ripe / Decay signs", 0.72
-    else:
-        cond, conf = "Early Blight", 0.70 + min(damage, 0.2)
-    return crop_hint or "Unknown", cond, float(min(conf, 0.95))
+    crop = "Maize" if crop.startswith("Corn") else crop.replace("_", " ").split(",")[0].strip().title()
+    return crop, CONDITION_NAMES.get(cond, cond.replace("_", " ").strip().title())
 
 
 def analyze_crop_image(image_file, crop_hint=None):
+    sess, labels = _load()
     img = load_image(image_file)
-    if _try_load_dl():
-        # the saved model contains its own MobileNetV2 normalisation layer, so raw 0-255 pixels go in
-        probs = _model.predict(np.expand_dims(np.asarray(img, dtype=np.float32), 0), verbose=0)[0]
-        idx = int(np.argmax(probs))
-        crop, cond = _split_label(_labels[idx])
-        conf, mode, version = float(probs[idx]), "deep-learning", "MobileNetV2 v1.0"
-    else:
-        crop, cond, conf = _demo_colour_analysis(img, crop_hint)
-        mode, version = "demo-colour-analysis", "Demo colour analyser v1.0 (MobileNetV2 not trained yet)"
-
-    healthy = cond.lower() == "healthy"
-    return {
-        "crop": crop,
-        "condition": cond,
-        "confidence": round(conf, 3),
-        "status": "Good Quality" if healthy else "Attention Required",
-        "recommendation": ADVICE.get(cond, "Please inspect the produce and consult an agriculture expert."),
-        "mode": mode,
-        "model_version": version,
-        "disclaimer": "AI-assisted crop analysis. Not a replacement for an agricultural expert.",
-    }
+    x = np.expand_dims(np.asarray(img, dtype=np.float32), 0)        # raw 0-255 pixels, model scales itself
+    probs = sess.run(None, {sess.get_inputs()[0].name: x})[0][0]
+    order = np.argsort(-probs)
+    idx = int(order[0])
+    conf = float(probs[idx])
+    crop, cond = split_label(labels[idx])
+    alternatives = [{"crop": split_label(labels[i])[0], "condition": split_label(labels[i])[1],
+                     "confidence": round(float(probs[i]), 3)} for i in order[1:3]]
+    result = {"crop": crop, "condition": cond, "confidence": round(conf, 3), "alternatives": alternatives,
+              "mode": "deep-learning", "model_version": "MobileNetV2 v2.0 (PlantVillage)",
+              "disclaimer": "AI-assisted leaf check. Not a replacement for an agricultural expert."}
+    if conf < MIN_CONFIDENCE:
+        result.update(status="Unclear photo", condition="Unclear",
+                      recommendation="The AI is not sure about this photo. Take a clear, close photo of ONE leaf "
+                                     "in daylight, filling most of the picture. Leaf check works for tomato, "
+                                     "potato and maize leaves.")
+        return result
+    if crop_hint and crop_hint in SUPPORTED_CROPS and crop_hint != crop:
+        result["note"] = f"You said this is {crop_hint}, but the leaf looks like {crop}. Please check the photo."
+    healthy = cond == "Healthy"
+    result["status"] = "Good Health" if healthy else "Attention Required"
+    result["recommendation"] = ADVICE.get(cond, "Please show the plant to your local agriculture officer.")
+    return result

@@ -20,6 +20,11 @@ class Auction(db.Model, Serializer):
     is_demo = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=now)
 
+    __table_args__ = (db.CheckConstraint("quantity_kg > 0 AND starting_price > 0 AND min_increment > 0",
+                                         name="ck_auction_values"),
+                      db.CheckConstraint("end_time > start_time", name="ck_auction_times"),
+                      db.CheckConstraint("status IN ('SCHEDULED','LIVE','CLOSED')", name="ck_auction_status"))
+
     farmer = db.relationship("Farmer")
     product = db.relationship("Product")
     bids = db.relationship("AuctionBid", backref="auction", lazy="dynamic", cascade="all, delete-orphan",
@@ -34,3 +39,4 @@ class AuctionBid(db.Model, Serializer):
     amount = db.Column(db.Double, nullable=False)
     created_at = db.Column(db.DateTime, default=now)
     customer = db.relationship("Customer")
+    __table_args__ = (db.CheckConstraint("amount > 0", name="ck_bid_amount"),)

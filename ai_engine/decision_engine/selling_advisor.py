@@ -1,82 +1,106 @@
 """
-AI Selling Recommendation = ML (price + demand) + DL (crop condition) + business rules.
+AI Selling Recommendation = price forecast (XGBoost) + market arrivals (Random Forest)
+                           + weather risk + crop health (MobileNetV2) + clear business rules.
 
-Output:  SELL NOW  |  WAIT  |  CONSIDER AUCTION
+Output:  SELL NOW  |  WAIT (1 / 2 / 4 weeks)  |  CONSIDER AUCTION   - with reasons in simple language.
 """
 
 PERISHABLE = {"Tomato", "Onion", "Potato", "Mango", "Banana"}
+# approximate value lost per week of storage on a farm (weight loss, spoilage, quality drop)
+STORAGE_LOSS_PER_WEEK = {"Tomato": 0.06, "Banana": 0.05, "Mango": 0.05, "Onion": 0.015, "Potato": 0.01,
+                         "Rice": 0.003, "Wheat": 0.003, "Maize": 0.004, "Chilli": 0.004, "Turmeric": 0.003}
+MAX_WAIT_WEEKS = {"Tomato": 1, "Banana": 1, "Mango": 1, "Onion": 4, "Potato": 4}
 
 
-def advise(crop, current_price, predicted_7, predicted_15, predicted_30, demand_level,
-           weather_risk, crop_condition="Healthy", quantity_kg=0, days_since_harvest=0,
-           price_confidence=0.8, demand_confidence=0.7):
+def advise(crop, farmer_price, market_price, forecast, supply_level=None, weather_risk="LOW",
+           crop_condition="Healthy", quantity_kg=0, days_since_harvest=0, price_confidence=0.6):
+    """
+    farmer_price : the farmer's asking price (Rs / quintal)
+    market_price : latest mandi price (Rs / quintal)
+    forecast     : list of {"weeks", "change_pct", "price", "low", "high"} from the price model
+    supply_level : next week's mandi arrivals LOW / MEDIUM / HIGH (None if not available for this crop)
+    """
     reasons = []
-    best_price, best_days = max([(predicted_7, 7), (predicted_15, 15), (predicted_30, 30)])
-    gain_pct = (best_price - current_price) / current_price * 100
-    gain_7 = (predicted_7 - current_price) / current_price * 100
-    perishable = crop in PERISHABLE
+    loss = STORAGE_LOSS_PER_WEEK.get(crop, 0.01)
+    max_wait = MAX_WAIT_WEEKS.get(crop, 4)
     healthy = (crop_condition or "Healthy").lower() == "healthy"
-    score = 0.0  # positive => wait, negative => sell now
+    score = 0.0          # > 0 means waiting is better, < 0 means selling now is better
 
-    # price trend
-    if gain_pct >= 3:
-        score += min(gain_pct / 3, 3)
-        reasons.append(f"Price expected to rise {gain_pct:.1f}% in about {best_days} days.")
-    elif gain_pct <= -2:
+    options = [f for f in forecast if f["weeks"] <= max_wait]
+    net = [(f["change_pct"] / 100 - loss * f["weeks"], f) for f in options]
+    best_net, best = max(net, key=lambda x: x[0]) if net else (0.0, None)
+    first = forecast[0] if forecast else None
+
+    if best and best_net >= 0.04:
+        score += min(best_net / 0.04, 3)
+        reasons.append(f"Mandi price is expected to rise about {best['change_pct']:.0f}% in {best['weeks']} "
+                       f"week{'s' if best['weeks'] > 1 else ''} (to about Rs {best['price']:,}/quintal), "
+                       f"which is more than the storage loss.")
+    elif first and first["change_pct"] <= -3:
         score -= 2
-        reasons.append(f"Price expected to fall {abs(gain_pct):.1f}% - selling early avoids the drop.")
-    else:
-        reasons.append("Price expected to stay mostly stable.")
+        reasons.append(f"Mandi price is expected to fall about {abs(first['change_pct']):.0f}% next week - "
+                       f"selling now avoids the drop.")
+    elif first:
+        reasons.append("Mandi price is expected to stay about the same in the coming weeks.")
+    if best and best["low"] < market_price * 0.9 and best_net >= 0.04:
+        reasons.append(f"Prices can move a lot: the likely range is Rs {best['low']:,} to Rs {best['high']:,}.")
 
-    # demand
-    if demand_level == "HIGH":
-        score += 1
-        reasons.append("Market demand is HIGH.")
-    elif demand_level == "LOW":
+    if supply_level == "HIGH":
         score -= 1
-        reasons.append("Market demand is LOW.")
+        reasons.append("More produce than usual is expected to reach the mandis next week - "
+                       "this usually pushes prices down.")
+    elif supply_level == "LOW":
+        score += 1
+        reasons.append("Less produce than usual is expected at the mandis next week - "
+                       "buyers may need to pay more.")
 
-    # weather risk (affects perishables more)
     if weather_risk == "HIGH":
-        score -= 2 if perishable else 1
-        reasons.append("High weather risk (heavy rain likely) - storage and transport may suffer.")
-    elif weather_risk == "MEDIUM" and perishable:
+        score -= 2 if crop in PERISHABLE else 1
+        reasons.append("Heavy rain is likely in the next 3 days - storage and transport may be affected.")
+    elif weather_risk == "MEDIUM" and crop in PERISHABLE:
         score -= 0.5
-        reasons.append("Moderate weather risk for perishable produce.")
+        reasons.append("Some rain is possible - keep the produce covered and dry.")
+    elif weather_risk == "UNKNOWN":
+        reasons.append("The live weather forecast could not be reached, so rain risk was not checked - "
+                       "look at the local forecast before deciding.")
 
-    # crop condition from deep learning model
     if not healthy:
         score -= 3
-        reasons.append(f"Crop analysis shows '{crop_condition}' - sell soon after sorting.")
+        reasons.append(f"The leaf check found '{crop_condition}'. Sort the produce and sell the good lots soon.")
 
-    # shelf life
-    if perishable and days_since_harvest > 4:
+    if crop in PERISHABLE and days_since_harvest > 4:
         score -= 1.5
-        reasons.append(f"Harvested {days_since_harvest} days ago - perishable produce loses value.")
+        reasons.append(f"Harvested {days_since_harvest} days ago - fresh produce loses value every day.")
 
-    large_lot = quantity_kg >= 1000
-    # perishables should not be held for a month
-    options = [(predicted_7, 7), (predicted_15, 15)] + ([] if perishable else [(predicted_30, 30)])
-    wait_price, wait_days = max(options)
-    window = {7: "5-7 DAYS", 15: "10-15 DAYS", 30: "3-4 WEEKS"}[wait_days]
-    if score >= 1.5 and wait_price > current_price:
-        action, label, color = "WAIT", f"WAIT {window}", "green"
+    if market_price:
+        gap = (farmer_price - market_price) / market_price * 100
+        if gap > 25:
+            reasons.append(f"Your price is {gap:.0f}% above today's mandi price (Rs {market_price:,}/quintal). "
+                           f"Some buyers may find it high.")
+        elif gap < -10:
+            reasons.append(f"Your price is {abs(gap):.0f}% below today's mandi price (Rs {market_price:,}/quintal). "
+                           f"You could ask for more.")
+
+    if score >= 1.5 and best and best_net > 0:
+        weeks = best["weeks"]
+        action, label, color = "WAIT", f"WAIT {weeks} WEEK{'S' if weeks > 1 else ''}", "green"
+        change = best["change_pct"]
     elif score <= -1:
-        action, label, color = "SELL NOW", "SELL NOW", "red"
+        action, label, color, weeks, change = "SELL NOW", "SELL NOW", "red", 0, 0.0
     else:
-        action, label, color = "CONSIDER AUCTION", "CONSIDER AUCTION", "amber"
-        reasons.append("Mixed signals - an auction lets buyers compete for the best price.")
-    if large_lot and action == "SELL NOW" and healthy:
-        reasons.append("Large quantity: an auction can help sell it all quickly at a fair price.")
+        action, label, color, weeks, change = "CONSIDER AUCTION", "CONSIDER AUCTION", "amber", 0, 0.0
+        reasons.append("Signals are mixed - an auction lets buyers compete, so you can get a fair price quickly.")
+    if quantity_kg >= 1000 and action == "SELL NOW" and healthy:
+        reasons.append("You have a large quantity: an auction can help sell it all quickly at a fair price.")
 
-    confidence = round(0.55 * price_confidence + 0.45 * demand_confidence, 2)
-    expected = wait_price if action == "WAIT" else current_price
+    expected = int(round(farmer_price * (1 + change / 100) / 10.0) * 10)
     return {
         "recommendation": action,
         "label": label,
         "color": color,
+        "wait_weeks": weeks,
         "expected_price": expected,
-        "expected_increase_pct": round((expected - current_price) / current_price * 100, 1),
-        "confidence": confidence,
+        "expected_increase_pct": round(change, 1),
+        "confidence": round(float(price_confidence), 2),
         "reasons": reasons,
     }

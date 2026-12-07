@@ -1,10 +1,10 @@
 """
 AI service - connects the Flask app with the ai_engine package.
 
-Full pipeline (run automatically when a farmer adds produce):
-    crop info + market data + historical prices + sales + weather + crop image
-        -> crop health (MobileNetV2 / demo)  -> price prediction (XGBoost)
-        -> demand prediction (Random Forest) -> selling recommendation (decision engine)
+Full pipeline (runs when a farmer adds produce or presses "Refresh"):
+    weekly mandi prices (MySQL) + recorded weather + live forecast + optional leaf photo
+        -> leaf health (MobileNetV2)  -> price forecast (XGBoost)
+        -> market arrivals (Random Forest) -> selling recommendation (decision engine)
 """
 import json
 import os
@@ -23,36 +23,33 @@ from ai_engine.crop_detection.predict import analyze_crop_image
 from ai_engine.decision_engine.selling_advisor import advise
 
 
-def price_prediction(crop, state, current_price, product_id=None, save=True):
-    history, supply = market_service.history_and_supply(crop, state)
-    _, _, demand_index = market_service.demand_stats(crop, state)
-    w = weather_service.get_weather(state)
-    res = predict_price(crop, state, float(current_price), history, supply, demand_index, w["ml_features"],
-                        date.today().month)
+def price_prediction(crop, state, farmer_price=None, product_id=None, save=True):
+    history = market_service.weekly_history(crop, state)
+    last = history[-1][0] if history else None
+    res = predict_price(crop, state, [(d, p, a) for d, p, a, _ in history],
+                        market_service.weather_rows(state, last))
     if save:
-        db.session.add(PricePrediction(product_id=product_id, crop=crop, location=state,
-                                       current_price=res["current_price"],
-                                       predicted_7_days=res["predicted_7_days"],
-                                       predicted_15_days=res["predicted_15_days"],
-                                       predicted_30_days=res["predicted_30_days"],
-                                       confidence=res["confidence"], model_version=res["model_version"]))
-    res["market_price_today"] = round(history[-1]) if history else None
+        db.session.add(PricePrediction(
+            product_id=product_id, crop=crop, location=state, current_price=res["market_price"],
+            predicted_7_days=res["predicted_7_days"], predicted_15_days=res["predicted_15_days"],
+            predicted_30_days=res["predicted_30_days"], confidence=res["confidence"],
+            farmer_price=farmer_price, price_date=date.fromisoformat(res["price_date"]),
+            details_json=json.dumps({"horizons": res["horizons"], "data_age_weeks": res["data_age_weeks"]}),
+            model_version=res["model_version"]))
     return res
 
 
 def demand_prediction(crop, state, product_id=None, save=True):
-    history, supply = market_service.history_and_supply(crop, state)
-    normal = market_service.normal_price(crop, state) or (history[-1] if history else 1)
-    prev, avg, _ = market_service.demand_stats(crop, state)
-    w = weather_service.get_weather(state)
-    res = predict_demand(crop, state, price_ratio=(history[-1] / normal) if history else 1.0,
-                         supply_index=supply, prev_demand=prev, avg_demand=avg, weather=w["ml_features"],
-                         month=date.today().month)
+    history = market_service.weekly_history(crop, state)
+    last = history[-1][0] if history else None
+    res = predict_demand(crop, state, history, market_service.weather_rows(state, last))
     if save:
-        db.session.add(DemandPrediction(product_id=product_id, crop=crop, location=state,
-                                        expected_quantity=res["expected_quantity"],
-                                        demand_level=res["demand_level"], confidence=res["confidence"],
-                                        model_version=res["model_version"]))
+        db.session.add(DemandPrediction(
+            product_id=product_id, crop=crop, location=state, expected_quantity=res["expected_quantity"],
+            demand_level=res["demand_level"], confidence=res["confidence"],
+            details_json=json.dumps({k: res[k] for k in ("ratio_vs_normal", "normal_quantity", "week_of",
+                                                         "probabilities", "data_age_weeks")}),
+            model_version=res["model_version"]))
     return res
 
 
@@ -67,61 +64,80 @@ def crop_analysis(image_rel_path, farmer_id, crop_hint=None, product_id=None, sa
     return res
 
 
+# The supply forecast only changes the selling advice when the arrival data is recent enough for the model
+# to beat the simple "same as now" rule clearly (see by_gap metrics in the demand model).
+SUPPLY_MAX_GAP_FOR_ADVICE = 8
+
+
+def supply_level_for_advice(demand):
+    if demand and demand.get("gap_weeks", 99) <= SUPPLY_MAX_GAP_FOR_ADVICE:
+        return demand["demand_level"]
+    return None
+
+
+def selling_advice(crop, state, farmer_price, quantity_kg=0, days_since_harvest=0, crop_condition="Healthy",
+                   price=None, demand=None, weather=None):
+    weather = weather or weather_service.get_weather(state)
+    return advise(crop, farmer_price, price["market_price"], price["horizons"],
+                  supply_level_for_advice(demand), weather["risk"], crop_condition,
+                  quantity_kg, days_since_harvest, price["confidence"])
+
+
 def full_pipeline(farmer, product, image_rel_path=None):
-    """Runs all AI models for a product and stores one combined AI report."""
+    """Runs all AI models for a product and stores one combined AI report. Never raises for missing data:
+    problems are collected in report['errors'] in simple language."""
     crop, state = product.crop, product.state or "Karnataka"
-    report = {"crop": crop, "location": state, "errors": []}
+    report = {"crop": crop, "location": state, "errors": [], "notes": []}
 
     report["crop_analysis"] = None
     if image_rel_path:
         try:
             report["crop_analysis"] = crop_analysis(image_rel_path, farmer.farmer_id, crop, product.product_id)
         except Exception as e:  # noqa: BLE001
-            report["errors"].append(f"Crop analysis failed: {e}")
+            report["errors"].append(f"Leaf check could not read this photo: {e}")
 
     weather = weather_service.get_weather(state, farmer.latitude, farmer.longitude)
     report["weather"] = weather
     try:
         report["price"] = price_prediction(crop, state, product.expected_price, product.product_id)
-    except Exception as e:  # noqa: BLE001
+    except (ValueError, RuntimeError) as e:
         report["price"] = None
         report["errors"].append(str(e))
     try:
         report["demand"] = demand_prediction(crop, state, product.product_id)
-    except Exception as e:  # noqa: BLE001
+        if supply_level_for_advice(report["demand"]) is None:
+            report["notes"].append(
+                "The newest mandi arrival figures are from "
+                f"{report['demand']['arrivals_data_until']}, so the supply outlook is a rough seasonal guide "
+                "and was not used in the selling advice.")
+    except (ValueError, RuntimeError) as e:
         report["demand"] = None
-        report["errors"].append(str(e))
+        report["notes"].append(str(e))
 
-    if report["price"] and report["demand"]:
-        cond = report["crop_analysis"]["condition"] if report["crop_analysis"] else "Healthy"
+    report["advice"] = None
+    if report["price"]:
+        ca = report["crop_analysis"]
+        cond = ca["condition"] if ca and ca.get("status") == "Attention Required" else "Healthy"
         days = (date.today() - product.harvest_date).days if product.harvest_date else 0
         p, d = report["price"], report["demand"]
-        adv = advise(crop, product.expected_price, p["predicted_7_days"], p["predicted_15_days"],
-                     p["predicted_30_days"], d["demand_level"], weather["risk"], cond, product.quantity,
-                     max(days, 0), p["confidence"], d["confidence"])
+        adv = selling_advice(crop, state, product.expected_price, product.quantity, max(days, 0), cond, p, d, weather)
         report["advice"] = adv
-        db.session.add(AIRecommendation(farmer_id=farmer.farmer_id, product_id=product.product_id, crop=crop,
-                                        current_price=product.expected_price,
-                                        predicted_price=adv["expected_price"] if adv["recommendation"] == "WAIT"
-                                        else p["predicted_7_days"],
-                                        demand_level=d["demand_level"], weather_risk=weather["risk"],
-                                        crop_condition=cond, recommendation=adv["label"],
-                                        confidence=adv["confidence"], reasons=json.dumps(adv["reasons"])))
-        notify(farmer.user_id, "ai", f"AI report ready: {crop}",
-               f"Recommendation: {adv['label']} (confidence {int(adv['confidence'] * 100)}%).",
+        db.session.add(AIRecommendation(
+            farmer_id=farmer.farmer_id, product_id=product.product_id, crop=crop,
+            current_price=product.expected_price, predicted_price=adv["expected_price"],
+            demand_level=d["demand_level"] if d else None, weather_risk=weather["risk"], crop_condition=cond,
+            recommendation=adv["label"], confidence=adv["confidence"], reasons=json.dumps(adv["reasons"])))
+        notify(farmer.user_id, "ai", f"AI advice ready: {crop}",
+               f"Advice: {adv['label']}. Open the report to see why.",
                f"/farmer/produce/{product.product_id}/ai-report")
-        if d["demand_level"] == "HIGH":
-            notify(farmer.user_id, "demand", f"High demand for {crop}",
-                   f"Expected demand about {d['expected_quantity']:,} kg this week in {state}.")
-        if p["predicted_7_days"] > product.expected_price * 1.03:
-            notify(farmer.user_id, "price_up", f"{crop} price likely to increase",
-                   f"Predicted Rs {p['predicted_7_days']:,}/quintal in 7 days.")
-        elif p["predicted_7_days"] < product.expected_price * 0.97:
-            notify(farmer.user_id, "price_down", f"{crop} price likely to decrease",
-                   f"Predicted Rs {p['predicted_7_days']:,}/quintal in 7 days.")
-    else:
-        report["advice"] = None
+        first = p["horizons"][0]
+        if first["change_pct"] >= 5:
+            notify(farmer.user_id, "price_up", f"{crop} price may rise",
+                   f"Mandi price in {state} may rise about {first['change_pct']:.0f}% next week.")
+        elif first["change_pct"] <= -5:
+            notify(farmer.user_id, "price_down", f"{crop} price may fall",
+                   f"Mandi price in {state} may fall about {abs(first['change_pct']):.0f}% next week.")
     if weather["risk"] == "HIGH":
         notify(farmer.user_id, "weather", "Weather warning",
-               "Heavy rain is likely in the next 3 days. Protect harvested produce.")
+               "Heavy rain is likely in the next 3 days. Keep harvested produce covered and dry.")
     return report

@@ -13,6 +13,9 @@ class User(db.Model, TimestampMixin, Serializer):
     role = db.Column(db.String(20), nullable=False, index=True)          # admin | farmer | customer
     status = db.Column(db.String(20), nullable=False, default="active")   # active | pending | suspended
 
+    __table_args__ = (db.CheckConstraint("role IN ('admin','farmer','customer')", name="ck_user_role"),
+                      db.CheckConstraint("status IN ('active','pending','suspended')", name="ck_user_status"))
+
     farmer = db.relationship("Farmer", backref="user", uselist=False)
     customer = db.relationship("Customer", backref="user", uselist=False)
     admin = db.relationship("Admin", backref="user", uselist=False)
@@ -38,6 +41,7 @@ class Farmer(db.Model, TimestampMixin, Serializer):
     latitude = db.Column(db.Double)
     longitude = db.Column(db.Double)
     bio = db.Column(db.Text)
+    __table_args__ = (db.CheckConstraint("farm_size_acres IS NULL OR farm_size_acres >= 0", name="ck_farm_size"),)
 
     products = db.relationship("Product", backref="farmer", lazy="dynamic")
 
@@ -51,6 +55,8 @@ class Customer(db.Model, TimestampMixin, Serializer):
     customer_id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.user_id", ondelete="CASCADE"), unique=True, nullable=False)
     customer_type = db.Column(db.String(20), default="individual")   # individual | retailer | wholesaler
+    __table_args__ = (db.CheckConstraint("customer_type IN ('individual','retailer','wholesaler')",
+                                         name="ck_customer_type"),)
     business_name = db.Column(db.String(120))
     address = db.Column(db.String(255))
     village = db.Column(db.String(80))

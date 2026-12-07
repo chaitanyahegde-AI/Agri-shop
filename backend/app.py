@@ -25,19 +25,24 @@ log = logging.getLogger("agri-shop")
 
 
 def ensure_ml_models():
-    """Trains the ML models automatically if they are missing or cannot be loaded on this computer."""
+    """Checks that the trained models load on this computer; retrains the ML models from datasets/ if not."""
     try:
         from ai_engine.price_prediction import predict as pp
         from ai_engine.demand_prediction import predict as dp
         pp._load()
         dp._load()
     except Exception as e:  # noqa: BLE001
-        log.warning("ML models not usable (%s). Training them now - this takes about 30 seconds...", e)
+        log.warning("Saved ML models cannot be used on this computer (%s). Re-training them from the datasets "
+                    "folder - this takes about 2 minutes...", e)
         subprocess.check_call([sys.executable, os.path.join(ROOT_DIR, "ai_engine", "train_all.py")], cwd=ROOT_DIR)
         from ai_engine.price_prediction import predict as pp
         from ai_engine.demand_prediction import predict as dp
         pp._bundle = None
         dp._bundle = None
+    from ai_engine.crop_detection.predict import model_available
+    if not model_available():
+        log.warning("Leaf health model (models/crop_model.onnx) not found - the leaf check page will explain "
+                    "how to train it.")
 
 
 def sync_model_metadata():
@@ -48,7 +53,7 @@ def sync_model_metadata():
         metrics = info.get("metrics", {})
         m.model_name, m.model_version = info.get("model_name"), info.get("model_version")
         m.training_date = date.fromisoformat(info["training_date"]) if info.get("training_date") else None
-        m.accuracy = metrics.get("Accuracy", metrics.get("R2"))
+        m.accuracy = metrics.get("Accuracy")
         m.metrics_json = json.dumps(metrics)
         m.dataset_version = info.get("dataset_version")
         db.session.add(m)
@@ -112,19 +117,24 @@ def create_app():
         except Exception as e:  # noqa: BLE001
             print("\n" + "!" * 70)
             print("  COULD NOT CONNECT TO THE DATABASE")
-            print("  1. Is MySQL running?   2. Is DB_PASSWORD in the .env file correct?")
-            print("  3. Did you create the database? (run database/schema.sql in MySQL Workbench)")
-            print("  No MySQL? Put this line in .env to use a simple file database instead:")
-            print("     DATABASE_URL=sqlite:///agri_shop.db")
+            print("  1. Is MySQL running?   (Windows: Services -> MySQL80 -> Start)")
+            print("  2. Is DB_PASSWORD in the .env file the same as your MySQL root password?")
+            print("  3. Did you create the database?  Run database/schema.sql in MySQL Workbench.")
+            print("  4. Test the connection:  python database/check_connection.py")
             print("  Error detail:", str(e).splitlines()[0][:200])
             print("!" * 70 + "\n")
             sys.exit(1)
         ensure_ml_models()
-        from models import User
-        if User.query.count() == 0:
-            log.info("Empty database - loading demo data...")
-            from seed import seed_all
-            seed_all()
+        if os.getenv("AGRI_SKIP_AUTO_SEED") != "1":
+            from models import User, MarketPrice
+            from seed import ensure_reference_data, load_market_data, seed_demo
+            ensure_reference_data()
+            if MarketPrice.query.count() == 0:
+                log.info("Loading real market prices and weather into the database (first start, ~1 minute)...")
+                load_market_data()
+            if app.config["DEMO_MODE"] and User.query.filter_by(role="farmer").count() == 0:
+                log.info("DEMO_MODE=true - adding sample farmers, customers and listings...")
+                seed_demo()
         sync_model_metadata()
         if app.config["DEMO_MODE"]:
             refresh_demo_auctions()

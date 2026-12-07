@@ -1,0 +1,424 @@
+{
+  "sources": {
+    "top_panel": {
+      "weekly_mandi_rows": 624965,
+      "url": "https://raw.githubusercontent.com/masroor01/TOP-Digital-Twin/cfa4f0a6b52bbc4483bf451f9abbeb2e32778238/data/agmarknet_weekly/longhistory/top_weekly_panel_longhistory.csv",
+      "about": "Agmarknet weekly arrival-weighted modal prices + arrivals for tomato, onion, potato, 2003-2026 (TOP Digital Twin project). Only real (non-imputed) weeks are used."
+    },
+    "farmstat_live": {
+      "weekly_mandi_rows": 52052,
+      "url": "https://raw.githubusercontent.com/Iamshi-vissa/FarmStat/4c53887365a16b499d43c96f3d9061d5f7fda569/data/live_weekly.csv.gz",
+      "about": "data.gov.in daily Agmarknet feed (tomato, onion, potato) aggregated to mandi-weeks, Jul-Nov 2026 (FarmStat project, MIT licence)."
+    },
+    "agmarknet_2021": {
+      "weekly_mandi_rows": 43829,
+      "url": "https://raw.githubusercontent.com/vardhaman-rp/AGMARKNET_Commodity_price_ETL_POSTGRES/5d57a28c40c590768748e31054c1ead69eb8ef50/Data.zip",
+      "about": "Agmarknet daily prices for all states collected from the data.gov.in API, Jan-Dec 2021."
+    },
+    "datagovin_ap_ka_ts": {
+      "weekly_mandi_rows": 18219,
+      "url": "https://raw.githubusercontent.com/Neti-Geethika/AgriPrice-Intelligence/7cff3c3492ed1641c5ad893638af8639196dc50a/data/raw/multi_state_raw_all_years.csv",
+      "about": "data.gov.in 'Variety-wise Daily Market Prices Data of Commodity' (Agmarknet), Andhra Pradesh, Karnataka, Telangana, 2002-2026."
+    },
+    "agmarknet_2024_25": {
+      "weekly_mandi_rows": 12695,
+      "url": "https://raw.githubusercontent.com/SANTANATILAK/Crop-Price-Crash-Predicition/1810320db7b3c4b57fc6740b30ba84f2027ae054/streamlit_app/price_history.csv",
+      "about": "Agmarknet daily modal prices, Aug 2024 - Aug 2025."
+    },
+    "datagovin_nashik": {
+      "weekly_mandi_rows": 2928,
+      "url": "https://raw.githubusercontent.com/Neti-Geethika/AgriPrice-Intelligence/7cff3c3492ed1641c5ad893638af8639196dc50a/data/raw/maharashtra_nashik_all.csv",
+      "about": "Same data.gov.in resource, Nashik (Maharashtra)."
+    }
+  },
+  "cleaning": {
+    "outside_sane_price_range": 929,
+    "outlier_vs_other_mandis_same_week": 5167,
+    "spike_vs_same_mandi_neighbouring_weeks": 133
+  },
+  "rows": {
+    "weekly_mandi_rows": 748459,
+    "weekly_state_rows": 50519,
+    "weather_days": 218375
+  },
+  "coverage_app_states": {
+    "Banana|Andhra Pradesh": {
+      "weeks": 50,
+      "first": "2011-11-28",
+      "last": "2020-08-24",
+      "with_arrivals": 0
+    },
+    "Banana|Karnataka": {
+      "weeks": 49,
+      "first": "2020-04-06",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Banana|Maharashtra": {
+      "weeks": 83,
+      "first": "2016-05-23",
+      "last": "2021-12-27",
+      "with_arrivals": 0
+    },
+    "Banana|Tamil Nadu": {
+      "weeks": 18,
+      "first": "2021-01-18",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Banana|Telangana": {
+      "weeks": 11,
+      "first": "2010-12-27",
+      "last": "2024-12-09",
+      "with_arrivals": 0
+    },
+    "Chilli|Andhra Pradesh": {
+      "weeks": 431,
+      "first": "2005-03-07",
+      "last": "2023-12-25",
+      "with_arrivals": 0
+    },
+    "Chilli|Karnataka": {
+      "weeks": 411,
+      "first": "2002-04-08",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Chilli|Tamil Nadu": {
+      "weeks": 11,
+      "first": "2021-01-04",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Chilli|Telangana": {
+      "weeks": 301,
+      "first": "2007-01-01",
+      "last": "2024-12-09",
+      "with_arrivals": 0
+    },
+    "Maize|Andhra Pradesh": {
+      "weeks": 379,
+      "first": "2005-10-03",
+      "last": "2025-08-11",
+      "with_arrivals": 0
+    },
+    "Maize|Karnataka": {
+      "weeks": 512,
+      "first": "2002-03-18",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Maize|Maharashtra": {
+      "weeks": 179,
+      "first": "2006-01-02",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Maize|Tamil Nadu": {
+      "weeks": 20,
+      "first": "2021-01-04",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Maize|Telangana": {
+      "weeks": 853,
+      "first": "2002-06-10",
+      "last": "2024-12-30",
+      "with_arrivals": 0
+    },
+    "Mango|Andhra Pradesh": {
+      "weeks": 61,
+      "first": "2010-05-03",
+      "last": "2025-07-14",
+      "with_arrivals": 0
+    },
+    "Mango|Karnataka": {
+      "weeks": 33,
+      "first": "2020-04-13",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Mango|Maharashtra": {
+      "weeks": 52,
+      "first": "2012-04-23",
+      "last": "2021-08-02",
+      "with_arrivals": 0
+    },
+    "Mango|Telangana": {
+      "weeks": 113,
+      "first": "2005-05-09",
+      "last": "2024-06-10",
+      "with_arrivals": 0
+    },
+    "Onion|Andhra Pradesh": {
+      "weeks": 1087,
+      "first": "2003-01-06",
+      "last": "2026-11-30",
+      "with_arrivals": 996
+    },
+    "Onion|Karnataka": {
+      "weeks": 1288,
+      "first": "2002-01-21",
+      "last": "2026-11-30",
+      "with_arrivals": 1224
+    },
+    "Onion|Maharashtra": {
+      "weeks": 1247,
+      "first": "2003-01-06",
+      "last": "2026-11-30",
+      "with_arrivals": 1228
+    },
+    "Onion|Tamil Nadu": {
+      "weeks": 101,
+      "first": "2024-12-30",
+      "last": "2026-11-30",
+      "with_arrivals": 82
+    },
+    "Onion|Telangana": {
+      "weeks": 395,
+      "first": "2003-12-01",
+      "last": "2026-11-30",
+      "with_arrivals": 82
+    },
+    "Potato|Andhra Pradesh": {
+      "weeks": 215,
+      "first": "2003-12-01",
+      "last": "2026-11-30",
+      "with_arrivals": 0
+    },
+    "Potato|Karnataka": {
+      "weeks": 556,
+      "first": "2002-01-21",
+      "last": "2026-11-30",
+      "with_arrivals": 0
+    },
+    "Potato|Maharashtra": {
+      "weeks": 220,
+      "first": "2004-01-26",
+      "last": "2026-11-30",
+      "with_arrivals": 0
+    },
+    "Potato|Tamil Nadu": {
+      "weeks": 20,
+      "first": "2026-07-20",
+      "last": "2026-11-30",
+      "with_arrivals": 0
+    },
+    "Potato|Telangana": {
+      "weeks": 399,
+      "first": "2003-12-01",
+      "last": "2026-11-30",
+      "with_arrivals": 0
+    },
+    "Rice|Andhra Pradesh": {
+      "weeks": 393,
+      "first": "2003-12-29",
+      "last": "2016-12-26",
+      "with_arrivals": 0
+    },
+    "Rice|Karnataka": {
+      "weeks": 88,
+      "first": "2002-04-15",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Rice|Maharashtra": {
+      "weeks": 39,
+      "first": "2004-08-30",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Rice|Telangana": {
+      "weeks": 27,
+      "first": "2005-09-26",
+      "last": "2016-02-01",
+      "with_arrivals": 0
+    },
+    "Tomato|Andhra Pradesh": {
+      "weeks": 1113,
+      "first": "2003-10-13",
+      "last": "2026-11-30",
+      "with_arrivals": 1079
+    },
+    "Tomato|Karnataka": {
+      "weeks": 1245,
+      "first": "2002-05-06",
+      "last": "2026-11-30",
+      "with_arrivals": 1225
+    },
+    "Tomato|Maharashtra": {
+      "weeks": 1248,
+      "first": "2003-01-06",
+      "last": "2026-11-30",
+      "with_arrivals": 1230
+    },
+    "Tomato|Tamil Nadu": {
+      "weeks": 126,
+      "first": "2024-07-08",
+      "last": "2026-11-30",
+      "with_arrivals": 108
+    },
+    "Tomato|Telangana": {
+      "weeks": 1103,
+      "first": "2002-07-29",
+      "last": "2026-11-30",
+      "with_arrivals": 1003
+    },
+    "Turmeric|Andhra Pradesh": {
+      "weeks": 384,
+      "first": "2002-12-30",
+      "last": "2021-04-26",
+      "with_arrivals": 0
+    },
+    "Turmeric|Karnataka": {
+      "weeks": 35,
+      "first": "2021-01-18",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Turmeric|Maharashtra": {
+      "weeks": 23,
+      "first": "2008-12-01",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Turmeric|Tamil Nadu": {
+      "weeks": 20,
+      "first": "2021-01-04",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Turmeric|Telangana": {
+      "weeks": 620,
+      "first": "2002-07-29",
+      "last": "2026-03-30",
+      "with_arrivals": 0
+    },
+    "Wheat|Karnataka": {
+      "weeks": 489,
+      "first": "2001-12-31",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Wheat|Maharashtra": {
+      "weeks": 421,
+      "first": "2003-12-29",
+      "last": "2021-12-27",
+      "with_arrivals": 0
+    },
+    "Wheat|Telangana": {
+      "weeks": 45,
+      "first": "2006-03-27",
+      "last": "2017-11-13",
+      "with_arrivals": 0
+    }
+  },
+  "weather": {
+    "source": "NASA POWER daily (power.larc.nasa.gov), community AG",
+    "points": {
+      "Andhra Pradesh": [
+        16.31,
+        80.44
+      ],
+      "Assam": [
+        26.14,
+        91.74
+      ],
+      "Bihar": [
+        25.6,
+        85.14
+      ],
+      "Chattisgarh": [
+        21.25,
+        81.63
+      ],
+      "Goa": [
+        15.49,
+        73.83
+      ],
+      "Gujarat": [
+        22.3,
+        70.8
+      ],
+      "Haryana": [
+        29.15,
+        76.1
+      ],
+      "Himachal Pradesh": [
+        31.1,
+        77.17
+      ],
+      "Jammu and Kashmir": [
+        34.08,
+        74.8
+      ],
+      "Jharkhand": [
+        23.34,
+        85.31
+      ],
+      "Karnataka": [
+        13.6,
+        76.8
+      ],
+      "Kerala": [
+        10.52,
+        76.21
+      ],
+      "Madhya Pradesh": [
+        23.26,
+        77.41
+      ],
+      "Maharashtra": [
+        19.99,
+        73.79
+      ],
+      "Manipur": [
+        24.81,
+        93.94
+      ],
+      "NCT of Delhi": [
+        28.61,
+        77.21
+      ],
+      "Odisha": [
+        20.3,
+        85.82
+      ],
+      "Punjab": [
+        30.9,
+        75.85
+      ],
+      "Rajasthan": [
+        26.91,
+        75.79
+      ],
+      "Tamil Nadu": [
+        11.1,
+        78.0
+      ],
+      "Telangana": [
+        17.39,
+        78.49
+      ],
+      "Tripura": [
+        23.83,
+        91.28
+      ],
+      "Uttar Pradesh": [
+        26.85,
+        80.95
+      ],
+      "Uttarakhand": [
+        30.32,
+        78.03
+      ],
+      "West Bengal": [
+        22.9,
+        88.0
+      ]
+    },
+    "first": "2003-01-01",
+    "last": "2026-11-30"
+  },
+  "built_on": "2026-12-07"
+}

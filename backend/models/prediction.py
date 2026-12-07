@@ -3,18 +3,30 @@ from extensions import db
 from models.base import Serializer, now
 
 
+STATE_MARKET = "All mandis (state average)"   # market name used for the weekly state-average rows
+
+
 class MarketPrice(db.Model, Serializer):
+    """Weekly Agmarknet mandi prices. date = Monday of the week.
+    Rows with market = STATE_MARKET are the state average used by the AI models;
+    other rows are individual mandis (used for the 'compare mandis' table)."""
     __tablename__ = "market_prices"
     market_price_id = db.Column(db.Integer, primary_key=True)
     crop = db.Column(db.String(50), nullable=False)
     market = db.Column(db.String(80), nullable=False)
-    location = db.Column(db.String(60), nullable=False)
-    price = db.Column(db.Double, nullable=False)              # Rs per quintal
-    arrivals_tonnes = db.Column(db.Double)                    # supply
+    district = db.Column(db.String(80))
+    location = db.Column(db.String(60), nullable=False)       # state
+    price = db.Column(db.Double, nullable=False)              # modal price, Rs per quintal
+    arrivals_tonnes = db.Column(db.Double)                    # quantity that reached the market that week
+    n_markets = db.Column(db.Integer)                         # state rows: how many mandis reported
     date = db.Column(db.Date, nullable=False)
-    source = db.Column(db.String(50), default="synthetic-prototype")
+    source = db.Column(db.String(60), default="Agmarknet")
     __table_args__ = (db.Index("ix_market_crop_loc_date", "crop", "location", "date"),
-                      db.UniqueConstraint("crop", "market", "date", name="uq_market_crop_market_date"))
+                      db.Index("ix_market_crop_market_date", "crop", "market", "date"),
+                      db.UniqueConstraint("crop", "market", "location", "date", name="uq_market_crop_mkt_loc_date"),
+                      db.CheckConstraint("price > 0", name="ck_market_price_positive"),
+                      db.CheckConstraint("arrivals_tonnes IS NULL OR arrivals_tonnes >= 0",
+                                         name="ck_market_arrivals_nonneg"))
 
 
 class WeatherData(db.Model, Serializer):
@@ -27,7 +39,7 @@ class WeatherData(db.Model, Serializer):
     rainfall_mm = db.Column(db.Double)
     rain_probability = db.Column(db.Double)
     weather_condition = db.Column(db.String(40))
-    source = db.Column(db.String(40), default="synthetic-prototype")
+    source = db.Column(db.String(40), default="NASA POWER")
     __table_args__ = (db.UniqueConstraint("location", "date", name="uq_weather_loc_date"),)
 
 
@@ -42,8 +54,16 @@ class PricePrediction(db.Model, Serializer):
     predicted_15_days = db.Column(db.Double)
     predicted_30_days = db.Column(db.Double)
     confidence = db.Column(db.Double)
+    farmer_price = db.Column(db.Double)                # the farmer's asking price (if from a product)
+    price_date = db.Column(db.Date)                    # week of the latest market price used
+    details_json = db.Column(db.Text)                  # full forecast: dates, likely ranges, reliability
     prediction_date = db.Column(db.DateTime, default=now)
-    model_version = db.Column(db.String(60))
+    model_version = db.Column(db.String(80))
+
+    @property
+    def details(self):
+        import json
+        return json.loads(self.details_json) if self.details_json else {}
 
 
 class DemandPrediction(db.Model, Serializer):
@@ -55,8 +75,14 @@ class DemandPrediction(db.Model, Serializer):
     expected_quantity = db.Column(db.Double)
     demand_level = db.Column(db.String(10))
     confidence = db.Column(db.Double)
+    details_json = db.Column(db.Text)
     prediction_date = db.Column(db.DateTime, default=now)
-    model_version = db.Column(db.String(60))
+    model_version = db.Column(db.String(80))
+
+    @property
+    def details(self):
+        import json
+        return json.loads(self.details_json) if self.details_json else {}
 
 
 class AIRecommendation(db.Model, Serializer):
@@ -96,8 +122,8 @@ class ModelMetadata(db.Model, Serializer):
     model_id = db.Column(db.Integer, primary_key=True)
     model_key = db.Column(db.String(40), unique=True)
     model_name = db.Column(db.String(100))
-    model_version = db.Column(db.String(60))
+    model_version = db.Column(db.String(80))
     training_date = db.Column(db.Date)
     accuracy = db.Column(db.Double)                   # accuracy (classifiers) or R2 (regressors)
     metrics_json = db.Column(db.Text)
-    dataset_version = db.Column(db.String(60))
+    dataset_version = db.Column(db.String(150))

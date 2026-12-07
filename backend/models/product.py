@@ -30,6 +30,11 @@ class Product(db.Model, TimestampMixin, Serializer):
     image = db.Column(db.String(255))
     status = db.Column(db.String(20), default="ACTIVE", index=True)   # DRAFT | ACTIVE | SOLD_OUT | INACTIVE
 
+    __table_args__ = (db.CheckConstraint("quantity >= 0", name="ck_product_qty_nonneg"),
+                      db.CheckConstraint("expected_price > 0", name="ck_product_price_positive"),
+                      db.CheckConstraint("quality IN ('A','B','C','Organic')", name="ck_product_quality"),
+                      db.CheckConstraint("status IN ('DRAFT','ACTIVE','SOLD_OUT','INACTIVE')", name="ck_product_status"))
+
     reviews = db.relationship("Review", backref="product", lazy="dynamic", cascade="all, delete-orphan")
 
     @property
@@ -63,7 +68,8 @@ class CartItem(db.Model):
     quantity = db.Column(db.Double, nullable=False, default=1)          # kg
     added_at = db.Column(db.DateTime, default=now)
     product = db.relationship("Product")
-    __table_args__ = (db.UniqueConstraint("customer_id", "product_id", name="uq_cart_customer_product"),)
+    __table_args__ = (db.UniqueConstraint("customer_id", "product_id", name="uq_cart_customer_product"),
+                      db.CheckConstraint("quantity > 0", name="ck_cart_qty_positive"))
 
 
 class Review(db.Model, Serializer):
@@ -75,4 +81,5 @@ class Review(db.Model, Serializer):
     comment = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=now)
     customer = db.relationship("Customer")
-    __table_args__ = (db.UniqueConstraint("product_id", "customer_id", name="uq_review_product_customer"),)
+    __table_args__ = (db.UniqueConstraint("product_id", "customer_id", name="uq_review_product_customer"),
+                      db.CheckConstraint("rating BETWEEN 1 AND 5", name="ck_review_rating"))

@@ -6,3 +6,11 @@ __pycache__/
 backend/static/uploads/*
 !backend/static/uploads/.gitkeep
 .pytest_cache/
+
+# Raw downloads (re-created by datasets/build_datasets.py)
+datasets/raw/
+# PlantVillage images (download with datasets/download_plantvillage.py)
+datasets/crop_dataset/*
+!datasets/crop_dataset/README.md
+# Keras training checkpoint (the app uses models/crop_model.onnx)
+models/*.keras

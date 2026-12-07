@@ -1,32 +1,535 @@
 {
   "price_model": {
-    "model_name": "Price Prediction (XGBoost Regressor)",
-    "model_version": "XGBoost v1.0",
-    "training_date": "2026-12-01",
-    "dataset_version": "synthetic-prototype-v1",
+    "model_name": "Price Prediction (XGBoost, weekly)",
+    "model_version": "XGBoost v2.0 (Agmarknet weekly)",
+    "training_date": "2026-12-07",
+    "dataset_version": "Agmarknet weekly mandi prices 2005-2026 + NASA POWER weather",
     "metrics": {
-      "MAE": 149.24,
-      "RMSE": 235.08,
-      "R2": 0.9975,
-      "MAPE_by_horizon": {
-        "7": 0.028426194370066275,
-        "15": 0.03566326282440438,
-        "30": 0.04481385057134878
-      }
+      "test_period": "2023-01-01 to 2026-11-23",
+      "test_all_states": {
+        "1w": {
+          "n": 9116,
+          "MAE_rs": 254.2,
+          "MAPE_pct": 9.39,
+          "naive_MAE_rs": 269.2,
+          "naive_MAPE_pct": 9.84,
+          "skill_vs_naive_pct": 5.6,
+          "direction_accuracy_pct": 63.8,
+          "within_10pct_pct": 67.3
+        },
+        "2w": {
+          "n": 8987,
+          "MAE_rs": 354.3,
+          "MAPE_pct": 13.66,
+          "naive_MAE_rs": 389.3,
+          "naive_MAPE_pct": 15.16,
+          "skill_vs_naive_pct": 9.0,
+          "direction_accuracy_pct": 65.7,
+          "within_10pct_pct": 54.3
+        },
+        "4w": {
+          "n": 8775,
+          "MAE_rs": 508.0,
+          "MAPE_pct": 20.28,
+          "naive_MAE_rs": 620.3,
+          "naive_MAPE_pct": 25.2,
+          "skill_vs_naive_pct": 18.1,
+          "direction_accuracy_pct": 70.4,
+          "within_10pct_pct": 40.0
+        }
+      },
+      "test_app_states": {
+        "1w": {
+          "n": 2086,
+          "MAE_rs": 395.6,
+          "MAPE_pct": 12.75,
+          "naive_MAE_rs": 427.8,
+          "naive_MAPE_pct": 13.36,
+          "skill_vs_naive_pct": 7.5,
+          "direction_accuracy_pct": 62.7,
+          "within_10pct_pct": 55.8
+        },
+        "2w": {
+          "n": 2036,
+          "MAE_rs": 471.2,
+          "MAPE_pct": 17.39,
+          "naive_MAE_rs": 508.0,
+          "naive_MAPE_pct": 19.04,
+          "skill_vs_naive_pct": 7.2,
+          "direction_accuracy_pct": 64.3,
+          "within_10pct_pct": 44.2
+        },
+        "4w": {
+          "n": 1972,
+          "MAE_rs": 606.9,
+          "MAPE_pct": 24.3,
+          "naive_MAE_rs": 741.3,
+          "naive_MAPE_pct": 30.09,
+          "skill_vs_naive_pct": 18.1,
+          "direction_accuracy_pct": 71.4,
+          "within_10pct_pct": 33.3
+        }
+      },
+      "test_by_crop": {
+        "Tomato|1w": {
+          "n": 932,
+          "MAE_rs": 334.0,
+          "MAPE_pct": 15.41,
+          "naive_MAE_rs": 337.3,
+          "naive_MAPE_pct": 16.0,
+          "skill_vs_naive_pct": 1.0,
+          "direction_accuracy_pct": 63.4,
+          "within_10pct_pct": 43.1
+        },
+        "Tomato|2w": {
+          "n": 927,
+          "MAE_rs": 503.5,
+          "MAPE_pct": 23.39,
+          "naive_MAE_rs": 548.8,
+          "naive_MAPE_pct": 26.29,
+          "skill_vs_naive_pct": 8.3,
+          "direction_accuracy_pct": 66.5,
+          "within_10pct_pct": 28.0
+        },
+        "Tomato|4w": {
+          "n": 917,
+          "MAE_rs": 662.0,
+          "MAPE_pct": 32.64,
+          "naive_MAE_rs": 841.4,
+          "naive_MAPE_pct": 42.83,
+          "skill_vs_naive_pct": 21.3,
+          "direction_accuracy_pct": 75.6,
+          "within_10pct_pct": 21.7
+        },
+        "Onion|1w": {
+          "n": 758,
+          "MAE_rs": 162.8,
+          "MAPE_pct": 8.8,
+          "naive_MAE_rs": 164.3,
+          "naive_MAPE_pct": 8.89,
+          "skill_vs_naive_pct": 0.9,
+          "direction_accuracy_pct": 60.5,
+          "within_10pct_pct": 69.1
+        },
+        "Onion|2w": {
+          "n": 745,
+          "MAE_rs": 235.4,
+          "MAPE_pct": 12.53,
+          "naive_MAE_rs": 240.4,
+          "naive_MAPE_pct": 12.83,
+          "skill_vs_naive_pct": 2.1,
+          "direction_accuracy_pct": 61.7,
+          "within_10pct_pct": 55.7
+        },
+        "Onion|4w": {
+          "n": 729,
+          "MAE_rs": 349.0,
+          "MAPE_pct": 18.42,
+          "naive_MAE_rs": 374.6,
+          "naive_MAPE_pct": 20.07,
+          "skill_vs_naive_pct": 6.8,
+          "direction_accuracy_pct": 65.7,
+          "within_10pct_pct": 38.4
+        },
+        "Potato|1w": {
+          "n": 172,
+          "MAE_rs": 222.2,
+          "MAPE_pct": 10.03,
+          "naive_MAE_rs": 240.4,
+          "naive_MAPE_pct": 10.78,
+          "skill_vs_naive_pct": 7.6,
+          "direction_accuracy_pct": 63.9,
+          "within_10pct_pct": 66.3
+        },
+        "Potato|2w": {
+          "n": 163,
+          "MAE_rs": 202.6,
+          "MAPE_pct": 9.02,
+          "naive_MAE_rs": 226.2,
+          "naive_MAPE_pct": 9.94,
+          "skill_vs_naive_pct": 10.4,
+          "direction_accuracy_pct": 66.1,
+          "within_10pct_pct": 66.3
+        },
+        "Potato|4w": {
+          "n": 153,
+          "MAE_rs": 225.9,
+          "MAPE_pct": 10.13,
+          "naive_MAE_rs": 260.5,
+          "naive_MAPE_pct": 11.55,
+          "skill_vs_naive_pct": 13.3,
+          "direction_accuracy_pct": 73.6,
+          "within_10pct_pct": 59.5
+        },
+        "Maize|1w": {
+          "n": 56,
+          "MAE_rs": 116.4,
+          "MAPE_pct": 5.28,
+          "naive_MAE_rs": 107.9,
+          "naive_MAPE_pct": 4.86,
+          "skill_vs_naive_pct": -7.8,
+          "direction_accuracy_pct": 55.2,
+          "within_10pct_pct": 92.9
+        },
+        "Maize|2w": {
+          "n": 52,
+          "MAE_rs": 148.1,
+          "MAPE_pct": 6.81,
+          "naive_MAE_rs": 149.8,
+          "naive_MAPE_pct": 6.84,
+          "skill_vs_naive_pct": 1.2,
+          "direction_accuracy_pct": 42.9,
+          "within_10pct_pct": 88.5
+        },
+        "Maize|4w": {
+          "n": 43,
+          "MAE_rs": 183.9,
+          "MAPE_pct": 8.79,
+          "naive_MAE_rs": 186.3,
+          "naive_MAPE_pct": 8.86,
+          "skill_vs_naive_pct": 1.3,
+          "direction_accuracy_pct": 69.0,
+          "within_10pct_pct": 81.4
+        },
+        "Mango|1w": {
+          "n": 25,
+          "MAE_rs": 632.6,
+          "MAPE_pct": 25.12,
+          "naive_MAE_rs": 704.6,
+          "naive_MAPE_pct": 28.33,
+          "skill_vs_naive_pct": 10.2,
+          "direction_accuracy_pct": 70.8,
+          "within_10pct_pct": 28.0
+        },
+        "Mango|2w": {
+          "n": 21,
+          "MAE_rs": 398.4,
+          "MAPE_pct": 20.54,
+          "naive_MAE_rs": 456.3,
+          "naive_MAPE_pct": 23.59,
+          "skill_vs_naive_pct": 12.7,
+          "direction_accuracy_pct": 61.1,
+          "within_10pct_pct": 38.1
+        },
+        "Chilli|1w": {
+          "n": 86,
+          "MAE_rs": 3137.5,
+          "MAPE_pct": 23.72,
+          "naive_MAE_rs": 3732.1,
+          "naive_MAPE_pct": 27.78,
+          "skill_vs_naive_pct": 15.9,
+          "direction_accuracy_pct": 65.8,
+          "within_10pct_pct": 47.7
+        },
+        "Chilli|2w": {
+          "n": 75,
+          "MAE_rs": 2886.9,
+          "MAPE_pct": 17.64,
+          "naive_MAE_rs": 3169.4,
+          "naive_MAPE_pct": 19.23,
+          "skill_vs_naive_pct": 8.9,
+          "direction_accuracy_pct": 61.0,
+          "within_10pct_pct": 49.3
+        },
+        "Chilli|4w": {
+          "n": 71,
+          "MAE_rs": 3334.5,
+          "MAPE_pct": 21.9,
+          "naive_MAE_rs": 4276.6,
+          "naive_MAPE_pct": 27.96,
+          "skill_vs_naive_pct": 22.0,
+          "direction_accuracy_pct": 65.7,
+          "within_10pct_pct": 39.4
+        }
+      },
+      "shrinkage": {
+        "ALL|1": 0.75,
+        "Tomato|1": 0.9500000000000001,
+        "Onion|1": 0.6000000000000001,
+        "Potato|1": 0.65,
+        "ALL|2": 1.0,
+        "Tomato|2": 1.0,
+        "Onion|2": 0.7000000000000001,
+        "Potato|2": 0.8,
+        "ALL|4": 1.0,
+        "Tomato|4": 1.0,
+        "Onion|4": 0.8,
+        "Potato|4": 0.8
+      },
+      "MAE": 395.6,
+      "MAPE": 12.75,
+      "Skill_vs_naive_1w": 7.5,
+      "feature_importance": [
+        [
+          "woy_cos",
+          0.0849
+        ],
+        [
+          "crop_code",
+          0.0803
+        ],
+        [
+          "horizon",
+          0.0786
+        ],
+        [
+          "yoy",
+          0.0674
+        ],
+        [
+          "perishable",
+          0.0569
+        ],
+        [
+          "temp_4w",
+          0.0551
+        ],
+        [
+          "month",
+          0.055
+        ],
+        [
+          "cur_vs_ma52",
+          0.0545
+        ],
+        [
+          "woy_sin",
+          0.0501
+        ],
+        [
+          "cur_vs_ma4",
+          0.0442
+        ],
+        [
+          "ret_4w",
+          0.0344
+        ],
+        [
+          "ret_2w",
+          0.0329
+        ],
+        [
+          "cur_vs_ma26",
+          0.0325
+        ],
+        [
+          "arr_vs_52w",
+          0.0325
+        ],
+        [
+          "ret_1w",
+          0.0323
+        ],
+        [
+          "rain_4w",
+          0.0307
+        ],
+        [
+          "ret_8w",
+          0.0291
+        ],
+        [
+          "humidity_4w",
+          0.0291
+        ],
+        [
+          "vol_12w",
+          0.0291
+        ],
+        [
+          "cur_vs_ma12",
+          0.0288
+        ],
+        [
+          "arr_ret_4w",
+          0.022
+        ],
+        [
+          "state_code",
+          0.0214
+        ],
+        [
+          "density_12w",
+          0.0181
+        ]
+      ]
     },
-    "train_rows": 37425,
-    "test_rows": 9350
+    "train_rows": 96255,
+    "valid_rows": 5487,
+    "test_rows": 26878,
+    "final_rows": 129132
   },
   "demand_model": {
-    "model_name": "Demand Prediction (Random Forest)",
-    "model_version": "Random Forest v1.0",
-    "training_date": "2026-12-01",
-    "dataset_version": "synthetic-prototype-v1",
+    "model_name": "Market Arrivals - Supply & Demand (Random Forest)",
+    "model_version": "Random Forest v2.0 (Agmarknet arrivals)",
+    "training_date": "2026-12-07",
+    "dataset_version": "Agmarknet weekly arrivals (tomato, onion, potato) 2005-2026",
     "metrics": {
-      "Accuracy": 0.7022,
-      "Precision": 0.6899,
-      "Recall": 0.7103,
-      "F1": 0.6959,
+      "Accuracy": 0.5754,
+      "Precision": 0.5746,
+      "Recall": 0.5448,
+      "F1": 0.5497,
+      "baseline_same_as_latest": {
+        "Accuracy": 0.5463,
+        "Precision": 0.53,
+        "Recall": 0.5061,
+        "F1": 0.5105
+      },
+      "baseline_same_week_last_year": {
+        "Accuracy": 0.473,
+        "Precision": 0.4418,
+        "Recall": 0.4279,
+        "F1": 0.4275
+      },
+      "by_gap": {
+        "1w": {
+          "model": {
+            "Accuracy": 0.6804,
+            "Precision": 0.6858,
+            "Recall": 0.6534,
+            "F1": 0.6643
+          },
+          "baseline_same_as_now": {
+            "Accuracy": 0.6693,
+            "Precision": 0.676,
+            "Recall": 0.6367,
+            "F1": 0.65
+          },
+          "baseline_same_week_last_year": {
+            "Accuracy": 0.4713,
+            "Precision": 0.4324,
+            "Recall": 0.4255,
+            "F1": 0.4264
+          },
+          "n": 3520
+        },
+        "2w": {
+          "model": {
+            "Accuracy": 0.6521,
+            "Precision": 0.6503,
+            "Recall": 0.6231,
+            "F1": 0.6316
+          },
+          "baseline_same_as_now": {
+            "Accuracy": 0.6377,
+            "Precision": 0.6352,
+            "Recall": 0.6025,
+            "F1": 0.6138
+          },
+          "baseline_same_week_last_year": {
+            "Accuracy": 0.4749,
+            "Precision": 0.4337,
+            "Recall": 0.4256,
+            "F1": 0.4268
+          },
+          "n": 3481
+        },
+        "4w": {
+          "model": {
+            "Accuracy": 0.6107,
+            "Precision": 0.6081,
+            "Recall": 0.5782,
+            "F1": 0.5863
+          },
+          "baseline_same_as_now": {
+            "Accuracy": 0.5943,
+            "Precision": 0.5879,
+            "Recall": 0.5575,
+            "F1": 0.5666
+          },
+          "baseline_same_week_last_year": {
+            "Accuracy": 0.4759,
+            "Precision": 0.4393,
+            "Recall": 0.429,
+            "F1": 0.4299
+          },
+          "n": 3429
+        },
+        "8w": {
+          "model": {
+            "Accuracy": 0.5382,
+            "Precision": 0.5316,
+            "Recall": 0.5094,
+            "F1": 0.5128
+          },
+          "baseline_same_as_now": {
+            "Accuracy": 0.5213,
+            "Precision": 0.5008,
+            "Recall": 0.4804,
+            "F1": 0.484
+          },
+          "baseline_same_week_last_year": {
+            "Accuracy": 0.4732,
+            "Precision": 0.4399,
+            "Recall": 0.4267,
+            "F1": 0.4259
+          },
+          "n": 3326
+        },
+        "13w": {
+          "model": {
+            "Accuracy": 0.5251,
+            "Precision": 0.5211,
+            "Recall": 0.4968,
+            "F1": 0.499
+          },
+          "baseline_same_as_now": {
+            "Accuracy": 0.487,
+            "Precision": 0.4604,
+            "Recall": 0.4463,
+            "F1": 0.4458
+          },
+          "baseline_same_week_last_year": {
+            "Accuracy": 0.4633,
+            "Precision": 0.4345,
+            "Recall": 0.4195,
+            "F1": 0.4176
+          },
+          "n": 3203
+        },
+        "20w": {
+          "model": {
+            "Accuracy": 0.4952,
+            "Precision": 0.4946,
+            "Recall": 0.4687,
+            "F1": 0.4629
+          },
+          "baseline_same_as_now": {
+            "Accuracy": 0.4514,
+            "Precision": 0.4164,
+            "Recall": 0.4121,
+            "F1": 0.4042
+          },
+          "baseline_same_week_last_year": {
+            "Accuracy": 0.4735,
+            "Precision": 0.4574,
+            "Recall": 0.4339,
+            "F1": 0.429
+          },
+          "n": 3037
+        },
+        "26w": {
+          "model": {
+            "Accuracy": 0.4964,
+            "Precision": 0.499,
+            "Recall": 0.47,
+            "F1": 0.4624
+          },
+          "baseline_same_as_now": {
+            "Accuracy": 0.4241,
+            "Precision": 0.3841,
+            "Recall": 0.3857,
+            "F1": 0.3737
+          },
+          "baseline_same_week_last_year": {
+            "Accuracy": 0.4792,
+            "Precision": 0.4737,
+            "Recall": 0.4435,
+            "F1": 0.438
+          },
+          "n": 2905
+        }
+      },
       "Confusion_matrix": {
         "labels": [
           "LOW",
@@ -35,25 +538,535 @@
         ],
         "matrix": [
           [
-            143,
-            47,
-            0
+            3285,
+            3127,
+            933
           ],
           [
-            78,
-            188,
-            90
+            1098,
+            7452,
+            1710
           ],
           [
-            0,
-            53,
-            301
+            555,
+            2301,
+            2440
           ]
         ]
       },
-      "Quantity_MAE_kg": 58.3
+      "by_crop": {
+        "Onion": {
+          "Accuracy": 0.566,
+          "Precision": 0.5629,
+          "Recall": 0.5275,
+          "F1": 0.533,
+          "n": 9930
+        },
+        "Potato": {
+          "Accuracy": 0.6243,
+          "Precision": 0.6476,
+          "Recall": 0.4952,
+          "F1": 0.4875,
+          "n": 1235
+        },
+        "Tomato": {
+          "Accuracy": 0.5782,
+          "Precision": 0.5768,
+          "Recall": 0.5579,
+          "F1": 0.5613,
+          "n": 11736
+        }
+      },
+      "arrivals_median_abs_pct_error": 19.6,
+      "baseline_arrivals_median_abs_pct_error": 21.6,
+      "test_period": "2023-01-01 to 2026-07-20"
     },
-    "train_rows": 3700,
-    "test_rows": 900
+    "train_rows": 97808,
+    "test_rows": 22901,
+    "final_rows": 122024
+  },
+  "crop_model": {
+    "model_name": "Leaf Disease Detection (MobileNetV2 transfer learning)",
+    "model_version": "MobileNetV2 v2.0 (PlantVillage)",
+    "training_date": "2026-12-07",
+    "dataset_version": "PlantVillage (Hughes & Salathe 2015) - tomato, potato, maize leaves",
+    "metrics": {
+      "Accuracy": 0.8954,
+      "Precision": 0.8999,
+      "Recall": 0.8929,
+      "F1": 0.8892,
+      "Per_class": {
+        "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+          "precision": 0.6818,
+          "recall": 0.974,
+          "f1": 0.8021,
+          "support": 77
+        },
+        "Corn_(maize)___Common_rust_": {
+          "precision": 0.9804,
+          "recall": 1.0,
+          "f1": 0.9901,
+          "support": 150
+        },
+        "Corn_(maize)___Northern_Leaf_Blight": {
+          "precision": 0.982,
+          "recall": 0.7365,
+          "f1": 0.8417,
+          "support": 148
+        },
+        "Corn_(maize)___healthy": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 150
+        },
+        "Potato___Early_blight": {
+          "precision": 1.0,
+          "recall": 0.96,
+          "f1": 0.9796,
+          "support": 150
+        },
+        "Potato___Late_blight": {
+          "precision": 0.9351,
+          "recall": 0.96,
+          "f1": 0.9474,
+          "support": 150
+        },
+        "Potato___healthy": {
+          "precision": 0.8846,
+          "recall": 1.0,
+          "f1": 0.9388,
+          "support": 23
+        },
+        "Tomato___Bacterial_spot": {
+          "precision": 0.8827,
+          "recall": 0.9533,
+          "f1": 0.9167,
+          "support": 150
+        },
+        "Tomato___Early_blight": {
+          "precision": 0.8629,
+          "recall": 0.7133,
+          "f1": 0.781,
+          "support": 150
+        },
+        "Tomato___Late_blight": {
+          "precision": 0.9297,
+          "recall": 0.7933,
+          "f1": 0.8561,
+          "support": 150
+        },
+        "Tomato___Leaf_Mold": {
+          "precision": 0.894,
+          "recall": 0.9441,
+          "f1": 0.9184,
+          "support": 143
+        },
+        "Tomato___Septoria_leaf_spot": {
+          "precision": 0.8542,
+          "recall": 0.82,
+          "f1": 0.8367,
+          "support": 150
+        },
+        "Tomato___Spider_mites Two-spotted_spider_mite": {
+          "precision": 0.8561,
+          "recall": 0.7933,
+          "f1": 0.8235,
+          "support": 150
+        },
+        "Tomato___Target_Spot": {
+          "precision": 0.7568,
+          "recall": 0.9333,
+          "f1": 0.8358,
+          "support": 150
+        },
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+          "precision": 0.9605,
+          "recall": 0.9733,
+          "f1": 0.9669,
+          "support": 150
+        },
+        "Tomato___Tomato_mosaic_virus": {
+          "precision": 1.0,
+          "recall": 0.625,
+          "f1": 0.7692,
+          "support": 56
+        },
+        "Tomato___healthy": {
+          "precision": 0.838,
+          "recall": 1.0,
+          "f1": 0.9119,
+          "support": 150
+        }
+      },
+      "Confusion_matrix": {
+        "labels": [
+          "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+          "Corn_(maize)___Common_rust_",
+          "Corn_(maize)___Northern_Leaf_Blight",
+          "Corn_(maize)___healthy",
+          "Potato___Early_blight",
+          "Potato___Late_blight",
+          "Potato___healthy",
+          "Tomato___Bacterial_spot",
+          "Tomato___Early_blight",
+          "Tomato___Late_blight",
+          "Tomato___Leaf_Mold",
+          "Tomato___Septoria_leaf_spot",
+          "Tomato___Spider_mites Two-spotted_spider_mite",
+          "Tomato___Target_Spot",
+          "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+          "Tomato___Tomato_mosaic_virus",
+          "Tomato___healthy"
+        ],
+        "matrix": [
+          [
+            75,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            150,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            35,
+            3,
+            109,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            150,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            144,
+            5,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            144,
+            2,
+            1,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            23,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            143,
+            0,
+            2,
+            0,
+            4,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            6,
+            107,
+            4,
+            2,
+            9,
+            0,
+            15,
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            3,
+            5,
+            119,
+            6,
+            2,
+            1,
+            8,
+            2,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            0,
+            135,
+            0,
+            3,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            7,
+            0,
+            3,
+            123,
+            2,
+            4,
+            1,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            119,
+            14,
+            1,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            3,
+            140,
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            146,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            9,
+            1,
+            2,
+            35,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            150
+          ]
+        ]
+      }
+    },
+    "train_rows": 10481,
+    "val_rows": 2247,
+    "test_rows": 2247,
+    "classes": [
+      "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "Corn_(maize)___Common_rust_",
+      "Corn_(maize)___Northern_Leaf_Blight",
+      "Corn_(maize)___healthy",
+      "Potato___Early_blight",
+      "Potato___Late_blight",
+      "Potato___healthy",
+      "Tomato___Bacterial_spot",
+      "Tomato___Early_blight",
+      "Tomato___Late_blight",
+      "Tomato___Leaf_Mold",
+      "Tomato___Septoria_leaf_spot",
+      "Tomato___Spider_mites Two-spotted_spider_mite",
+      "Tomato___Target_Spot",
+      "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "Tomato___Tomato_mosaic_virus",
+      "Tomato___healthy"
+    ]
   }
 }
