@@ -273,6 +273,11 @@ They use a temporary SQLite file. To run them on MySQL, see [docs/DATABASE.md â†
 
 ---
 
+## Architecture
+
+High-level and low-level design, with flow, sequence, state and ER diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Slide-ready PNGs are in [docs/architecture/](docs/architecture/).
+
 ## Credits and data sources
 
 - **Mandi prices and arrivals:** Agmarknet, Directorate of Marketing & Inspection, Government of India (via data.gov.in).
