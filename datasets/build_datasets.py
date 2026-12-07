@@ -296,8 +296,70 @@ def fetch_weather(states):
     return w[["date", "location", "temperature", "humidity", "rainfall_mm", "source"]]
 
 
+# ------------------------------------------------------------------ places (for distances)
+PLACE_SOURCES = {
+    "geonames_towns": {"url": "https://raw.githubusercontent.com/lutangar/cities.json/master/cities.json",
+                       "about": "GeoNames towns and cities (geonames.org, CC BY 4.0), via the cities.json project."},
+    "datameet_districts": {"url": "https://raw.githubusercontent.com/datameet/maps/master/website/docs/data/geojson/"
+                                  "dists11.geojson",
+                           "about": "Census 2011 district boundaries (DataMeet India, MIT licence); the centre of "
+                                    "each district is used."},
+}
+GEONAMES_STATE = {"19": "Karnataka", "16": "Maharashtra", "25": "Tamil Nadu", "40": "Telangana", "02": "Andhra Pradesh"}
+# in the 2011 map these districts are in Andhra Pradesh; since 2014 they are in Telangana
+TELANGANA_2011 = {"Adilabad", "Hyderabad", "Karimnagar", "Khammam", "Mahbubnagar", "Medak", "Nalgonda", "Nizamabad",
+                  "Rangareddy", "Warangal"}
+
+
+def _ascii(s):
+    import unicodedata
+    return unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().strip()
+
+
+def _centre(geom):
+    """Area-weighted centre of a (Multi)Polygon's outer rings, in (lat, lng)."""
+    polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+    ax = ay = area = 0.0
+    for poly in polys:
+        ring = np.array(poly[0], dtype=float)
+        x, y = ring[:, 0], ring[:, 1]
+        cross = x[:-1] * y[1:] - x[1:] * y[:-1]
+        a = cross.sum() / 2
+        if a == 0:
+            continue
+        ax += ((x[:-1] + x[1:]) * cross).sum() / 6
+        ay += ((y[:-1] + y[1:]) * cross).sum() / 6
+        area += a
+    return (ay / area, ax / area) if area else (float(np.mean([p[1] for p in polys[0][0]])),
+                                                 float(np.mean([p[0] for p in polys[0][0]])))
+
+
+def build_places():
+    """datasets/places.csv: towns and district centres of the app states, used to measure distances
+    (farm -> mandi, farm -> buyer). Small enough to keep in git."""
+    rows = []
+    with open(download("geonames_towns", PLACE_SOURCES["geonames_towns"]["url"]), encoding="utf-8") as f:
+        for x in json.load(f):
+            if x.get("country") == "IN" and x.get("admin1") in GEONAMES_STATE:
+                rows.append({"state": GEONAMES_STATE[x["admin1"]], "name": _ascii(x["name"]), "kind": "town",
+                             "lat": round(float(x["lat"]), 4), "lng": round(float(x["lng"]), 4)})
+    with open(download("datameet_districts", PLACE_SOURCES["datameet_districts"]["url"]), encoding="utf-8") as f:
+        for x in json.load(f)["features"]:
+            p = x["properties"]
+            st = p.get("ST_NM")
+            if st == "Andhra Pradesh" and p.get("DISTRICT") in TELANGANA_2011:
+                st = "Telangana"
+            if st in APP_STATES and x.get("geometry"):
+                lat, lng = _centre(x["geometry"])
+                rows.append({"state": st, "name": _ascii(p["DISTRICT"]), "kind": "district",
+                             "lat": round(lat, 4), "lng": round(lng, 4)})
+    df = pd.DataFrame(rows).drop_duplicates(["state", "name", "kind"]).sort_values(["state", "kind", "name"])
+    df.to_csv(os.path.join(HERE, "places.csv"), index=False)
+    return df
+
+
 def main():
-    print("1/2  Mandi prices (Agmarknet) ...")
+    print("1/3  Mandi prices (Agmarknet) ...")
     mandi, state, report = build_prices()
     mandi[mandi["state"].isin(APP_STATES)].to_csv(os.path.join(HERE, "mandi_prices_weekly.csv.gz"), index=False,
                                                   date_format="%Y-%m-%d")
@@ -307,13 +369,17 @@ def main():
         os.path.join(HERE, "market_prices.csv"), index=False, date_format="%Y-%m-%d")
     print(f"     {len(mandi):,} weekly mandi rows, {len(state):,} weekly state rows")
 
-    print("2/2  Weather (NASA POWER) ...")
+    print("2/3  Weather (NASA POWER) ...")
     w = fetch_weather(sorted(state["state"].unique()))
     w.to_csv(os.path.join(HERE, "weather.csv.gz"), index=False, date_format="%Y-%m-%d")
     report["rows"]["weather_days"] = int(len(w))
     report["weather"] = {"source": "NASA POWER daily (power.larc.nasa.gov), community AG",
                          "points": {s: STATE_POINTS[s] for s in sorted(w["location"].unique())},
                          "first": w["date"].min().date().isoformat(), "last": w["date"].max().date().isoformat()}
+    print("3/3  Places (GeoNames towns + DataMeet districts) ...")
+    places = build_places()
+    report["places"] = {"rows": int(len(places)), "by_kind": places["kind"].value_counts().to_dict(),
+                        "sources": PLACE_SOURCES}
     report["built_on"] = date.today().isoformat()
     with open(os.path.join(HERE, "data_quality_report.json"), "w") as f:
         json.dump(report, f, indent=2)

@@ -1,19 +1,22 @@
 {% extends "app_base.html" %}
-{% from "partials/macros.html" import empty %}
+{% from "partials/macros.html" import empty, crop_options %}
 {% block title %}Mandi Prices{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
   <div><h1 class="page-title">Mandi Prices</h1><p class="page-sub">Average prices at the mandis in your state, from Agmarknet records. All prices are ₹ per quintal (100 kg).</p></div>
   <form class="d-flex gap-2 flex-wrap" method="get">
-    <select name="crop" class="form-select" aria-label="Crop" onchange="this.form.submit()">{% for c in crops %}<option {{ 'selected' if c==crop }}>{{ c }}</option>{% endfor %}</select>
+    <select name="crop" class="form-select" aria-label="Crop" onchange="this.form.submit()">{{ crop_options(crops, crop) }}</select>
     <select name="state" class="form-select" aria-label="State" onchange="this.form.submit()">{% for s in states %}<option {{ 'selected' if s==state }}>{{ s }}</option>{% endfor %}</select>
     <noscript><button class="btn btn-primary">Show</button></noscript>
   </form>
 </div>
 
+<div class="d-flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Crop groups">
+  {% for g in ['All'] + groups %}<a href="?crop={{ crop }}&state={{ state }}&cat={{ g }}" class="cat-pill {{ 'active' if g==cat }}">{{ g }}</a>{% endfor %}
+</div>
 <div class="row g-3 mb-4">
   {% for m in overview %}
-  <div class="col-6 col-md-4 col-xl-2"><a href="?crop={{ m.crop }}&state={{ state }}" class="card stat flex-column gap-1 text-reset hover-lift {{ 'border-success border-2' if m.crop==crop }}">
+  <div class="col-6 col-md-4 col-xl-2"><a href="?crop={{ m.crop }}&state={{ state }}&cat={{ cat }}" class="card stat flex-column gap-1 text-reset hover-lift {{ 'border-success border-2' if m.crop==crop }}">
     <div class="fw-bold">{{ m.crop }}</div><div class="stat-val">{{ m.price|inr }}</div>
     <div class="fw-bold trend-{{ m.trend }}">{% if m.change_pct is not none %}{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}%<div class="text-muted fw-normal small">in 4 weeks</div>{% else %}&nbsp;{% endif %}</div>
     <div class="small {{ 'text-muted' if m.fresh else 'text-danger' }}">{{ m.date|datefmt('%d %b %Y') }}{% if not m.fresh %} · old{% endif %}</div></a></div>
@@ -33,11 +36,16 @@
     <div class="mt-3"><a class="btn btn-light-green" href="{{ url_for('farmer.price_page', crop=crop, state=state) }}"><i class="bi bi-graph-up-arrow"></i> See the forecast for {{ crop }}</a></div>
     {% else %}{{ empty('graph-up', 'No prices stored for this crop in ' ~ state ~ '.') }}{% endif %}
   </div></div>
-  <div class="col-xl-4"><div class="card h-100"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Compare mandis · {{ crop }}</h5><div class="text-muted small">Latest weekly price at each mandi in {{ state }}, highest first</div></div>
+  <div class="col-xl-4"><div class="card h-100"><div class="p-3 pb-2"><h5 class="fw-bold mb-1">Compare mandis · {{ crop }}</h5>
+    <div class="d-flex gap-2 mb-1">
+      <a href="?crop={{ crop }}&state={{ state }}&cat={{ cat }}&sort=price" class="cat-pill {{ 'active' if sort=='price' }}">Highest price</a>
+      {% if farm %}<a href="?crop={{ crop }}&state={{ state }}&cat={{ cat }}&sort=near" class="cat-pill {{ 'active' if sort=='near' }}">Nearest to my farm</a>{% endif %}
+    </div>
+    <div class="text-muted small">{% if sort=='near' %}Mandis within 150 km of your farm (any state), nearest first{% else %}Latest weekly price at each mandi in {{ state }}, highest first{% endif %}{% if not farm %} · <a href="{{ url_for('farmer.profile') }}">add your village and district</a> to see distances{% endif %}</div></div>
     <div class="table-wrap"><table class="table-clean"><thead><tr><th>Mandi</th><th>Price</th><th>4 wks</th></tr></thead><tbody>
-    {% for m in markets %}<tr><td><div class="fw-semibold">{{ m.market }}</div><div class="small text-muted">{{ m.district or m.location }} · {{ m.date|datefmt('%d %b') }}</div></td><td class="fw-bold">{{ m.price|inr }}</td>
+    {% for m in markets %}<tr><td><div class="fw-semibold">{{ m.market }}</div><div class="small text-muted">{{ m.district or m.location }}{% if sort=='near' and m.location != state %}, {{ m.location }}{% endif %} · {{ m.date|datefmt('%d %b') }}{% if m.km is not none %} · <b>{{ 'in your town' if m.km < 3 else '≈ ' ~ (m.km|round|int) ~ ' km' }}</b>{% endif %}</div></td><td class="fw-bold">{{ m.price|inr }}</td>
       <td class="fw-bold {{ 'trend-up' if m.change_4w and m.change_4w > 0 else ('trend-down' if m.change_4w and m.change_4w < 0 else 'trend-flat') }}">{{ ('%+.0f%%'|format(m.change_4w)) if m.change_4w is not none else '-' }}</td></tr>
-    {% else %}<tr><td colspan="3">{{ empty('geo-alt', 'No mandi-level prices stored for this crop.') }}</td></tr>{% endfor %}
+    {% else %}<tr><td colspan="3">{{ empty('geo-alt', 'No mandis with recent ' ~ crop ~ ' prices within 150 km of your farm.' if sort=='near' else 'No mandi-level prices stored for this crop.') }}</td></tr>{% endfor %}
     </tbody></table></div>
     {% if markets %}<div class="p-3 small text-muted">Transport cost matters too: a higher price far away may not pay more after travel.</div>{% endif %}
   </div></div>

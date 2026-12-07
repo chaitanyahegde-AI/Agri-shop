@@ -1,7 +1,7 @@
 -- =============================================================
 --  AGRI SHOP - Intelligent Agricultural Marketplace
 --  DATABASE SCHEMA (MySQL 8)
---  Generated: 2026-12-07 15:34
+--  Generated: 2026-12-07 16:02
 -- =============================================================
 
 -- Creates the agri_shop database and its 25 tables with keys, relationships, indexes and rules.
@@ -257,10 +257,10 @@ CREATE TABLE products (
 	FOREIGN KEY(category_id) REFERENCES categories (category_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE INDEX ix_products_status ON products (status);
-CREATE INDEX ix_products_crop ON products (crop);
 CREATE INDEX ix_products_category_id ON products (category_id);
 CREATE INDEX ix_products_name ON products (name);
+CREATE INDEX ix_products_status ON products (status);
+CREATE INDEX ix_products_crop ON products (crop);
 CREATE INDEX ix_products_farmer_id ON products (farmer_id);
 
 CREATE TABLE ai_recommendations (

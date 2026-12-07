@@ -9,7 +9,8 @@
     {% for s in cart.shipments %}
     <div class="card mb-3">
       <div class="p-3 border-bottom d-flex justify-content-between"><div><i class="bi bi-person-badge text-success"></i> <b>{{ s.farmer.user.name }}</b> <span class="small text-muted">· {{ s.farmer.district }}, {{ s.farmer.state }}</span></div>
-        <span class="small">{{ 'Free delivery' if s.delivery == 0 else 'Delivery ' ~ (s.delivery|inr) }}</span></div>
+        <div class="text-end"><span class="small fw-semibold">{{ 'Free delivery' if s.delivery == 0 else 'Delivery ' ~ (s.delivery|inr) }}</span>
+          <div class="small text-muted">{% if s.km is not none %}≈ {{ s.km|round|int }} km · {{ s.kg|round(1) }} kg{% else %}distance not known{% endif %}</div></div></div>
       <div class="table-wrap"><table class="table-clean"><thead><tr><th>Product</th><th>Price</th><th>Quantity (kg)</th><th>Total</th><th></th></tr></thead><tbody>
       {% for it in s['items'] %}
       <tr><td><div class="d-flex align-items-center gap-2"><img src="{{ url_for('static', filename=it.product.image_url) }}" style="width:52px;height:42px;object-fit:cover;border-radius:8px" alt=""><a href="{{ url_for('public.product_detail', pid=it.product_id) }}" class="fw-semibold text-dark">{{ it.product.name }}</a></div></td>
@@ -26,7 +27,9 @@
     <h5 class="fw-bold mb-3">Order summary</h5>
     <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><b>{{ cart.subtotal|inr(2) }}</b></div>
     <div class="d-flex justify-content-between mb-2"><span>Delivery cost</span><b>{{ cart.delivery|inr(2) }}</b></div>
-    <div class="small text-muted mb-2">Free delivery on shipments above {{ cart.free_above|inr }}</div>
+    <div class="small text-muted mb-2">Delivery = {{ cart.rules.delivery_charge|inr }} + ₹{{ "%g"|format(cart.rules.delivery_rate_per_kg_km * 100) }} per 100 kg per km (road distance from the farm).
+      Free for shipments above {{ cart.free_above|inr }} from farms within {{ cart.rules.free_delivery_km|int }} km.
+      {% if not current_user.customer.district %}<a href="{{ url_for('customer.profile') }}">Add your address</a> to see exact charges.{% endif %}</div>
     <hr><div class="d-flex justify-content-between fs-5"><span class="fw-bold">Total</span><span class="fw-800 font-head text-success">{{ cart.total|inr(2) }}</span></div>
     <a href="{{ url_for('customer.checkout') }}" class="btn btn-primary btn-lg w-100 mt-3">Proceed to checkout</a>
     <a href="{{ url_for('public.marketplace') }}" class="btn btn-link w-100">Continue shopping</a>

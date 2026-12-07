@@ -4,8 +4,9 @@ All data here is **real, published data**. Nothing is simulated.
 
 | File | Rows | What it is |
 |---|---:|---|
-| `market_prices.csv` | 50,519 | **Weekly state price** per crop + state + week (25 states, 2002–2026). Used to train the price and supply models. Columns: `date` (Monday of the week), `crop`, `market`, `location` (state), `price` (₹/quintal, median of the reporting mandis), `arrivals_tonnes` (total arrivals of the mandis that reported them), `n_markets` (how many mandis reported), `source` |
-| `mandi_prices_weekly.csv.gz` | 172,275 | **Weekly price per mandi** for the 5 app states. Used for "Compare mandis" and loaded into MySQL. Columns: `week_start`, `crop`, `state`, `district`, `market`, `price`, `arrivals_tonnes`, `source` |
+| `market_prices.csv` | 74,713 | **Weekly state price** per crop + state + week (25 states, 2002–2026). Used to train the price and supply models. Columns: `date` (Monday of the week), `crop`, `market`, `location` (state), `price` (₹/quintal, median of the reporting mandis), `arrivals_tonnes` (total arrivals of the mandis that reported them), `n_markets` (how many mandis reported), `source` |
+| `mandi_prices_weekly.csv.gz` | 219,627 | **Weekly price per mandi** for the 5 app states. Used for "Compare mandis" and loaded into MySQL. Columns: `week_start`, `crop`, `state`, `district`, `market`, `price`, `arrivals_tonnes`, `source` |
+| `places.csv` | 2,518 | **Places** for distances in the 5 app states: towns and cities (GeoNames, CC BY 4.0) and the centre of every Census 2011 district (DataMeet, MIT). Columns: `state`, `name`, `kind` (town / district), `lat`, `lng` |
 | `weather.csv.gz` | 218,375 | **Daily weather** per state from NASA POWER, 2003–2026. Columns: `date`, `location`, `temperature` (°C), `humidity` (%), `rainfall_mm`, `source` |
 | `data_quality_report.json` | – | Exact source URLs and commits, rows per source, rows removed by each cleaning rule, and coverage per crop + state |
 | `crop_dataset/` | – | PlantVillage leaf photos (downloaded by `download_plantvillage.py`, not stored in git) |
@@ -34,7 +35,8 @@ The newest week in the included data is **30 Nov 2026**:
 - **Tomato, Onion, Potato:** recent prices for all 5 app states.
 - **Arecanut:** main-grade (Rashi/Chali) prices only up to Jun 2021 in Karnataka; newer public records are
   by-product grades (Sippegotu etc.), which are dropped. No forecast until newer prices are added.
-- **Coconut, Coffee, Cardamom:** no mandi prices at all (see Copra for coconut). They can still be listed and sold.
+- **Coconut, Coffee, Cardamom, flowers, leafy greens:** no reliable mandi prices (see Copra for coconut). They can
+  still be listed and sold.
 - **Other crops:** the newest prices are from Aug 2026 or older, so the app does not forecast them until newer
   prices are added (Admin → Market Data, or `update_prices.py`).
 - **Mandi arrivals** (supply): the newest arrivals data is from **July 2026**.

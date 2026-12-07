@@ -4,15 +4,23 @@ AI Selling Recommendation = price forecast (XGBoost) + market arrivals (Random F
 
 Output:  SELL NOW  |  WAIT (1 / 2 / 4 weeks)  |  CONSIDER AUCTION   - with reasons in simple language.
 """
+from ai_engine.crops import PERISHABLE
 
-PERISHABLE = {"Tomato", "Onion", "Potato", "Mango", "Banana"}
 # approximate value lost per week of storage on a farm (weight loss, spoilage, quality drop)
 STORAGE_LOSS_PER_WEEK = {"Tomato": 0.06, "Banana": 0.05, "Mango": 0.05, "Onion": 0.015, "Potato": 0.01,
                          "Rice": 0.003, "Wheat": 0.003, "Maize": 0.004, "Chilli": 0.004, "Turmeric": 0.003,
                          "Arecanut": 0.003, "Copra": 0.006, "Coconut": 0.01, "Black Pepper": 0.002,
                          "Cardamom": 0.003, "Coffee": 0.002, "Ginger": 0.02, "Groundnut": 0.004, "Ragi": 0.002,
-                         "Jowar": 0.003, "Tur (Red Gram)": 0.002, "Cotton": 0.002, "Jaggery": 0.006}
-MAX_WAIT_WEEKS = {"Tomato": 1, "Banana": 1, "Mango": 1, "Onion": 4, "Potato": 4}
+                         "Jowar": 0.003, "Tur (Red Gram)": 0.002, "Cotton": 0.002, "Jaggery": 0.006,
+                         # fresh vegetables: most lose quality within days, hardy ones keep for weeks
+                         "Beans": 0.08, "Brinjal": 0.07, "Cauliflower": 0.07, "Lady Finger": 0.08, "Capsicum": 0.07,
+                         "Cucumber": 0.07, "Green Chilli": 0.07, "Drumstick": 0.07, "Bitter Gourd": 0.07,
+                         "Ridge Gourd": 0.07, "Green Peas": 0.08, "Cabbage": 0.04, "Carrot": 0.04,
+                         "Beetroot": 0.03, "Radish": 0.05, "Bottle Gourd": 0.04, "Sweet Potato": 0.02,
+                         "Pumpkin": 0.01, "Garlic": 0.005}
+# fresh vegetables cannot wait for a 2- or 4-week forecast; pumpkin and garlic store well
+MAX_WAIT_WEEKS = {"Tomato": 1, "Banana": 1, "Mango": 1, "Onion": 4, "Potato": 4,
+                  **{c: 1 for c in PERISHABLE if c not in ("Onion", "Potato", "Sweet Potato")}, "Sweet Potato": 2}
 
 
 def advise(crop, farmer_price, market_price, forecast, supply_level=None, weather_risk="LOW",

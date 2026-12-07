@@ -80,6 +80,10 @@ def predict_price(crop, state, history, weather_rows=None, today=None):
     for h, c in zip(HORIZONS, change):
         c = float(c) * shrink.get(f"{crop}|{h}", shrink.get(f"ALL|{h}", 1.0))
         rel = reliability(crop, h)
+        # for this crop and horizon the model did worse than "no change" on the test years -> do not use it
+        no_change = rel.get("skill", 0) < 0 and rel.get("n", 0) >= 20 and f"{crop}|{h}" in b["reliability"]
+        if no_change:
+            c = 0.0
         price = market_now * np.exp(c)
         out["horizons"].append({
             "weeks": h, "days": HORIZON_DAYS[h],
@@ -90,6 +94,7 @@ def predict_price(crop, state, history, weather_rows=None, today=None):
             "high": int(round(market_now * np.exp(c + rel["q90"]) / 10.0) * 10),
             "within_10pct": round(float(rel["within_10pct"]), 2),
             "typical_error_pct": round(float(rel["mape"]) * 100, 1),
+            "no_change": bool(no_change),
         })
     by_h = {x["weeks"]: x for x in out["horizons"]}
     out["predicted_7_days"], out["predicted_15_days"], out["predicted_30_days"] = (

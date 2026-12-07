@@ -145,9 +145,13 @@ def create_order():
     if method not in ("UPI", "CARD", "NETBANKING", "COD"):
         return jsonify({"error": "invalid payment_method"}), 400
     ref, out = new_ref("CHK"), []
+    cust = g.user.customer
     for fid, lines in by_farmer.items():
         sub = sum(p.price_per_kg * q for p, q in lines)
-        dc = 0 if sub >= 1000 else 49
+        pick, drop = logistics_service.shipment_points(lines[0][0].farmer, d.get("state") or cust.state,
+                                                       d.get("village"), d.get("district") or cust.district, cust)
+        dc = logistics_service.delivery_fee(sub, sum(q for _, q in lines),
+                                            logistics_service.route(pick, drop)[1] if drop else None)
         o = Order(order_number=new_ref("AGS"), checkout_ref=ref, customer_id=g.user.customer.customer_id,
                   farmer_id=fid, subtotal=round(sub, 2), delivery_charge=dc, total=round(sub + dc, 2),
                   payment_method=method, ship_name=g.user.name, ship_phone=d.get("phone", g.user.phone),

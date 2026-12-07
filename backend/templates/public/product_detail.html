@@ -19,7 +19,7 @@
         <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Available</div><div class="m-val">{{ p.quantity|round|int }} kg</div></div></div>
         <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Harvested</div><div class="m-val" style="font-size:1rem">{{ p.harvest_date.strftime('%d %b %Y') if p.harvest_date else '-' }}</div></div></div>
         <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Quality</div><div class="m-val">{{ p.quality }}</div></div></div>
-        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Location</div><div class="m-val" style="font-size:.95rem">{{ p.location }}</div></div></div>
+        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Location</div><div class="m-val" style="font-size:.95rem">{{ p.location }}</div>{% if km is not none %}<div class="small text-muted">≈ {{ km|round|int }} km from you</div>{% endif %}</div></div>
       </div>
       {% if p.status == 'ACTIVE' and (not current_user or current_user.role == 'customer') %}
       <form method="post" action="{{ url_for('customer.cart_add') }}" class="card-soft">

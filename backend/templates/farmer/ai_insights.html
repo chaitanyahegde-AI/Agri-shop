@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% from "partials/macros.html" import advice_box, supply_text, supply_badge, risk_text, forecast_rows %}
+{% from "partials/macros.html" import advice_box, supply_text, supply_badge, risk_text, forecast_rows, crop_options %}
 {% block title %}Should I sell now?{% endblock %}
 {% block content %}
 <h1 class="page-title">Should I sell now?</h1>
@@ -11,7 +11,7 @@
       <label class="form-label" for="crop">1. Which crop?</label>
       <select id="crop" name="crop" class="form-select mb-3" required>
         <option value="" disabled {{ 'selected' if not form.crop }}>Choose your crop</option>
-        {% for c in crops %}<option {{ 'selected' if c==form.crop }}>{{ c }}</option>{% endfor %}</select>
+        {{ crop_options(crops, form.crop) }}</select>
       <label class="form-label" for="state">2. Your state</label>
       <select id="state" name="state" class="form-select mb-3">{% for s in states %}<option {{ 'selected' if s==form.state }}>{{ s }}</option>{% endfor %}</select>
       <label class="form-label" for="quantity">3. How much do you have?</label>

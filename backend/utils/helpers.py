@@ -14,7 +14,26 @@ CROP_CATEGORY = {"Tomato": "Vegetables", "Onion": "Vegetables", "Potato": "Veget
                  "Arecanut": "Plantation Crops", "Coconut": "Plantation Crops", "Copra": "Plantation Crops",
                  "Coffee": "Plantation Crops", "Black Pepper": "Spices", "Cardamom": "Spices", "Ginger": "Spices",
                  "Groundnut": "Oilseeds", "Ragi": "Grains", "Jowar": "Grains", "Tur (Red Gram)": "Pulses",
-                 "Cotton": "Commercial Crops", "Jaggery": "Commercial Crops"}
+                 "Cotton": "Commercial Crops", "Jaggery": "Commercial Crops",
+                 **{c: "Vegetables" for c in ["Beans", "Brinjal", "Cabbage", "Cauliflower", "Carrot", "Lady Finger",
+                                              "Capsicum", "Cucumber", "Beetroot", "Green Chilli", "Drumstick",
+                                              "Bitter Gourd", "Bottle Gourd", "Ridge Gourd", "Radish", "Pumpkin",
+                                              "Green Peas", "Garlic", "Sweet Potato", "Coriander Leaves", "Spinach",
+                                              "Methi Leaves"]},
+                 **{c: "Flowers" for c in ["Marigold", "Jasmine", "Rose", "Chrysanthemum", "Crossandra", "Tuberose"]}}
+CATEGORY_ORDER = ["Vegetables", "Fruits", "Grains", "Pulses", "Spices", "Oilseeds", "Plantation Crops",
+                  "Commercial Crops", "Flowers", "Organic Produce"]
+
+
+def by_category(crops):
+    """['Tomato', 'Rice', 'Beans'] -> [('Vegetables', ['Tomato', 'Beans']), ('Grains', ['Rice'])] (for <optgroup>s)."""
+    groups = {}
+    for c in crops:
+        groups.setdefault(CROP_CATEGORY.get(c, "Other"), []).append(c)
+    order = CATEGORY_ORDER + ["Other"]
+    return sorted(groups.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else len(order))
+
+
 STATES = ["Karnataka", "Maharashtra", "Tamil Nadu", "Telangana", "Andhra Pradesh"]
 
 
@@ -81,7 +100,15 @@ def crop_image(crop):
 
 
 # other common names (whole words) -> crop
-CROP_ALIASES = {"tur": "Tur (Red Gram)", "toor": "Tur (Red Gram)", "arhar": "Tur (Red Gram)",
+CROP_ALIASES = {"bhindi": "Lady Finger", "okra": "Lady Finger", "ladies finger": "Lady Finger", "bendekai": "Lady Finger",
+                "eggplant": "Brinjal", "baingan": "Brinjal", "badanekai": "Brinjal", "french beans": "Beans",
+                "kothambari": "Coriander Leaves", "coriander": "Coriander Leaves", "dhania": "Coriander Leaves",
+                "palak": "Spinach", "methi": "Methi Leaves", "fenugreek": "Methi Leaves", "mallige": "Jasmine",
+                "chendu": "Marigold", "genda": "Marigold", "sevanthige": "Chrysanthemum", "sevanthi": "Chrysanthemum",
+                "kanakambara": "Crossandra", "sugandharaja": "Tuberose", "nugge": "Drumstick", "moringa": "Drumstick",
+                "karela": "Bitter Gourd", "hagalakai": "Bitter Gourd", "lauki": "Bottle Gourd", "tori": "Ridge Gourd",
+                "mooli": "Radish", "matar": "Green Peas", "bell pepper": "Capsicum", "shimla mirch": "Capsicum",
+                "tur": "Tur (Red Gram)", "toor": "Tur (Red Gram)", "arhar": "Tur (Red Gram)",
                 "red gram": "Tur (Red Gram)", "supari": "Arecanut", "betelnut": "Arecanut", "areca": "Arecanut",
                 "finger millet": "Ragi", "sorghum": "Jowar", "gur": "Jaggery", "bella": "Jaggery",
                 "peanut": "Groundnut", "kapas": "Cotton", "elaichi": "Cardamom"}
@@ -90,7 +117,8 @@ CROP_ALIASES = {"tur": "Tur (Red Gram)", "toor": "Tur (Red Gram)", "arhar": "Tur
 def base_crop(name):
     """'Fresh Tomato (Hybrid)' -> 'Tomato', 'Toor' -> 'Tur (Red Gram)'"""
     low = (name or "").lower()
-    for crop in CROP_CATEGORY:
+    # longest name first, so "Sweet Potato" is not read as "Potato" and "Green Chilli" not as "Chilli"
+    for crop in sorted(CROP_CATEGORY, key=len, reverse=True):
         if crop.lower() in low:
             return crop
     for alias, crop in CROP_ALIASES.items():

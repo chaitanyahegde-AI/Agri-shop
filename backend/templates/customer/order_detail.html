@@ -46,17 +46,21 @@
 <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
 <script>
 {% set d = o.delivery %}
-const pts = [[{{ d.pickup_lat }}, {{ d.pickup_lng }}], [{{ d.hub_lat }}, {{ d.hub_lng }}], [{{ d.drop_lat }}, {{ d.drop_lng }}]];
+const hasHub = {{ 'true' if d.hub_lat else 'false' }};
+const pts = hasHub ? [[{{ d.pickup_lat }}, {{ d.pickup_lng }}], [{{ d.hub_lat or 0 }}, {{ d.hub_lng or 0 }}], [{{ d.drop_lat }}, {{ d.drop_lng }}]]
+                 : [[{{ d.pickup_lat }}, {{ d.pickup_lng }}], [{{ d.drop_lat }}, {{ d.drop_lng }}]];
 const map = L.map('map', { scrollWheelZoom: false });
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 }).addTo(map);
 const icon = (e, bg) => L.divIcon({ className: '', html: `<div style="background:${bg};width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25);font-size:16px">${e}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
 L.marker(pts[0], { icon: icon('🧑‍🌾', '#DCFCE7') }).addTo(map).bindPopup('<b>Farmer pickup</b><br>{{ d.pickup_location }}');
-L.marker(pts[1], { icon: icon('🏭', '#F3E8DD') }).addTo(map).bindPopup('<b>{{ d.hub_name }}</b><br>Distribution center');
-L.marker(pts[2], { icon: icon('🏠', '#DBEAFE') }).addTo(map).bindPopup('<b>Customer</b><br>{{ d.drop_location }}');
+if (hasHub) L.marker(pts[1], { icon: icon('🏭', '#F3E8DD') }).addTo(map).bindPopup('<b>{{ d.hub_name }}</b><br>Distribution center');
+L.marker(pts[pts.length - 1], { icon: icon('🏠', '#DBEAFE') }).addTo(map).bindPopup('<b>Customer</b><br>{{ d.drop_location }}');
 L.polyline(pts, { color: '#16A34A', weight: 4, dashArray: '8 8' }).addTo(map);
 // truck position along route
 const prog = {{ progress }};
-function along(t) { const seg = t <= .5 ? 0 : 1, f = seg === 0 ? t / .5 : (t - .5) / .5; const a = pts[seg], b = pts[seg + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+function along(t) {
+  if (!hasHub) { const a = pts[0], b = pts[1]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  const seg = t <= .5 ? 0 : 1, f = seg === 0 ? t / .5 : (t - .5) / .5; const a = pts[seg], b = pts[seg + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
 L.marker(along(prog), { icon: icon('🚚', '#FEF3C7') }).addTo(map).bindPopup('<b>{{ d.status }}</b>').openPopup();
 map.fitBounds(L.latLngBounds(pts).pad(0.25));
 </script>

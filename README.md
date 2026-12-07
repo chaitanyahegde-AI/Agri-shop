@@ -24,16 +24,27 @@ and is shown inside the app.
 |---|---|---|
 | List produce with a photo and price | Browse and search fresh produce by crop, state and quality | Approve new farmers |
 | **Should I sell now?** advice in one step | Cart, checkout, UPI / card / cash on delivery (test mode) | See orders, payments, deliveries |
-| Today's mandi prices; compare mandis in the state | Track orders from farm to door | **Market Data**: add newer mandi prices (CSV upload) |
+| Today's mandi prices; compare mandis, or see the **nearest mandis to the farm** (any state, with km) | Track orders from farm to door; see **how far** each farm is, sort by **nearest** | **Market Data**: add newer mandi prices (CSV upload) |
 | Price forecast for 1, 2 and 4 weeks with a likely range | Bid in live auctions | **Model Accuracy**: test results of every model |
-| Market supply outlook (arrivals at mandis) | Product suggestions based on what they buy | Reports and settings |
+| Market supply outlook (arrivals at mandis) | Product suggestions based on what they buy | Reports and settings, including **delivery charges** |
 | Leaf health check from a photo | Reviews | |
 | Orders, live auctions, deliveries, earnings | | |
 
-**Crops:** vegetables, fruits and grains, plus South Indian plantation and commercial crops: **arecanut, coconut,
-copra, coffee, black pepper, cardamom, ginger, groundnut, ragi, jowar, tur, cotton, jaggery**. All of them can be
-listed and bought. Mandi prices and forecasts exist for 20 of them. Coconut, coffee and cardamom have no mandi
-prices, and the app says why. The leaf health check covers tomato, potato and maize leaves only.
+**Crops (52):**
+- **Vegetables:** tomato, onion, potato, beans, brinjal, cabbage, cauliflower, carrot, lady finger, capsicum, cucumber,
+  beetroot, green chilli, drumstick, gourds, radish, pumpkin, green peas, garlic, sweet potato, leafy greens.
+- **Fruits, grains, pulses, spices, oilseeds.**
+- **Plantation and commercial crops:** arecanut, coconut, copra, coffee, black pepper, cardamom, cotton, jaggery.
+- **Flowers:** marigold, jasmine, rose, chrysanthemum, crossandra, tuberose.
+
+All of them can be listed and bought. **Mandi prices and forecasts exist for 39 of them.** Flowers, leafy greens,
+coconut, coffee and cardamom have no reliable mandi prices, and the app says why. The leaf health check covers
+tomato, potato and maize leaves only.
+
+**Delivery:** each farmer ships separately. The fee is shown in the cart before paying: ₹49 + ₹2 per 100 kg per km
+of road distance from the farm. It is free above ₹1,000 when the farm is within 30 km. The admin can change these
+numbers. Nearby orders go straight from the farm to the buyer; longer ones go through the nearest hub on the way.
+Buyers track each order on a map.
 
 ![Should I sell now? page](docs/screenshots/advice.jpg)
 
@@ -107,7 +118,8 @@ python backend/app.py
 | Admin | `admin@agrishop.com` | `admin123` |
 | Auction buyers | `retailer@agrishop.com`, `wholesaler@agrishop.com` | `customer123` |
 
-`farmer5@agrishop.com` (Puttur, Dakshina Kannada) sells arecanut, coconut and black pepper.
+`farmer5@agrishop.com` (Puttur, Dakshina Kannada) sells arecanut, coconut and black pepper;
+`farmer6@agrishop.com` (Doddaballapur) sells flowers and vegetables.
 `farmer4@agrishop.com` is waiting for admin approval, which is useful for showing that feature.
 The sample farmers, listings and orders are marked as sample data. The market prices and weather are real.
 Set `DEMO_MODE=false` for real use, and change the admin password under **Admin → Settings**.
@@ -135,7 +147,7 @@ Set `DEMO_MODE=false` for real use, and change the admin password under **Admin 
 
 | Feature | Model | Data | Tested accuracy (on 2023–2026 data the model never saw) |
 |---|---|---|---|
-| Price forecast (1, 2, 4 weeks) | XGBoost | Agmarknet weekly mandi prices 2002–2026 + NASA POWER weather | 4 weeks ahead: price direction right **70.3%** of the time; error **16.2% smaller** than assuming "no change". 1 week: average error 12.0%. |
+| Price forecast (1, 2, 4 weeks) | XGBoost | Agmarknet weekly mandi prices 2002–2026 + NASA POWER weather | 4 weeks ahead: price direction right **69.0%** of the time; error **15.1% smaller** than assuming "no change". 1 week: average error 13.6%. |
 | Market supply (arrivals) | Random Forest | Agmarknet weekly mandi arrivals (tomato, onion, potato) | **67.7%** correct (LOW / NORMAL / HIGH) one week ahead; falls with older data |
 | Leaf health check | MobileNetV2 (transfer learning, ONNX) | PlantVillage leaf photos, 17 classes | **89.5%** accuracy, F1 0.89 on 2,247 test photos |
 | Should I sell now? | Explainable rules that combine the above + weather + storage loss | – | – |
@@ -244,6 +256,8 @@ They use a temporary SQLite file. To run them on MySQL, see [docs/DATABASE.md �
 - **Mandi prices and arrivals:** Agmarknet, Directorate of Marketing & Inspection, Government of India (via data.gov.in).
 - **Weather:** NASA POWER (power.larc.nasa.gov) and Open-Meteo (live forecast).
 - **Leaf photos:** PlantVillage, Hughes & Salathé (2015).
+- **Places (for distances):** GeoNames (geonames.org, CC BY 4.0) via the cities.json project; Census 2011 district
+  boundaries from DataMeet India (MIT licence).
 - Help for farmers: **Kisan Call Centre 1800-180-1551** (free) · your local Krishi Vigyan Kendra (KVK).
 
 The AI gives guidance, not guarantees. Market prices can change quickly. Farmers should also check with their

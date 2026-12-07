@@ -4,7 +4,7 @@ from flask_jwt_extended import create_access_token
 
 from extensions import db
 from models import User, Farmer, Customer
-from services.logistics_service import coords
+from services.geo_service import place
 from services.notification_service import notify_admins
 from utils.auth import login_user, current_user
 from utils.helpers import STATES
@@ -43,7 +43,7 @@ def _register(data):
     db.session.flush()
     district = (data.get("district") or "").strip()
     state = data.get("state") if data.get("state") in STATES else "Karnataka"
-    lat, lng = coords(district, state)
+    lat, lng = place(state, (data.get("village") or "").strip(), district) or (None, None)
     if role == "farmer":
         db.session.add(Farmer(user_id=user.user_id, farm_name=data.get("farm_name") or f"{name}'s Farm",
                               village=data.get("village"), district=district, state=state,

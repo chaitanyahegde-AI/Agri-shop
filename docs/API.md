@@ -38,8 +38,11 @@ mandi arrivals are in **tonnes per week**. Weeks start on Monday, and dates are 
 
 `location` must be one of: Karnataka, Maharashtra, Tamil Nadu, Telangana, Andhra Pradesh.
 Crops (`ai_engine/crops.py`): Tomato, Onion, Potato, Rice, Wheat, Maize, Mango, Banana, Chilli, Turmeric, Arecanut,
-Copra, Black Pepper, Ginger, Groundnut, Ragi, Jowar, Tur (Red Gram), Cotton, Jaggery. Coconut, Coffee and Cardamom
-return a 422 error that explains why there are no mandi prices for them.
+Copra, Black Pepper, Ginger, Groundnut, Ragi, Jowar, Tur (Red Gram), Cotton, Jaggery, Beans, Brinjal, Cabbage,
+Cauliflower, Carrot, Lady Finger, Capsicum, Cucumber, Beetroot, Green Chilli, Drumstick, Bitter Gourd, Bottle Gourd,
+Ridge Gourd, Radish, Pumpkin, Green Peas, Garlic, Sweet Potato. Flowers, leafy greens, Coconut, Coffee and Cardamom
+return a 422 error that explains why there are no mandi prices for them. Each forecast horizon has `no_change: true`
+when the model did worse than "no change" for that crop in tests (today's price is then the expected price).
 
 ## Examples (real responses)
 

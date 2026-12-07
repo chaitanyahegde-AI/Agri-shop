@@ -47,7 +47,8 @@
 <div class="forecast-row">
   <div><div class="when">Week of {{ h.date|datefmt('%d %b') }}</div><div class="small text-muted">{{ h.weeks }} week{{ 's' if h.weeks > 1 }} after the latest mandi price</div></div>
   <div class="text-end"><div class="price">{{ h.price|inr }} <span class="fs-6 fw-bold trend-{{ 'up' if h.change_pct > 1 else ('down' if h.change_pct < -1 else 'flat') }}">{{ '▲' if h.change_pct > 1 else ('▼' if h.change_pct < -1 else '●') }} {{ '%+.1f'|format(h.change_pct) }}%</span></div>
-    <div class="range">likely {{ h.low|inr }} – {{ h.high|inr }}</div></div>
+    <div class="range">likely {{ h.low|inr }} – {{ h.high|inr }}</div>
+    {% if h.no_change %}<div class="small text-muted">For this crop the model was not better than "price stays the same" in past tests, so that is shown.</div>{% endif %}</div>
 </div>
 {% endfor %}
 {%- endmacro %}
@@ -65,7 +66,7 @@
 {%- else -%}<span class="small text-muted">No ratings yet</span>{%- endif -%}
 {%- endmacro %}
 
-{% macro product_card(p) -%}
+{% macro product_card(p, km=None) -%}
 <div class="card p-card hover-lift">
   <a href="{{ url_for('public.product_detail', pid=p.product_id) }}"><img class="p-img" src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.name }}"></a>
   <div class="p-body">
@@ -73,7 +74,7 @@
       <a href="{{ url_for('public.product_detail', pid=p.product_id) }}" class="p-name">{{ p.name }}</a>
       <span class="badge-soft {{ 'b-green' if p.quality in ['A','Organic'] else 'b-brown' }}">{{ 'Organic' if p.quality=='Organic' else 'Grade ' ~ p.quality }}</span>
     </div>
-    <div class="p-meta mt-1"><i class="bi bi-person"></i> {{ p.farmer.user.name }} · <i class="bi bi-geo-alt"></i> {{ p.location }}</div>
+    <div class="p-meta mt-1"><i class="bi bi-person"></i> {{ p.farmer.user.name }} · <i class="bi bi-geo-alt"></i> {{ p.location }}{% if km is not none %} · <b>≈ {{ km|round|int }} km away</b>{% endif %}</div>
     <div class="p-meta"><i class="bi bi-calendar3"></i> Harvested {{ p.harvest_date.strftime('%d %b') if p.harvest_date else '-' }} · {{ stars(p.rating) }}</div>
     <div class="d-flex align-items-end justify-content-between mt-auto pt-2">
       <div><span class="p-price">{{ p.price_per_kg|inr(2) }}</span><span class="text-muted small">/kg</span>
@@ -92,4 +93,8 @@
 
 {% macro empty(icon, text) -%}
 <div class="empty"><i class="bi bi-{{ icon }}"></i>{{ text }}</div>
+{%- endmacro %}
+
+{% macro crop_options(crops, selected=None) -%}
+{% for cat, items in crops|by_category %}<optgroup label="{{ cat }}">{% for c in items %}<option {{ 'selected' if c==selected }}>{{ c }}</option>{% endfor %}</optgroup>{% endfor %}
 {%- endmacro %}

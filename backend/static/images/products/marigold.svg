@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#FFF1DD"/><stop offset="1" stop-color="#F3C58C"/></radialGradient>
+<pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#ffffff" opacity=".45"/></pattern></defs>
+<rect width="400" height="300" fill="url(#g)"/><rect width="400" height="300" fill="url(#p)"/>
+<ellipse cx="200" cy="232" rx="92" ry="14" fill="#000" opacity=".08"/>
+<circle cx="200" cy="160" r="72" fill="#F7901E" stroke="#C85A0C" stroke-width="2"/><circle cx="170" cy="136" r="34" fill="#FFA530" stroke="#C85A0C" stroke-width="2"/><circle cx="230" cy="136" r="34" fill="#FFA530" stroke="#C85A0C" stroke-width="2"/><circle cx="164" cy="178" r="34" fill="#FB9A26" stroke="#C85A0C" stroke-width="2"/><circle cx="236" cy="178" r="34" fill="#FB9A26" stroke="#C85A0C" stroke-width="2"/><circle cx="200" cy="198" r="32" fill="#FFA530" stroke="#C85A0C" stroke-width="2"/><circle cx="200" cy="120" r="30" fill="#FFAE3D" stroke="#C85A0C" stroke-width="2"/><circle cx="200" cy="160" r="36" fill="#FFB547" stroke="#C85A0C" stroke-width="2"/><circle cx="200" cy="160" r="16" fill="#E07A10" stroke="#C85A0C" stroke-width="2"/>
+</svg>

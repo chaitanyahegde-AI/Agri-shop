@@ -1,4 +1,5 @@
 """Market data from the database: weekly Agmarknet prices, mandi comparison, market overview, weather history."""
+import time
 from datetime import date, timedelta
 
 import pandas as pd
@@ -44,8 +45,30 @@ def freshness(crop, state):
     return {"date": d, "age_weeks": age, "fresh": age <= FRESH_WEEKS}
 
 
+_OVERVIEW_CACHE = {}
+
+
 def market_overview(state="Karnataka"):
-    """Latest weekly price and 4-week change for every crop that has data in this state."""
+    """Latest weekly price and 4-week change for every crop that has data in this state.
+    Cached for 5 minutes; any new price row (newer max id) refreshes it at once."""
+    key = (state, db.session.query(func.max(MarketPrice.market_price_id)).scalar())
+    hit = _OVERVIEW_CACHE.get(key)
+    if hit and time.time() - hit[0] < 300:
+        return list(hit[1])
+    out = _overview(state)
+    _OVERVIEW_CACHE.clear()  if len(_OVERVIEW_CACHE) > 20 else None
+    _OVERVIEW_CACHE[key] = (time.time(), out)
+    return list(out)
+
+
+def top_overview(state, prefer=(), limit=12):
+    """The most useful part of the overview for small panels: the given crops first, then fresh prices first."""
+    prefer = set(prefer or ())
+    ov = sorted(market_overview(state), key=lambda m: (m["crop"] not in prefer, not m["fresh"], -m["date"].toordinal()))
+    return ov[:limit]
+
+
+def _overview(state):
     out = []
     for crop in CROPS:
         s = weekly_history(crop, state, 10)
@@ -108,6 +131,24 @@ def compare_markets(crop, state=None, limit=25):
                     "date": r.date, "arrivals": r.arrivals_tonnes,
                     "change_4w": round((r.price - prev) / prev * 100, 1) if prev else None})
     return sorted(out, key=lambda x: -x["price"])[:limit]
+
+
+def with_distance(markets, origin):
+    """Adds 'km' (approx. road distance from origin, None if the mandi cannot be placed) to each mandi row."""
+    from services.geo_service import mandi_point, road_km
+    for m in markets:
+        m["km"] = road_km(origin, mandi_point(m["market"], m["district"], m["location"])) if origin else None
+    return markets
+
+
+def near_markets(crop, origin, radius_km=150, limit=15, states=None):
+    """Mandis with recent prices for this crop nearest to origin (lat, lng), in any app state."""
+    from utils.helpers import STATES
+    rows = []
+    for st in states or STATES:
+        rows += compare_markets(crop, st, limit=10_000)
+    rows = [m for m in with_distance(rows, origin) if m["km"] is not None and m["km"] <= radius_km]
+    return sorted(rows, key=lambda m: m["km"])[:limit]
 
 
 def normal_price(crop, state):

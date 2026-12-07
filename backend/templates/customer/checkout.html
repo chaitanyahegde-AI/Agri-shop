@@ -29,6 +29,7 @@
       {% for it in s['items'] %}<div class="d-flex justify-content-between small py-1"><span>{{ it.product.name }} × {{ it.quantity|round(1) }} kg</span><span>{{ (it.quantity * it.product.price_per_kg)|inr(2) }}</span></div>{% endfor %}{% endfor %}
     <hr><div class="d-flex justify-content-between"><span>Subtotal</span><b>{{ cart.subtotal|inr(2) }}</b></div>
     <div class="d-flex justify-content-between"><span>Delivery</span><b>{{ cart.delivery|inr(2) }}</b></div>
+    <div class="small text-muted">Based on your saved address; worked out again for the address you enter.</div>
     <div class="d-flex justify-content-between fs-5 mt-2"><span class="fw-bold">Total</span><span class="fw-800 font-head text-success">{{ cart.total|inr(2) }}</span></div>
     <button class="btn btn-primary btn-lg w-100 mt-3">Place order</button>
   </div></div>

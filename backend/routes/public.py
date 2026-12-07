@@ -17,7 +17,7 @@ def landing():
     state = (u.farmer.state if u and u.role == "farmer" and u.farmer else None) or "Karnataka"
     return render_template("public/landing.html", featured=featured, facts=market_service.site_facts(),
                            models=ai_service.model_facts(), state=state,
-                           overview=market_service.market_overview(state))
+                           overview=market_service.top_overview(state, limit=12))
 
 
 @bp.route("/about")
@@ -53,12 +53,30 @@ def filtered_products(args):
     return q
 
 
+class _Page:
+    """Minimal stand-in for a SQLAlchemy pagination object (used when sorting by distance in Python)."""
+    def __init__(self, rows, page, per_page):
+        self.total, self.page = len(rows), page
+        self.pages = max(1, -(-len(rows) // per_page))
+        self.items = rows[(page - 1) * per_page: page * per_page]
+
+
 @bp.route("/marketplace")
 def marketplace():
+    from services.geo_service import person_point, road_km
     page = request.args.get("page", 1, type=int)
-    pag = filtered_products(request.args).paginate(page=page, per_page=12, error_out=False)
+    u = current_user()
+    me = person_point(u.customer) if u and u.role == "customer" else None
+    q = filtered_products(request.args)
+    if request.args.get("sort") == "near" and me:
+        rows = [(road_km(me, person_point(p.farmer)), p) for p in q.all()]
+        rows.sort(key=lambda kp: (kp[0] is None, kp[0] or 0))
+        pag = _Page([p for _, p in rows], page, 12)
+    else:
+        pag = q.paginate(page=page, per_page=12, error_out=False)
+    dist = {p.product_id: road_km(me, person_point(p.farmer)) for p in pag.items} if me else {}
     farmers = Farmer.query.join(User).filter(User.status == "active").all()
-    return render_template("public/marketplace.html", products=pag.items, pag=pag,
+    return render_template("public/marketplace.html", products=pag.items, pag=pag, dist=dist, can_near=bool(me),
                            categories=Category.query.order_by(Category.name).all(), states=STATES,
                            farmers=farmers, args=request.args,
                            base_args={k: v for k, v in request.args.items() if k != "page" and v})
@@ -83,8 +101,12 @@ def product_detail(pid):
     similar = Product.query.filter(Product.status == "ACTIVE", Product.category_id == p.category_id,
                                    Product.product_id != pid).limit(4).all()
     reviews = p.reviews.order_by(Review.created_at.desc()).all()
+    km = None
+    if u and u.role == "customer":
+        from services.geo_service import person_point, road_km
+        km = road_km(person_point(u.customer), person_point(p.farmer))
     return render_template("public/product_detail.html", p=p, similar=similar, reviews=reviews,
-                           can_review=can_review)
+                           can_review=can_review, km=km)
 
 
 @bp.route("/notifications")

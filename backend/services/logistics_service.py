@@ -1,59 +1,96 @@
-"""Logistics: delivery creation, route (farmer -> hub -> customer) and status updates."""
-import math
+"""Logistics: delivery fee, route (farm -> hub -> buyer, or direct) and status updates.
+
+Distances use real place locations (services/geo_service.py): the farm and the buyer are located from their saved
+coordinates, or else their village / district. Road distance = straight line x 1.3.
+"""
 import random
 from datetime import datetime, timedelta
 
 from extensions import db
-from models import Delivery, DeliveryTracking
+from models import Delivery, DeliveryTracking, Setting
 from services.notification_service import notify
+from services import geo_service
+from services.geo_service import km, road_km
 
-PLACES = {
-    "kolar": (13.1367, 78.1292), "mandya": (12.5218, 76.8951), "nashik": (19.9975, 73.7898),
-    "bengaluru": (12.9716, 77.5946), "bangalore": (12.9716, 77.5946), "anekal": (12.7105, 77.6970),
-    "mysuru": (12.2958, 76.6394), "mysore": (12.2958, 76.6394), "hubballi": (15.3647, 75.1240),
-    "pune": (18.5204, 73.8567), "chennai": (13.0827, 80.2707), "hyderabad": (17.3850, 78.4867),
-    "tumakuru": (13.3379, 77.1173), "hassan": (13.0072, 76.0962), "belagavi": (15.8497, 74.4977),
-    "chikkaballapur": (13.4355, 77.7315), "ramanagara": (12.7159, 77.2810), "madanapalle": (13.5503, 78.5029),
-    "davanagere": (14.4644, 75.9218), "shivamogga": (13.9299, 75.5681), "mumbai": (19.0760, 72.8777),
-    "karnataka": (12.9716, 77.5946), "maharashtra": (18.5204, 73.8567), "tamil nadu": (13.0827, 80.2707),
-    "telangana": (17.3850, 78.4867), "andhra pradesh": (15.9129, 79.7400),
-}
-HUBS = [("Bengaluru Distribution Center", 12.9592, 77.6974), ("Mysuru Hub", 12.3375, 76.6194),
-        ("Hubballi Hub", 15.3500, 75.1400), ("Pune Hub", 18.5300, 73.8700), ("Chennai Hub", 13.0700, 80.2000),
-        ("Hyderabad Hub", 17.4000, 78.4800)]
+# Agri Shop distribution hubs (state, town); their coordinates come from the places table
+HUB_TOWNS = [("Karnataka", "Bengaluru"), ("Karnataka", "Mysuru"), ("Karnataka", "Hubballi"),
+             ("Karnataka", "Mangaluru"), ("Karnataka", "Davanagere"), ("Maharashtra", "Pune"),
+             ("Maharashtra", "Nashik"), ("Maharashtra", "Nagpur"), ("Tamil Nadu", "Chennai"),
+             ("Tamil Nadu", "Coimbatore"), ("Tamil Nadu", "Madurai"), ("Telangana", "Hyderabad"),
+             ("Telangana", "Warangal"), ("Andhra Pradesh", "Vijayawada"), ("Andhra Pradesh", "Tirupati"),
+             ("Andhra Pradesh", "Kurnool")]
+HUBS = [(f"{town} Hub", *geo_service.point_or_capital(state, town)) for state, town in HUB_TOWNS]
+DIRECT_KM = 60            # shorter trips go straight from the farm to the buyer
+MAX_DETOUR = 1.25         # a hub is used only if it adds at most 25% to the trip
 DELIVERY_STATUSES = ["Pickup Scheduled", "Picked Up", "In Transit", "Out for Delivery", "Delivered"]
 
-
-def coords(*names):
-    for n in names:
-        if n and n.strip().lower() in PLACES:
-            return PLACES[n.strip().lower()]
-    return PLACES["bengaluru"]
+FEE_DEFAULTS = {"delivery_charge": 49.0,            # base charge per shipment (Rs)
+                "delivery_rate_per_kg_km": 0.02,    # Rs per kg per km (= Rs 2 per 100 kg per km)
+                "free_delivery_above": 1000.0,      # free delivery for shipments above this amount...
+                "free_delivery_km": 30.0}           # ...when the farm is at most this far away (road km)
 
 
-def km(a, b):
-    lat1, lon1, lat2, lon2 = map(math.radians, [a[0], a[1], b[0], b[1]])
-    h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
-    return 6371 * 2 * math.asin(math.sqrt(h))
+def _setting(key):
+    s = db.session.get(Setting, key)
+    try:
+        return float(s.setting_value) if s else FEE_DEFAULTS[key]
+    except (TypeError, ValueError):
+        return FEE_DEFAULTS[key]
+
+
+def delivery_fee(subtotal, weight_kg, distance_km):
+    """Fee for one farmer's shipment: base + rate x weight x distance; free for nearby orders above the threshold.
+    distance_km None (place unknown) -> the base charge only."""
+    base, rate = _setting("delivery_charge"), _setting("delivery_rate_per_kg_km")
+    if distance_km is None:
+        return 0.0 if subtotal >= _setting("free_delivery_above") else round(base)
+    if subtotal >= _setting("free_delivery_above") and distance_km <= _setting("free_delivery_km"):
+        return 0.0
+    return float(round(base + rate * max(weight_kg, 0) * distance_km))
+
+
+def fee_rules():
+    """Plain-language fee rules for the cart page."""
+    return {k: _setting(k) for k in FEE_DEFAULTS}
+
+
+def route(pick, drop):
+    """-> (hub or None, road km). Direct when close, or when no hub lies on the way."""
+    direct = km(pick, drop)
+    if direct * geo_service.ROAD_FACTOR <= DIRECT_KM:
+        return None, round(direct * geo_service.ROAD_FACTOR, 1)
+    hub = min(HUBS, key=lambda h: km(pick, h[1:]) + km(h[1:], drop))
+    via = km(pick, hub[1:]) + km(hub[1:], drop)
+    if via > direct * MAX_DETOUR:
+        return None, round(direct * geo_service.ROAD_FACTOR, 1)
+    return hub, round(via * geo_service.ROAD_FACTOR, 1)
+
+
+def shipment_points(farmer, ship_state, ship_village, ship_district, customer=None):
+    """(farm point, drop point) - the drop point is the shipping address, else the buyer's saved location."""
+    pick = geo_service.person_point(farmer) or geo_service.point_or_capital(farmer.state, farmer.district)
+    drop = geo_service.place(ship_state or "", ship_village or "", ship_district or "")
+    if drop is None and customer is not None:
+        drop = geo_service.person_point(customer)
+    return pick, drop
 
 
 def create_delivery(order):
     f = order.farmer
-    pick = (f.latitude, f.longitude) if f.latitude else coords(f.district, f.state)
-    drop = coords(order.ship_district, order.ship_village, order.ship_state)
-    mid = ((pick[0] + drop[0]) / 2, (pick[1] + drop[1]) / 2)
-    hub = min(HUBS, key=lambda h: km(mid, (h[1], h[2])))
-    dist = km(pick, (hub[1], hub[2])) + km((hub[1], hub[2]), drop)
+    pick, drop = shipment_points(f, order.ship_state, order.ship_village, order.ship_district, order.customer)
+    drop = drop or geo_service.point_or_capital(order.ship_state, order.ship_district)
+    hub, dist = route(pick, drop)
     d = Delivery(order_id=order.order_id, status="Pickup Scheduled",
                  pickup_location=f"{f.village or ''} {f.district or ''}, {f.state or ''}".strip(),
-                 pickup_lat=pick[0], pickup_lng=pick[1], hub_name=hub[0], hub_lat=hub[1], hub_lng=hub[2],
+                 pickup_lat=pick[0], pickup_lng=pick[1],
+                 hub_name=hub[0] if hub else None, hub_lat=hub[1] if hub else None, hub_lng=hub[2] if hub else None,
                  drop_location=f"{order.ship_village or ''} {order.ship_district or ''}, {order.ship_state or ''}".strip(),
                  drop_lat=drop[0], drop_lng=drop[1],
                  vehicle=random.choice(["Tata Ace KA-01-AB-4521", "Mahindra Bolero Pickup KA-05-MN-7788",
                                         "Ashok Leyland Dost KA-53-C-1290"]),
                  driver_name=random.choice(["Manjunath K", "Ravi Kumar", "Prakash S", "Imran Pasha"]),
                  driver_phone="98450" + str(random.randint(10000, 99999)),
-                 distance_km=round(dist, 1), eta=datetime.now() + timedelta(hours=6 + dist / 40))
+                 distance_km=dist, eta=datetime.now() + timedelta(hours=4 + dist / 40))
     db.session.add(d)
     db.session.flush()
     db.session.add(DeliveryTracking(delivery_id=d.delivery_id, status="Pickup Scheduled",
@@ -85,11 +122,12 @@ def advance(order):
     d = order.delivery or create_delivery(order)
     order.status = o_status
     d.status = d_status
-    loc = {"Packed": d.pickup_location, "Picked Up": d.pickup_location, "In Transit": d.hub_name,
+    loc = {"Packed": d.pickup_location, "Picked Up": d.pickup_location, "In Transit": d.hub_name or "On the way",
            "Out for Delivery": d.drop_location, "Delivered": d.drop_location}[label]
     notes = {"Packed": "Produce graded, packed and ready for pickup",
              "Picked Up": "Picked up from the farm by transport partner",
-             "In Transit": f"Reached {d.hub_name} and moving towards destination",
+             "In Transit": (f"Reached {d.hub_name} and moving towards destination" if d.hub_name
+                            else "On the way from the farm to you"),
              "Out for Delivery": "Out for delivery - arriving today",
              "Delivered": "Delivered to customer"}
     db.session.add(DeliveryTracking(delivery_id=d.delivery_id, status=label, location=loc, note=notes[label]))

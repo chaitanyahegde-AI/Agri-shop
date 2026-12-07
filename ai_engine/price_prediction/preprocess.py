@@ -18,7 +18,7 @@ ALL_STATES = ["Andhra Pradesh", "Assam", "Bihar", "Chattisgarh", "Goa", "Gujarat
               "Uttar Pradesh", "Uttarakhand", "West Bengal"]
 HORIZONS = [1, 2, 4]                       # weeks ahead
 HORIZON_DAYS = {1: 7, 2: 14, 4: 28}
-PERISHABLE = {"Tomato", "Onion", "Potato", "Mango", "Banana"}
+from ai_engine.crops import PERISHABLE  # noqa: E402
 MAX_GAP_FILL = 2                           # a missing week is filled from the previous week at most 2 times
 MAX_STALE_WEEKS = 6                        # do not forecast from prices older than this
 

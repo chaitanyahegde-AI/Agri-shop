@@ -5,7 +5,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 
 from extensions import db
 from models import (Product, CartItem, Order, OrderItem, Payment, Review, ProductView, Setting, Auction)
-from services import payment_service, logistics_service
+from services import payment_service, logistics_service, geo_service
 from services.notification_service import notify
 from utils.auth import role_required, current_user
 from utils.helpers import new_ref, STATES
@@ -59,21 +59,28 @@ def recommendations():
 
 
 # ---------------- Cart ----------------
-def cart_summary():
-    items = CartItem.query.filter_by(customer_id=g.customer.customer_id).all()
+def cart_summary(ship=None):
+    """Cart grouped by farmer (one shipment each). ship = (state, village, district) of the delivery address;
+    by default the buyer's saved address. Each shipment's fee depends on its weight and road distance."""
+    cust = g.customer
+    items = CartItem.query.filter_by(customer_id=cust.customer_id).all()
     groups = defaultdict(list)
     for it in items:
         groups[it.product.farmer].append(it)
-    charge, free_above = setting("delivery_charge", 49), setting("free_delivery_above", 1000)
+    ship = ship or (cust.state, cust.village, cust.district)
     shipments, subtotal, delivery = [], 0, 0
     for farmer, its in groups.items():
         sub = sum(i.quantity * i.product.price_per_kg for i in its)
-        dc = 0 if sub >= free_above else charge
-        shipments.append({"farmer": farmer, "items": its, "subtotal": sub, "delivery": dc})
+        kg = sum(i.quantity for i in its)
+        pick, drop = logistics_service.shipment_points(farmer, *ship, customer=cust)
+        dist = logistics_service.route(pick, drop)[1] if drop else None
+        dc = logistics_service.delivery_fee(sub, kg, dist)
+        shipments.append({"farmer": farmer, "items": its, "subtotal": sub, "delivery": dc, "km": dist, "kg": kg})
         subtotal += sub
         delivery += dc
+    rules = logistics_service.fee_rules()
     return {"shipments": shipments, "subtotal": subtotal, "delivery": delivery, "total": subtotal + delivery,
-            "count": len(items), "free_above": free_above}
+            "count": len(items), "free_above": rules["free_delivery_above"], "rules": rules}
 
 
 @bp.route("/cart")
@@ -162,6 +169,7 @@ def checkout():
                 flash(e, "danger")
             return render_template("customer/checkout.html", cart=c, form=f, states=STATES)
 
+        c = cart_summary((f["state"], f.get("village"), f["district"]))   # fees for the address entered
         ref = new_ref("CHK")
         orders = []
         for s in c["shipments"]:
@@ -314,7 +322,7 @@ def profile():
             c.customer_type = "individual"
         if request.form.get("state") in STATES:
             c.state = request.form["state"]
-        c.latitude, c.longitude = logistics_service.coords(c.district, c.state)
+        c.latitude, c.longitude = geo_service.place(c.state or "", c.village or "", c.district or "") or (None, None)
         if request.form.get("new_password"):
             if len(request.form["new_password"]) < 6:
                 flash("New password must be at least 6 characters.", "danger")

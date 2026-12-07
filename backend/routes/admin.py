@@ -63,7 +63,7 @@ def dashboard():
     status = Counter(o.status for o in orders)
     users = Counter(u.role for u in User.query.all())
     demand = Counter(d.demand_level for d in DemandPrediction.query.all())
-    overview = market_service.market_overview("Karnataka")
+    overview = market_service.top_overview("Karnataka", limit=12)
     tomato = market_service.price_series("Tomato", "Karnataka", 52)
     onion = dict((d, p) for d, p, _ in market_service.price_series("Onion", "Karnataka", 52))
     charts = {"months": months, "revenue": [round(rev[m]) for m in months], "orders": [cnt[m] for m in months],
@@ -352,9 +352,24 @@ def settings():
             flash("Your password has been changed.", "success")
         return redirect(url_for("admin.settings"))
     if request.method == "POST":
+        numeric = {"delivery_charge", "delivery_rate_per_kg_km", "free_delivery_above", "free_delivery_km",
+                   "commission_percent"}
+        bad = []
         for s in Setting.query.all():
             if s.setting_key in request.form:
-                s.setting_value = request.form[s.setting_key].strip()
+                v = request.form[s.setting_key].strip()
+                if s.setting_key in numeric:
+                    try:
+                        if float(v) < 0:
+                            raise ValueError
+                    except ValueError:
+                        bad.append(s.setting_key.replace("_", " "))
+                        continue
+                s.setting_value = v
+        if bad:
+            db.session.rollback()
+            flash("Not saved: these must be numbers of 0 or more: " + ", ".join(bad) + ".", "danger")
+            return redirect(url_for("admin.settings"))
         db.session.commit()
         flash("Settings saved.", "success")
         return redirect(url_for("admin.settings"))

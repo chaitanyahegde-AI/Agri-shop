@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% from "partials/macros.html" import forecast_rows, empty %}
+{% from "partials/macros.html" import forecast_rows, empty, crop_options %}
 {% block title %}Price Forecast{% endblock %}
 {% block content %}
 <h1 class="page-title">Price Forecast</h1>
@@ -10,7 +10,7 @@
       <label class="form-label" for="crop">Crop</label>
       <select id="crop" name="crop" class="form-select mb-3" required>
         <option value="" disabled {{ 'selected' if not crop }}>Choose your crop</option>
-        {% for c in crops %}<option {{ 'selected' if c==crop }}>{{ c }}</option>{% endfor %}</select>
+        {{ crop_options(crops, crop) }}</select>
       <label class="form-label" for="state">State</label>
       <select id="state" name="state" class="form-select mb-3">{% for s in states %}<option {{ 'selected' if s==state }}>{{ s }}</option>{% endfor %}</select>
       <label class="form-label" for="my_price">Your price (₹ per quintal) <span class="fw-normal text-muted">— optional</span></label>

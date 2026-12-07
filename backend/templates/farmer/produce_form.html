@@ -1,4 +1,5 @@
 {% extends "app_base.html" %}
+{% from "partials/macros.html" import crop_options %}
 {% block title %}{{ 'Add Produce' if mode=='add' else 'Edit Produce' }}{% endblock %}
 {% block content %}
 <div class="mb-4"><h1 class="page-title">{{ 'Add Produce' if mode=='add' else 'Edit Produce' }}</h1>
@@ -8,7 +9,7 @@
   <div class="col-lg-8"><div class="card-soft">
     <div class="row g-3">
       <div class="col-md-6"><label class="form-label">Crop name</label>
-        <select name="crop" class="form-select" required>{% for c in crops %}<option {{ 'selected' if form.get('crop')==c }}>{{ c }}</option>{% endfor %}</select></div>
+        <select name="crop" class="form-select" required>{{ crop_options(crops, form.get('crop')) }}</select></div>
       <div class="col-md-6"><label class="form-label">Listing title <span class="text-muted fw-normal">(optional)</span></label>
         <input name="name" class="form-control" value="{{ form.get('name','') }}" placeholder="e.g. Fresh Tomato (Hybrid)"></div>
       <div class="col-md-4"><label class="form-label">Quantity</label><input type="number" step="0.01" min="0.01" name="quantity" class="form-control" value="{{ form.get('quantity','') }}" required placeholder="500"></div>

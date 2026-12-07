@@ -8,11 +8,12 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from extensions import db
 from models import (Product, Category, Order, AIRecommendation, PricePrediction, DemandPrediction,
                     CropAnalysis, Auction, Delivery, Payment)
-from services import ai_service, market_service, weather_service, logistics_service
+from services import ai_service, market_service, weather_service, logistics_service, geo_service
 from services.notification_service import notify
 from utils.auth import role_required, current_user
 from ai_engine.crops import NO_MANDI_PRICES
-from utils.helpers import save_image, CROP_CATEGORY, STATES, state_from_location, datefmt, crop_image
+from utils.helpers import save_image, CROP_CATEGORY, STATES, state_from_location, datefmt, crop_image, base_crop, \
+    by_category
 
 bp = Blueprint("farmer", __name__, url_prefix="/farmer")
 CROPS = list(CROP_CATEGORY.keys())
@@ -35,6 +36,13 @@ def _own_product(pid):
 def _greeting():
     h = datetime.now().hour
     return "Good Morning" if h < 12 else ("Good Afternoon" if h < 17 else "Good Evening")
+
+
+def _my_crops(f):
+    """Crops this farmer grows or sells (main crops in the profile + active listings)."""
+    names = [c for c in (f.main_crops or "").split(",") if c.strip()]
+    names += [p.crop for p in Product.query.filter_by(farmer_id=f.farmer_id, status="ACTIVE").all()]
+    return {base_crop(n) for n in names}
 
 
 @bp.route("/")
@@ -64,7 +72,7 @@ def dashboard():
                            reasons=json.loads(rec.reasons) if rec and rec.reasons else [],
                            chart=market_service.chart_data(crop, state, 26, horizons),
                            recent_orders=orders.order_by(Order.created_at.desc()).limit(5).all(),
-                           overview=market_service.market_overview(f.state or "Karnataka"))
+                           overview=market_service.top_overview(f.state or "Karnataka", _my_crops(f), 10))
 
 
 # ---------------- Produce ----------------
@@ -309,9 +317,22 @@ def market_prices():
     crop, state = _crop_state("Tomato")
     if crop not in CROPS:
         crop = "Tomato"
+    overview = market_service.market_overview(state)
+    groups = [cat for cat, _ in by_category([m["crop"] for m in overview])]
+    cat = request.args.get("cat") or CROP_CATEGORY.get(crop)
+    if cat != "All" and cat not in groups:
+        cat = "All"
+    shown = [m for m in overview if cat == "All" or CROP_CATEGORY.get(m["crop"]) == cat]
+    farm = geo_service.person_point(g.farmer)
+    sort = request.args.get("sort") or "price"
+    if sort == "near" and farm:
+        markets = market_service.near_markets(crop, farm)
+    else:
+        sort = "price"
+        markets = market_service.with_distance(market_service.compare_markets(crop, state), farm)
     return render_template("farmer/market_prices.html", crops=CROPS, states=STATES, crop=crop, state=state,
-                           markets=market_service.compare_markets(crop, state),
-                           overview=market_service.market_overview(state),
+                           markets=markets, sort=sort, farm=farm, groups=groups, cat=cat,
+                           overview=shown,
                            fresh=market_service.freshness(crop, state),
                            chart=market_service.chart_data(crop, state, 104),
                            no_data=NO_MANDI_PRICES.get(crop))
@@ -415,7 +436,7 @@ def ai_insights():
         except (ValueError, RuntimeError) as e:
             out["error"] = str(e)
     return render_template("farmer/ai_insights.html", crops=CROPS, states=STATES, form=form, conditions=CONDITIONS,
-                           weather=weather, overview=market_service.market_overview(state), **out)
+                           weather=weather, overview=market_service.top_overview(state, _my_crops(g.farmer), 12), **out)
 
 
 @bp.route("/crop-analysis", methods=["GET", "POST"])
@@ -541,8 +562,7 @@ def profile():
             f.farm_size_acres = float(request.form.get("farm_size_acres") or 0) or None
         except ValueError:
             pass
-        lat, lng = logistics_service.coords(f.district, f.state)
-        f.latitude, f.longitude = lat, lng
+        f.latitude, f.longitude = geo_service.place(f.state or "", f.village or "", f.district or "") or (None, None)
         if request.form.get("new_password"):
             if len(request.form["new_password"]) < 6:
                 flash("New password must be at least 6 characters.", "danger")

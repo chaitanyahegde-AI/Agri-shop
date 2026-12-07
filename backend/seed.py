@@ -33,16 +33,19 @@ from models import (User, Farmer, Customer, Admin, Category, Product, Order, Ord
 random.seed(7)
 NOW = datetime.now().replace(microsecond=0)
 
-CATEGORIES = [("Vegetables", "Fresh vegetables", "🥬"), ("Fruits", "Seasonal fruits", "🍎"),
+CATEGORIES = [("Vegetables", "Tomato, onion, beans, brinjal, gourds, leafy greens and more", "🥬"), ("Fruits", "Seasonal fruits", "🍎"),
               ("Grains", "Rice, wheat, maize and millets", "🌾"), ("Pulses", "Dal and legumes", "🫘"),
               ("Spices", "Chilli, turmeric, pepper, ginger and more", "🌶️"),
               ("Organic Produce", "Certified / natural farming", "🌿"),
               ("Plantation Crops", "Arecanut, coconut, copra and coffee", "🌴"),
               ("Oilseeds", "Groundnut and other oilseeds", "🥜"),
-              ("Commercial Crops", "Cotton and jaggery", "🏭")]
+              ("Commercial Crops", "Cotton and jaggery", "🏭"),
+              ("Flowers", "Marigold, jasmine, rose, chrysanthemum and more", "💐")]
 SETTINGS = [("platform_name", "Agri Shop", "Name shown across the app"),
-            ("delivery_charge", "49", "Delivery charge per farmer shipment (Rs)"),
-            ("free_delivery_above", "1000", "Free delivery when a shipment is above this amount (Rs)"),
+            ("delivery_charge", "49", "Base delivery charge per farmer shipment (Rs)"),
+            ("free_delivery_above", "1000", "Free delivery when a shipment is above this amount (Rs)..."),
+            ("free_delivery_km", "30", "...and the farm is at most this many road km away"),
+            ("delivery_rate_per_kg_km", "0.02", "Delivery rate per kg per km (Rs); 0.02 = Rs 2 per 100 kg per km"),
             ("commission_percent", "2", "Platform commission on each sale (%)"),
             ("support_phone", "1800-123-4567", "Farmer helpline number")]
 
@@ -57,6 +60,8 @@ FARMERS = [
      "Karnataka", "561208", 5.0, "Potato, Tomato", 13.6114, 77.5156, "pending"),
     ("Prakash Bhat", "farmer5@agrishop.com", "9449011556", "Netravati Gardens", "Puttur", "Dakshina Kannada",
      "Karnataka", "574201", 6.5, "Arecanut, Coconut, Black Pepper", 12.7600, 75.2000, "active"),
+    ("Kavitha Naik", "farmer6@agrishop.com", "9480022778", "Kavitha Flower Farm", "Doddaballapur", "Bengaluru Rural",
+     "Karnataka", "561203", 3.0, "Marigold, Chrysanthemum, Jasmine, Beans, Carrot", 13.2957, 77.5364, "active"),
 ]
 CUSTOMERS = [
     ("Priya Sharma", "customer@agrishop.com", "9886543210", "individual", None, "12, 4th Cross, Jayanagar 4th Block",
@@ -90,6 +95,16 @@ PRODUCTS = [
     (1, "Ragi (Finger Millet)", "Ragi", "Grains", 1500, "A", 4200, 35, "Clean, sun-dried ragi from Mandya. Stone-free."),
     (1, "Mandya Jaggery", "Jaggery", "Commercial Crops", 600, "A", 4800, 10,
      "Chemical-free sugarcane jaggery blocks made in our own alemane."),
+    (0, "Brinjal (Purple, round)", "Brinjal", "Vegetables", 300, "A", 2400, 1, "Glossy purple brinjal, picked this morning."),
+    (0, "Green Chilli", "Green Chilli", "Vegetables", 200, "A", 3800, 1, "Fresh, medium-hot green chillies."),
+    (1, "Drumstick", "Drumstick", "Vegetables", 150, "A", 5000, 2, "Long, tender drumsticks from our own trees."),
+    (5, "Marigold (orange)", "Marigold", "Flowers", 300, "A", 6000, 0, "Fresh orange marigold, loose, for garlands and pooja."),
+    (5, "Chrysanthemum (Sevanthige, yellow)", "Chrysanthemum", "Flowers", 200, "A", 9000, 0,
+     "Fresh yellow sevanthige, picked at dawn."),
+    (5, "Jasmine (Mallige) buds", "Jasmine", "Flowers", 40, "A", 45000, 0, "Fragrant jasmine buds, picked early morning."),
+    (5, "French Beans", "Beans", "Vegetables", 400, "A", 4200, 1, "Tender, stringless french beans."),
+    (5, "Carrot (Ooty type)", "Carrot", "Vegetables", 500, "A", 3600, 2, "Washed, bright orange carrots."),
+    (5, "Coriander Leaves (Kothambari)", "Coriander Leaves", "Vegetables", 80, "A", 4000, 0, "Fresh green coriander bunches."),
 ]
 REVIEWS = ["Very fresh, exactly as described.", "Good quality and fair price. Will buy again.",
            "Delivered on time, well packed.", "Great taste, much better than the local market.",
@@ -150,9 +165,12 @@ def load_market_data(replace=False):
 
 
 def _make_order(cust, farmer, lines, created, status, method="UPI", tracking=True):
-    from services.logistics_service import coords, HUBS, km
+    from services.logistics_service import route, delivery_fee
     sub = sum(p.price_per_kg * q for p, q in lines)
-    dc = 0 if sub >= 1000 else 49
+    pick = (farmer.latitude, farmer.longitude)
+    drop = (cust.latitude, cust.longitude)
+    hub, dist = route(pick, drop)
+    dc = delivery_fee(sub, sum(q for _, q in lines), dist)
     num = f"AGS{created.strftime('%y%m%d')}{random.randint(0x100000, 0xFFFFFF):06X}"
     o = Order(order_number=num, checkout_ref="CHK" + num[3:], customer_id=cust.customer_id,
               farmer_id=farmer.farmer_id, status=status, subtotal=round(sub, 2), delivery_charge=dc,
@@ -172,26 +190,24 @@ def _make_order(cust, farmer, lines, created, status, method="UPI", tracking=Tru
                            gateway="COD" if method == "COD" else "TEST-GATEWAY", created_at=created))
     if status in ("PLACED", "REJECTED", "CANCELLED") or not tracking:
         return o
-    pick = (farmer.latitude, farmer.longitude)
-    drop = (cust.latitude, cust.longitude)
-    mid = ((pick[0] + drop[0]) / 2, (pick[1] + drop[1]) / 2)
-    hub = min(HUBS, key=lambda h: km(mid, (h[1], h[2])))
     flow = ["Pickup Scheduled", "Packed", "Picked Up", "In Transit", "Out for Delivery", "Delivered"]
     upto = {"CONFIRMED": 1, "PACKED": 2, "PICKED_UP": 3, "IN_TRANSIT": 5, "DELIVERED": 6}[status]
     d_status = {"CONFIRMED": "Pickup Scheduled", "PACKED": "Pickup Scheduled", "PICKED_UP": "Picked Up",
                 "IN_TRANSIT": "Out for Delivery" if upto == 5 else "In Transit", "DELIVERED": "Delivered"}[status]
     d = Delivery(order_id=o.order_id, status=d_status,
                  pickup_location=f"{farmer.village} {farmer.district}, {farmer.state}", pickup_lat=pick[0],
-                 pickup_lng=pick[1], hub_name=hub[0], hub_lat=hub[1], hub_lng=hub[2],
+                 pickup_lng=pick[1], hub_name=hub[0] if hub else None, hub_lat=hub[1] if hub else None,
+                 hub_lng=hub[2] if hub else None,
                  drop_location=f"{cust.village} {cust.district}, {cust.state}", drop_lat=drop[0], drop_lng=drop[1],
                  vehicle="Tata Ace KA-01-AB-4521", driver_name=random.choice(["Manjunath K", "Ravi Kumar", "Prakash S"]),
                  driver_phone="9845077" + str(random.randint(100, 999)),
-                 distance_km=round(km(pick, (hub[1], hub[2])) + km((hub[1], hub[2]), drop), 1),
+                 distance_km=dist,
                  eta=created + timedelta(hours=20), created_at=created, updated_at=created + timedelta(hours=upto * 3))
     db.session.add(d)
     db.session.flush()
     locs = {"Pickup Scheduled": d.pickup_location, "Packed": d.pickup_location, "Picked Up": d.pickup_location,
-            "In Transit": hub[0], "Out for Delivery": d.drop_location, "Delivered": d.drop_location}
+            "In Transit": hub[0] if hub else "On the way", "Out for Delivery": d.drop_location,
+            "Delivered": d.drop_location}
     for i, s in enumerate(flow[:upto]):
         db.session.add(DeliveryTracking(delivery_id=d.delivery_id, status=s, location=locs[s],
                                         note=f"{s} - {locs[s]}", created_at=created + timedelta(hours=1 + i * 3)))
@@ -211,7 +227,20 @@ def ensure_reference_data():
         pw = os.getenv("ADMIN_PASSWORD", "admin123")
         admin = _user("Platform Admin", email, "9000000001", "admin", pw)
         db.session.add(Admin(user_id=admin.user_id, designation="Super Admin"))
+    _fix_default_locations()
     db.session.commit()
+
+
+def _fix_default_locations():
+    """Older versions saved Bengaluru's coordinates for any district they did not know. Locate those farms and
+    buyers again from their village / district (only rows still holding exactly that default point)."""
+    from services.geo_service import place
+    for p in Farmer.query.filter_by(latitude=12.9716, longitude=77.5946).all() + \
+            Customer.query.filter_by(latitude=12.9716, longitude=77.5946).all():
+        where = f"{p.village or ''} {p.district or ''}".lower()
+        if "bengaluru" in where or "bangalore" in where:
+            continue
+        p.latitude, p.longitude = place(p.state or "", p.village or "", p.district or "") or (None, None)
 
 
 def seed_demo():

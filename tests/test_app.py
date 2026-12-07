@@ -316,4 +316,30 @@ def test_south_indian_crops(client):
     varieties = pd.Series(["Rashi", "Sippegotu", None, None])
     assert keep_variety(crops, varieties).tolist() == [True, False, False, True]
     assert base_crop("Toor dal") == "Tur (Red Gram)" and base_crop("Turmeric powder") == "Turmeric"
-    assert base_crop("Bell Pepper") == "Bell Pepper"
+    assert base_crop("Bell Pepper") == "Capsicum" and base_crop("Sweet Potato") == "Sweet Potato"
+    assert base_crop("Bhindi") == "Lady Finger" and base_crop("Green Chilli") == "Green Chilli"
+
+
+def test_vegetables_flowers_places_and_delivery(client):
+    from services import geo_service, logistics_service
+    # flowers and leafy greens: sold, prices explained
+    r = client.get("/marketplace?category=Flowers")
+    assert b"Marigold" in r.data and b"Jasmine" in r.data
+    login(client, "farmer6@agrishop.com", "farmer123")
+    r = client.get("/farmer/market-prices?crop=Marigold&state=Karnataka")
+    assert b"No mandi prices for Marigold" in r.data
+    r = client.get("/farmer/market-prices?crop=Beans&state=Karnataka&sort=near")
+    assert r.status_code == 200 and b"km" in r.data            # nearest mandis with distances
+    # places: spelling variants and namesakes
+    assert geo_service.locate("Tamil Nadu", "Thiruvellore") and geo_service.locate("Maharashtra", "Ahmednagar")
+    puttur = geo_service.place("Karnataka", "Puttur", "Dakshina Kannada")
+    assert abs(puttur[0] - 12.76) < 0.1 and abs(puttur[1] - 75.2) < 0.1
+    # delivery: free nearby above the threshold, paid by weight x distance otherwise, direct when close
+    with app.app_context():
+        assert logistics_service.delivery_fee(1500, 50, 20) == 0
+        assert logistics_service.delivery_fee(1500, 100, 100) == 49 + 0.02 * 100 * 100
+        assert logistics_service.delivery_fee(200, 10, None) == 49
+        hub, d = logistics_service.route((12.97, 77.59), (13.00, 77.65))
+        assert hub is None and d < 20
+        hub, d = logistics_service.route(puttur, (12.97, 77.59))
+        assert d > 250

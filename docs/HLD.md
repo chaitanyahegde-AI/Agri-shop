@@ -16,7 +16,8 @@ BUSINESS SERVICES
   ├── Order Service       routes/customer.py, routes/api.py
   ├── Payment Service     services/payment_service.py (test-mode gateway, HMAC verification)
   ├── Auction Service     routes/auction.py (+ Flask-SocketIO real-time bids)
-  ├── Delivery Service    services/logistics_service.py
+  ├── Delivery Service    services/logistics_service.py (fee by weight x road distance, farm → hub → buyer or direct)
+  ├── Location Service    services/geo_service.py (towns + district centres; distances to mandis, farms, buyers)
   ├── Market Data Service services/market_service.py, services/market_import.py (Agmarknet CSV / data.gov.in)
   └── AI Service          services/ai_service.py  ──►  ai_engine/
         ├── Price forecast     XGBoost (1, 2, 4 weeks + likely range)
