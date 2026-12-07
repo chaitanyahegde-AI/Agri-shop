@@ -1,7 +1,7 @@
 """Put the photos from the Stitch design into the app.
 
 1. Open tools/stitch_photos.html in Chrome (signed in to the Google account used for Stitch).
-2. Press Ctrl+S, choose "Webpage, Complete", save. A folder "stitch_photos_files" is created next to it.
+2. Press Ctrl+S, choose "Webpage, Complete", save. A folder "...stitch_photos_files" is created next to it.
 3. Run:  venv\\Scripts\\python tools\\import_stitch_photos.py "path\\to\\stitch_photos_files"
 
 Photos named after a crop (tomato.jpg, black_pepper.png ...) in the same folder are imported too.
@@ -34,6 +34,11 @@ STITCH = {
     "ALJJyrATt64NcDHQ": ("products", "turmeric"),
     "ALJJyrBlA1aqI38m": ("site", "farmer"),           # farmer portrait
 }
+# Chrome saves the page's photos as unnamed.jpg, unnamed(1).jpg ... in page order
+BY_POSITION = [("site", "farmer"), ("site", "onion_lot"), ("products", "wheat"), ("site", "hero"),
+               ("site", "cat_vegetables"), ("site", "cat_fruits"), ("site", "cat_plantation"), ("site", "cat_flowers"),
+               ("products", "onion"), ("products", "mango"), ("site", "login"), ("products", "tomato"),
+               ("products", "rice"), ("products", "turmeric")]
 SIZES = {"products": (960, 720), "site": (1600, 1200)}
 
 
@@ -58,6 +63,9 @@ def main(folder):
         stem = os.path.splitext(f)[0]
         slug = re.sub(r"[^a-z0-9]+", "_", stem.lower()).strip("_")
         target = next((t for k, t in STITCH.items() if f.startswith(k)), None)
+        m = re.fullmatch(r"unnamed(?:\s*\((\d+)\))?", stem)
+        if not target and m and int(m.group(1) or 0) < len(BY_POSITION):
+            target = BY_POSITION[int(m.group(1) or 0)]
         if not target and slug in crops:
             target = ("products", slug)
         elif not target and slug in ("hero", "login"):
