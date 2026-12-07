@@ -109,7 +109,13 @@ python backend/app.py
 
 ---
 
-## Adding real crop photos
+## Sample prices in demo mode
+
+The real Agmarknet history ends at different weeks for different crops (most crops Aug 2026, arecanut 2021).
+With `DEMO_MODE=true`, the app continues each crop's real history up to last week with sample prices, so every
+page and forecast works in a demo. These rows are stored with `source = "sample"`, the app shows a
+"Demo prices" label, and they are deleted automatically when real prices are imported (Admin → Market Data).
+
 
 **Photos from the Stitch design:** open `tools/stitch_photos.html` in Chrome (signed in to the Google account used
 for Stitch), press Ctrl+S, choose "Webpage, Complete", then run

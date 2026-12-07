@@ -1,0 +1,2 @@
+{ "private": true, "scripts": { "build": "tailwindcss -c tailwind.config.js -i about.src.css -o ../backend/static/css/about.css --minify" },
+  "devDependencies": { "tailwindcss": "3.4.17" } }

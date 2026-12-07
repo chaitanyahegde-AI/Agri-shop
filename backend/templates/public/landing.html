@@ -86,7 +86,7 @@
 <section class="section section-white" id="prices">
   <div class="container">
     <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
-      <div><h2 class="section-title mb-2">Latest mandi prices</h2><p class="section-sub mb-0">{{ state }} average price per quintal, from Government of India Agmarknet records.</p></div>
+      <div><h2 class="section-title mb-2">Latest mandi prices</h2><p class="section-sub mb-0">{{ state }} average price per quintal, from Government of India Agmarknet records.{% if sample_prices %} Recent weeks are sample prices for this demo.{% endif %}</p></div>
       <a href="{{ url_for('auth.login') }}" class="link-arrow">All prices and selling advice <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="row g-3">

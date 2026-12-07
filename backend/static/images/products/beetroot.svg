@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
-<defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#F1E8F6"/><stop offset="1" stop-color="#C9A9DB"/></radialGradient>
-<pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#ffffff" opacity=".45"/></pattern></defs>
-<rect width="400" height="300" fill="url(#g)"/><rect width="400" height="300" fill="url(#p)"/>
-<ellipse cx="200" cy="232" rx="92" ry="14" fill="#000" opacity=".08"/>
-<path d="M170,105 q-20,-40 -6,-62 M200,100 q0,-44 18,-60 M228,106 q22,-38 40,-46" stroke="#4E8A22" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M200,100 C140,100 130,180 170,210 C185,222 192,232 200,262 C208,232 215,222 230,210 C270,180 260,100 200,100 Z" fill="#8E1F4F" stroke="#5E1033" stroke-width="3"/><ellipse cx="180" cy="140" rx="12" ry="22" fill="#fff" opacity=".18"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0FDF4"/><stop offset="1" stop-color="#BBF7D0"/></linearGradient>
+<radialGradient id="r" cx=".85" cy=".1" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><rect width="800" height="600" fill="url(#r)"/>
+<text x="640" y="560" font-family="Inter,Segoe UI,system-ui,Arial,sans-serif" font-size="520" font-weight="700" fill="#14532D" fill-opacity=".06" text-anchor="middle">B</text>
+<text x="400" y="272" font-family="Inter,Segoe UI,system-ui,Arial,sans-serif" font-size="22" font-weight="600" letter-spacing="4" fill="#14532D" fill-opacity=".55" text-anchor="middle">VEGETABLES</text>
+<text x="400" y="342" font-family="Inter,Segoe UI,system-ui,Arial,sans-serif" font-size="64" font-weight="650" letter-spacing="-1.5" fill="#14532D" text-anchor="middle">Beetroot</text>
 </svg>

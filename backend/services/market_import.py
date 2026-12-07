@@ -90,6 +90,8 @@ def normalise(df: pd.DataFrame, default_state=None) -> pd.DataFrame:
 def import_daily(daily: pd.DataFrame, source="admin-upload") -> dict:
     """Saves daily mandi prices as weekly rows and refreshes the state averages. Returns a short report."""
     rep = {"rows_in_file": int(len(daily))}
+    from services import sample_prices
+    rep["sample_rows_removed"] = sample_prices.clear()     # real prices replace the demo sample prices
     d = daily.dropna(subset=["date", "crop", "market", "price"])
     d = d[d["state"].isin(STATES) & (d["date"] <= pd.Timestamp(date.today()))]
     rep["rows_for_app_crops_and_states"] = int(len(d))

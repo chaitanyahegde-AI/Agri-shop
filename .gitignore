@@ -14,3 +14,4 @@ datasets/crop_dataset/*
 !datasets/crop_dataset/README.md
 # Keras training checkpoint (the app uses models/crop_model.onnx)
 models/*.keras
+node_modules/

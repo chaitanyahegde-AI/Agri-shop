@@ -105,7 +105,17 @@ def create_app():
         u = current_user()
         unread = Notification.query.filter_by(user_id=u.user_id, is_read=False).count() if u else 0
         cart = CartItem.query.filter_by(customer_id=u.customer.customer_id).count() if u and u.role == "customer" else 0
-        return {"current_user": u, "unread_count": unread, "cart_count": cart, "now": datetime.now()}
+        return {"current_user": u, "unread_count": unread, "cart_count": cart, "now": datetime.now(),
+                "sample_prices": _sample_flag()}
+
+    _flag = {"t": 0, "v": False}
+
+    def _sample_flag():
+        import time
+        if time.time() - _flag["t"] > 60:
+            from services.sample_prices import has_sample
+            _flag["v"], _flag["t"] = has_sample(), time.time()
+        return _flag["v"]
 
     def _err(code, title, msg):
         if request.path.startswith("/api/"):
@@ -149,6 +159,11 @@ def create_app():
             if MarketPrice.query.count() == 0:
                 log.info("Loading real market prices and weather into the database (first start, ~1 minute)...")
                 load_market_data()
+            if app.config["DEMO_MODE"]:
+                from services import sample_prices
+                n = sample_prices.fill()
+                if n:
+                    log.info("DEMO_MODE=true - added %s sample price rows up to last week (labelled 'sample').", n)
             if app.config["DEMO_MODE"] and User.query.filter_by(role="farmer").count() == 0:
                 log.info("DEMO_MODE=true - adding sample farmers, customers and listings...")
                 seed_demo()

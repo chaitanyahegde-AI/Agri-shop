@@ -184,7 +184,7 @@ def data_summary():
 def site_facts():
     """Real numbers about the stored market data (shown on the home page)."""
     q = db.session.query(func.count(MarketPrice.market_price_id), func.min(MarketPrice.date),
-                         func.max(MarketPrice.date))
+                         func.max(MarketPrice.date)).filter(MarketPrice.source != "sample")
     rows, first, last = q.first()
     mandis = db.session.query(func.count(func.distinct(MarketPrice.market))).filter(
         MarketPrice.market != STATE_MARKET).scalar() or 0

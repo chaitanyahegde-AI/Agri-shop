@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
-<defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#FFF4DC"/><stop offset="1" stop-color="#F2CC7B"/></radialGradient>
-<pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#ffffff" opacity=".45"/></pattern></defs>
-<rect width="400" height="300" fill="url(#g)"/><rect width="400" height="300" fill="url(#p)"/>
-<ellipse cx="200" cy="232" rx="92" ry="14" fill="#000" opacity=".08"/>
-<circle cx="150" cy="178" r="19" fill="#E3A92E"/><path d="M138 178 h24" stroke="#C88A1E" stroke-width="3"/><circle cx="190" cy="182" r="19" fill="#E3A92E"/><path d="M178 182 h24" stroke="#C88A1E" stroke-width="3"/><circle cx="230" cy="178" r="19" fill="#E3A92E"/><path d="M218 178 h24" stroke="#C88A1E" stroke-width="3"/><circle cx="268" cy="172" r="19" fill="#E3A92E"/><path d="M256 172 h24" stroke="#C88A1E" stroke-width="3"/><circle cx="170" cy="145" r="19" fill="#E3A92E"/><path d="M158 145 h24" stroke="#C88A1E" stroke-width="3"/><circle cx="210" cy="148" r="19" fill="#E3A92E"/><path d="M198 148 h24" stroke="#C88A1E" stroke-width="3"/><circle cx="250" cy="140" r="19" fill="#E3A92E"/><path d="M238 140 h24" stroke="#C88A1E" stroke-width="3"/><circle cx="132" cy="148" r="19" fill="#E3A92E"/><path d="M120 148 h24" stroke="#C88A1E" stroke-width="3"/><circle cx="195" cy="115" r="19" fill="#E3A92E"/><path d="M183 115 h24" stroke="#C88A1E" stroke-width="3"/><circle cx="230" cy="110" r="19" fill="#E3A92E"/><path d="M218 110 h24" stroke="#C88A1E" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF7ED"/><stop offset="1" stop-color="#FED7AA"/></linearGradient>
+<radialGradient id="r" cx=".85" cy=".1" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><rect width="800" height="600" fill="url(#r)"/>
+<text x="640" y="560" font-family="Inter,Segoe UI,system-ui,Arial,sans-serif" font-size="520" font-weight="700" fill="#7C2D12" fill-opacity=".06" text-anchor="middle">T</text>
+<text x="400" y="272" font-family="Inter,Segoe UI,system-ui,Arial,sans-serif" font-size="22" font-weight="600" letter-spacing="4" fill="#7C2D12" fill-opacity=".55" text-anchor="middle">PULSES</text>
+<text x="400" y="342" font-family="Inter,Segoe UI,system-ui,Arial,sans-serif" font-size="54" font-weight="650" letter-spacing="-1.5" fill="#7C2D12" text-anchor="middle">Tur (Red Gram)</text>
 </svg>

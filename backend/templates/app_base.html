@@ -65,6 +65,7 @@
     <header class="topbar">
       <div class="d-flex align-items-center gap-2">
         <button class="icon-btn sidebar-toggle" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
+        {% if sample_prices and role != 'customer' %}<span class="badge-soft b-amber" title="Recent weeks use sample prices so the demo works. Import real prices in Admin → Market Data to replace them."><i class="bi bi-info-circle"></i> Demo prices</span>{% endif %}
         <div class="d-none d-md-block date">{{ now.strftime('%A, %d %B %Y') }}</div>
       </div>
       <div class="d-flex align-items-center gap-2">

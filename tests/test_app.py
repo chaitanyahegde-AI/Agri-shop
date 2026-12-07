@@ -128,8 +128,14 @@ def test_api_jwt(client):
         assert x["low"] <= x["price"] <= x["high"] and 0 < x["within_10pct"] < 1
     assert d["predicted_7_days"] == d["horizons"][0]["price"]
     # forecasts are refused (with a clear message) when the stored prices are too old
+    from services import sample_prices
+    with client.application.app_context():
+        assert sample_prices.has_sample()          # DEMO_MODE fills recent weeks with labelled sample prices
+        sample_prices.clear()
     r = client.post("/api/ai/price-predict", headers=h, json={"crop": "Wheat", "location": "Telangana"})
     assert r.status_code == 422 and "last" in r.get_json()["error"].lower()
+    with client.application.app_context():
+        assert sample_prices.fill() > 0
     assert client.post("/api/ai/price-predict", headers=h, json={"crop": "Tomato", "location": "Mars"}).status_code == 400
     assert client.post("/api/ai/price-predict", headers=h,
                        json={"crop": "Tomato", "location": "Karnataka", "current_price": -5}).status_code == 400
