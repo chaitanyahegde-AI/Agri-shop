@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 REM ===== AGRI SHOP - one-click start for Windows =====
 cd /d "%~dp0"
 where python >nul 2>nul

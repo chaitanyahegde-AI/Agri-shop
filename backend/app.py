@@ -184,8 +184,6 @@ app = create_app()
 
 if __name__ == "__main__":
     port = app.config["PORT"]
-    print("\n" + "=" * 60)
-    print(f"  AGRI SHOP is running!  Open:  http://localhost:{port}")
-    print("  Press CTRL + C to stop.")
-    print("=" * 60 + "\n")
+    from utils import banner
+    banner.show(port)
     socketio.run(app, host=os.getenv("HOST", "127.0.0.1"), port=port, debug=False, allow_unsafe_werkzeug=True)
