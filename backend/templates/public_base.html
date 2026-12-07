@@ -2,23 +2,23 @@
 {% block body %}
 <nav class="navbar navbar-expand-lg nav-public sticky-top">
   <div class="container">
-    <a class="brand" href="{{ url_for('public.landing') }}"><span class="brand-mark">🌱</span><span>AGRI SHOP<small>INTELLIGENT MARKETPLACE</small></span></a>
-    <button class="navbar-toggler border-0" data-bs-toggle="collapse" data-bs-target="#pubnav"><i class="bi bi-list fs-3"></i></button>
+    <a class="brand" href="{{ url_for('public.landing') }}"><span class="brand-mark">🌱</span><span>Agri Shop<small>Farm to buyer, fairly</small></span></a>
+    <button class="navbar-toggler border-0" data-bs-toggle="collapse" data-bs-target="#pubnav" aria-label="Open menu"><i class="bi bi-list fs-2"></i></button>
     <div class="collapse navbar-collapse" id="pubnav">
       <ul class="navbar-nav mx-auto">
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.landing') }}">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.marketplace') }}">Marketplace</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.landing') }}#ai">AI Intelligence</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.path == '/' }}" href="{{ url_for('public.landing') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.path.startswith('/marketplace') }}" href="{{ url_for('public.marketplace') }}">Buy Produce</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.landing') }}#ai">Market Help</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ url_for('public.landing') }}#auctions">Auctions</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.about') }}">About</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.path == '/about' }}" href="{{ url_for('public.about') }}">About</a></li>
       </ul>
       <div class="d-flex gap-2 align-items-center">
         {% if current_user %}
           {% if current_user.role == 'customer' %}<a href="{{ url_for('customer.cart') }}" class="btn btn-outline-primary position-relative"><i class="bi bi-cart3"></i>{% if cart_count %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ cart_count }}</span>{% endif %}</a>{% endif %}
-          <a href="{{ url_for(current_user.role ~ '.dashboard') }}" class="btn btn-primary"><i class="bi bi-grid"></i> Dashboard</a>
+          <a href="{{ url_for(current_user.role ~ '.dashboard') }}" class="btn btn-primary"><i class="bi bi-house-door"></i> My account</a>
         {% else %}
-          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">Login</a>
-          <a href="{{ url_for('auth.register', role='farmer') }}" class="btn btn-primary">Start Selling</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">Log in</a>
+          <a href="{{ url_for('auth.register', role='farmer') }}" class="btn btn-primary">Join as farmer</a>
         {% endif %}
       </div>
     </div>

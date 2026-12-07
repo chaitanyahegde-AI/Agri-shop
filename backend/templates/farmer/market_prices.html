@@ -1,39 +1,45 @@
 {% extends "app_base.html" %}
-{% block title %}Market Prices{% endblock %}
+{% from "partials/macros.html" import empty %}
+{% block title %}Mandi Prices{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
-  <div><h1 class="page-title">Market Prices</h1><p class="page-sub">Live mandi prices, trends and market comparison (₹ per quintal).</p></div>
-  <form class="d-flex gap-2" method="get">
-    <select name="crop" class="form-select" onchange="this.form.submit()">{% for c in crops %}<option {{ 'selected' if c==crop }}>{{ c }}</option>{% endfor %}</select>
-    <select name="state" class="form-select" onchange="this.form.submit()">{% for s in states %}<option {{ 'selected' if s==state }}>{{ s }}</option>{% endfor %}</select>
+  <div><h1 class="page-title">Mandi Prices</h1><p class="page-sub">Average prices at the mandis in your state, from Agmarknet records. All prices are ₹ per quintal (100 kg).</p></div>
+  <form class="d-flex gap-2 flex-wrap" method="get">
+    <select name="crop" class="form-select" aria-label="Crop" onchange="this.form.submit()">{% for c in crops %}<option {{ 'selected' if c==crop }}>{{ c }}</option>{% endfor %}</select>
+    <select name="state" class="form-select" aria-label="State" onchange="this.form.submit()">{% for s in states %}<option {{ 'selected' if s==state }}>{{ s }}</option>{% endfor %}</select>
+    <noscript><button class="btn btn-primary">Show</button></noscript>
   </form>
 </div>
+
 <div class="row g-3 mb-4">
   {% for m in overview %}
-  <div class="col-6 col-md-4 col-xl-2"><a href="?crop={{ m.crop }}&state={{ state }}" class="card stat hover-lift {{ 'border-success' if m.crop==crop }}" style="display:block">
-    <div class="small text-muted fw-semibold">{{ m.crop }}</div><div class="fw-800 font-head fs-5 text-dark">{{ m.price|inr }}</div>
-    <div class="fw-bold small trend-{{ m.trend }}">{{ '↑' if m.trend=='up' else ('↓' if m.trend=='down' else '→') }} {{ m.change_pct|abs }}% <span class="text-muted fw-normal">30d</span></div></a></div>
-  {% endfor %}
+  <div class="col-6 col-md-4 col-xl-2"><a href="?crop={{ m.crop }}&state={{ state }}" class="card stat flex-column gap-1 text-reset hover-lift {{ 'border-success border-2' if m.crop==crop }}">
+    <div class="fw-bold">{{ m.crop }}</div><div class="stat-val">{{ m.price|inr }}</div>
+    <div class="fw-bold trend-{{ m.trend }}">{% if m.change_pct is not none %}{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}% <span class="text-muted fw-normal small">4 wks</span>{% else %}&nbsp;{% endif %}</div>
+    <div class="small {{ 'text-muted' if m.fresh else 'text-danger' }}">{{ m.date|datefmt('%d %b %Y') }}{% if not m.fresh %} · old{% endif %}</div></a></div>
+  {% else %}<div class="col-12">{{ empty('shop', 'No mandi prices are stored for ' ~ state ~ ' yet. Ask the admin to load market data.') }}</div>{% endfor %}
 </div>
+
+{% if fresh.date and not fresh.fresh %}
+<div class="warn mb-4">The newest {{ crop }} price for {{ state }} is from <b>{{ fresh.date|datefmt }}</b> ({{ fresh.age_weeks }} weeks ago). Mandis in this state have not reported {{ crop }} prices since then, so forecasts are not made for it. Ask the admin to update the market data.</div>
+{% endif %}
+
 <div class="row g-4">
-  <div class="col-xl-8"><div class="card-soft"><div class="card-header-x"><h5>{{ crop }} — 90-day price & supply ({{ state }})</h5></div>
-    <div class="chart-box"><canvas id="c"></canvas></div></div></div>
-  <div class="col-xl-4"><div class="card h-100"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Compare markets · {{ crop }}</h5><div class="small text-muted">Latest prices across mandis</div></div>
-    <div class="table-wrap"><table class="table-clean"><thead><tr><th>Market</th><th>Price</th><th>7d</th></tr></thead><tbody>
-    {% for m in markets %}<tr><td><div class="fw-semibold">{{ m.market }}</div><div class="small text-muted">{{ m.location }}</div></td><td class="fw-bold">{{ m.price|inr }}</td>
-      <td class="fw-bold {{ 'trend-up' if m.change_7d and m.change_7d > 0 else 'trend-down' }}">{{ ('+' if m.change_7d and m.change_7d > 0 else '') ~ (m.change_7d|string) ~ '%' if m.change_7d is not none else '-' }}</td></tr>{% endfor %}
+  <div class="col-xl-8"><div class="card-soft h-100"><div class="card-header-x"><h5>{{ crop }} in {{ state }} — last 2 years</h5><span class="text-muted">weekly average price</span></div>
+    {% if chart.labels %}<div class="chart-box"><canvas id="c"></canvas></div>
+    <div class="mt-3"><a class="btn btn-light-green" href="{{ url_for('farmer.price_page', crop=crop, state=state) }}"><i class="bi bi-graph-up-arrow"></i> See the forecast for {{ crop }}</a></div>
+    {% else %}{{ empty('graph-up', 'No prices stored for this crop in ' ~ state ~ '.') }}{% endif %}
+  </div></div>
+  <div class="col-xl-4"><div class="card h-100"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Compare mandis · {{ crop }}</h5><div class="text-muted small">Latest weekly price at each mandi in {{ state }}, highest first</div></div>
+    <div class="table-wrap"><table class="table-clean"><thead><tr><th>Mandi</th><th>Price</th><th>4 wks</th></tr></thead><tbody>
+    {% for m in markets %}<tr><td><div class="fw-semibold">{{ m.market }}</div><div class="small text-muted">{{ m.district or m.location }} · {{ m.date|datefmt('%d %b') }}</div></td><td class="fw-bold">{{ m.price|inr }}</td>
+      <td class="fw-bold {{ 'trend-up' if m.change_4w and m.change_4w > 0 else ('trend-down' if m.change_4w and m.change_4w < 0 else 'trend-flat') }}">{{ ('%+.0f%%'|format(m.change_4w)) if m.change_4w is not none else '-' }}</td></tr>
+    {% else %}<tr><td colspan="3">{{ empty('geo-alt', 'No mandi-level prices stored for this crop.') }}</td></tr>{% endfor %}
     </tbody></table></div>
-    {% if markets %}<div class="p-3 small text-muted">Best market: <b class="text-success">{{ markets[0].market }}</b> ({{ markets[0].price|inr }}/q) · Data: {{ markets[0].date }}</div>{% endif %}
+    {% if markets %}<div class="p-3 small text-muted">Transport cost matters too: a higher price far away may not pay more after travel.</div>{% endif %}
   </div></div>
 </div>
 {% endblock %}
 {% block scripts %}
-<script>
-const d = {{ chart|tojson }};
-new Chart(document.getElementById('c'), { data: { labels: d.labels, datasets: [
-  { type: 'line', label: 'Avg price (₹/quintal)', data: d.prices, borderColor: AG.dark, backgroundColor: 'rgba(22,163,74,.08)', fill: true, pointRadius: 0, yAxisID: 'y' },
-  { type: 'bar', label: 'Arrivals / supply (tonnes)', data: d.supply, backgroundColor: 'rgba(139,94,60,.25)', yAxisID: 'y1', borderRadius: 3 }]},
-  options: { interaction: { mode: 'index', intersect: false }, scales: { x: { ticks: { maxTicksLimit: 9 }, grid: { display: false } },
-    y: { position: 'left', ticks: { callback: v => '₹' + v.toLocaleString('en-IN') } }, y1: { position: 'right', grid: { display: false } } } } });
-</script>
+<script>AG.forecastChart(document.getElementById('c'), {{ chart|tojson }});</script>
 {% endblock %}

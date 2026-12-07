@@ -20,7 +20,7 @@
       {% if current_user.role == 'customer' and a.status == 'LIVE' %}
       <form id="bidForm" method="post" class="d-flex gap-2">
         <div class="input-group"><span class="input-group-text">₹</span><input type="number" name="amount" id="amt" class="form-control form-control-lg" min="{{ (a.current_price + (a.min_increment if top else 0))|int }}" value="{{ (a.current_price + a.min_increment)|int }}" required><span class="input-group-text">/quintal</span></div>
-        <button class="btn btn-primary btn-lg text-nowrap"><i class="bi bi-hammer"></i> PLACE BID</button>
+        <button class="btn btn-primary btn-lg text-nowrap"><i class="bi bi-hammer"></i> Place bid</button>
       </form>
       <div class="small text-muted mt-2">Minimum increment {{ a.min_increment|inr }}. Total for the lot at your bid: <b id="lot"></b></div>
       {% elif current_user.role == 'farmer' %}<div class="disclaimer">You are viewing your auction. Bids update live.</div>{% endif %}

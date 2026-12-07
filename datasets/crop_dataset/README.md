@@ -1,7 +1,12 @@
-# Crop image dataset (for the deep learning model)
-Download the **PlantVillage** dataset (Kaggle) and put the class folders here, e.g.
+# Leaf photos for the leaf health model
 
-    Tomato___Early_blight/   Tomato___Late_blight/   Tomato___healthy/
-    Potato___Early_blight/   Potato___healthy/      ...
+This folder is filled by:
 
-Then run:  `python ai_engine/crop_detection/train.py`
+    python datasets/download_plantvillage.py
+
+It downloads the PlantVillage photos (Hughes & Salathé, Penn State, 2015) for the 17 classes the app supports
+(tomato, potato, maize), for example `Tomato___Early_blight/`, `Potato___healthy/`, `Corn_(maize)___Common_rust_/`.
+The photos are not stored in git (about 1 GB).
+
+Then train with:  `python ai_engine/crop_detection/train.py`  (see docs/DL.md). The trained model is already
+included in `models/`, so this is only needed to retrain.

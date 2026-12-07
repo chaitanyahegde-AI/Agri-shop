@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Green farm fields under a morning sun">
+  <rect width="800" height="520" fill="#EAF5FB"/>
+  <circle cx="640" cy="110" r="58" fill="#FFD966"/>
+  <circle cx="640" cy="110" r="80" fill="#FFD966" opacity=".25"/>
+  <g fill="#fff" opacity=".95">
+    <ellipse cx="170" cy="95" rx="70" ry="22"/><ellipse cx="215" cy="80" rx="45" ry="22"/>
+    <ellipse cx="455" cy="70" rx="55" ry="16"/><ellipse cx="490" cy="60" rx="32" ry="15"/>
+  </g>
+  <path d="M0 250 C150 205 290 215 420 240 C560 266 680 230 800 210 L800 520 L0 520 Z" fill="#A5D6A7"/>
+  <path d="M0 290 C170 255 330 268 470 292 C610 316 700 300 800 282 L800 520 L0 520 Z" fill="#81C784"/>
+  <!-- farmhouse -->
+  <g transform="translate(560 214)">
+    <rect x="0" y="24" width="74" height="46" fill="#F6EFE9" stroke="#795548" stroke-width="3"/>
+    <path d="M-8 28 L37 -6 L82 28 Z" fill="#A1665E"/>
+    <rect x="28" y="42" width="18" height="28" fill="#795548"/>
+    <rect x="8" y="36" width="14" height="12" fill="#BBDEFB" stroke="#795548" stroke-width="2"/>
+  </g>
+  <!-- trees -->
+  <g>
+    <rect x="96" y="214" width="8" height="34" fill="#6D4C41"/><circle cx="100" cy="205" r="26" fill="#43A047"/>
+    <rect x="690" y="214" width="8" height="30" fill="#6D4C41"/><circle cx="694" cy="206" r="22" fill="#388E3C"/>
+    <rect x="132" y="226" width="6" height="24" fill="#6D4C41"/><circle cx="135" cy="220" r="17" fill="#66BB6A"/>
+  </g>
+  <!-- ploughed field with crop rows -->
+  <path d="M0 340 C200 310 420 318 800 330 L800 520 L0 520 Z" fill="#66BB6A"/>
+  <g stroke="#2E7D32" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75">
+    <path d="M30 520 C150 430 260 380 380 352"/><path d="M140 520 C230 440 320 392 420 356"/>
+    <path d="M260 520 C320 450 390 400 460 358"/><path d="M380 520 C420 456 465 408 500 360"/>
+    <path d="M500 520 C515 460 530 410 540 362"/><path d="M620 520 C610 460 595 412 580 364"/>
+    <path d="M740 520 C700 456 660 410 620 366"/>
+  </g>
+  <g fill="#2E7D32">
+    <path d="M60 470 q10 -26 0 -40 q-10 14 0 40Z"/><path d="M60 470 q16 -18 26 -18 q-6 14 -26 18Z"/>
+    <path d="M200 440 q8 -22 0 -34 q-8 12 0 34Z"/><path d="M200 440 q14 -16 22 -16 q-5 12 -22 16Z"/>
+    <path d="M330 420 q7 -18 0 -28 q-7 10 0 28Z"/><path d="M330 420 q12 -12 18 -12 q-4 10 -18 12Z"/>
+    <path d="M700 470 q10 -26 0 -40 q-10 14 0 40Z"/><path d="M700 470 q-16 -18 -26 -18 q6 14 26 18Z"/>
+    <path d="M580 440 q8 -22 0 -34 q-8 12 0 34Z"/><path d="M580 440 q-14 -16 -22 -16 q5 12 22 16Z"/>
+  </g>
+  <!-- produce crate -->
+  <g transform="translate(395 430)">
+    <rect x="0" y="22" width="120" height="50" rx="6" fill="#C8A27A" stroke="#795548" stroke-width="3"/>
+    <line x1="0" y1="47" x2="120" y2="47" stroke="#795548" stroke-width="3"/>
+    <circle cx="22" cy="18" r="15" fill="#E53935"/><circle cx="50" cy="14" r="16" fill="#E53935"/>
+    <circle cx="80" cy="17" r="15" fill="#C62828"/><circle cx="104" cy="19" r="13" fill="#E53935"/>
+    <path d="M47 0 l4 6 l5 -5" stroke="#2E7D32" stroke-width="3" fill="none"/>
+  </g>
+</svg>

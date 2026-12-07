@@ -2,7 +2,7 @@
 {% block title %}{{ 'Add Produce' if mode=='add' else 'Edit Produce' }}{% endblock %}
 {% block content %}
 <div class="mb-4"><h1 class="page-title">{{ 'Add Produce' if mode=='add' else 'Edit Produce' }}</h1>
-  <p class="page-sub">{% if mode=='add' %}Fill in the details and upload a photo — the AI engine will analyse crop health, price, demand and weather for you.{% else %}Update your listing.{% endif %}</p></div>
+  <p class="page-sub">{% if mode=='add' %}Fill in the details and add a photo. Before anything is shown to buyers, we show you today's mandi price, the price forecast and our selling advice.{% else %}Update your listing.{% endif %}</p></div>
 <form method="post" enctype="multipart/form-data" id="produceForm">
 <div class="row g-4">
   <div class="col-lg-8"><div class="card-soft">
@@ -25,21 +25,21 @@
     </div>
   </div></div>
   <div class="col-lg-4"><div class="card-soft">
-    <label class="form-label">Crop image {% if mode=='add' %}<span class="text-muted fw-normal">(for AI crop analysis)</span>{% endif %}</label>
+    <label class="form-label">Photo {% if mode=='add' %}<span class="text-muted fw-normal">(shown to buyers)</span>{% endif %}</label>
     <label class="upload-zone d-block" id="zone">
       <input type="file" name="image" accept="image/png,image/jpeg,image/webp" hidden id="imgInput">
       <div id="zoneText"><i class="bi bi-cloud-arrow-up fs-1 text-success"></i><div class="fw-semibold mt-2">Click to upload a photo</div><div class="small text-muted">PNG / JPG / WEBP · max 5 MB</div></div>
       <img id="preview" class="d-none mt-2 w-100" alt="">
     </label>
     {% if p and p.image %}<div class="small text-muted mt-2">Current image:</div><img src="{{ url_for('static', filename=p.image) }}" class="w-100 rounded-3 mt-1" alt="">{% endif %}
-    <button class="btn btn-primary btn-lg w-100 mt-3">{% if mode=='add' %}<i class="bi bi-stars"></i> ANALYZE WITH AI{% else %}Save changes{% endif %}</button>
-    {% if mode=='add' %}<div class="small text-muted mt-2 text-center">Your produce is saved as a draft. You can list it after reviewing the AI report.</div>{% endif %}
+    <button class="btn btn-primary btn-lg w-100 mt-3">{% if mode=='add' %}<i class="bi bi-signpost-split"></i> Save and get selling advice{% else %}Save changes{% endif %}</button>
+    {% if mode=='add' %}<div class="small text-muted mt-2 text-center">Your produce is saved as a draft. You decide whether to list it after reading the advice.</div>{% endif %}
   </div></div>
 </div>
 </form>
 <div class="loading-overlay" id="loading"><div>
   <div class="spinner-border text-success" style="width:3rem;height:3rem"></div>
-  <h4 class="mt-3 fw-bold">AI engine is analysing your produce…</h4>
+  <h4 class="mt-3 fw-bold">Checking mandi prices and preparing your advice…</h4>
   <div class="ai-steps mt-3" id="aiSteps">
     <div>🖼️ Deep learning crop image analysis (MobileNetV2)</div><div>🌦️ Fetching market & weather data</div>
     <div>📈 XGBoost price prediction</div><div>📊 Random Forest demand prediction</div><div>💡 Generating selling recommendation</div>

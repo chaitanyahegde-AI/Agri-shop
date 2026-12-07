@@ -1,66 +1,93 @@
 {% extends "app_base.html" %}
 {% from "partials/macros.html" import status_badge, empty %}
-{% block title %}AI Crop Analysis{% endblock %}
+{% block title %}Leaf Health Check{% endblock %}
 {% block content %}
-<h1 class="page-title">AI CROP ANALYSIS</h1><p class="page-sub mb-4">Upload a crop photo — the deep learning model (MobileNetV2) checks crop condition and quality.</p>
+<h1 class="page-title">Leaf Health Check</h1>
+<p class="page-sub mb-4">Take a photo of one leaf of your tomato, potato or maize plant. We check it for common diseases and tell you what to do.</p>
+{% if not ready %}<div class="warn mb-4">The leaf model file is missing on this computer (models/crop_model.onnx). Ask the admin to follow the README section “Leaf health model”.</div>{% endif %}
 <div class="row g-4 mb-4">
   <div class="col-lg-5"><div class="card-soft h-100">
-    <form id="f">
-      <label class="form-label">Crop (helps the analysis)</label>
-      <select name="crop" class="form-select mb-3">{% for c in crops %}<option>{{ c }}</option>{% endfor %}</select>
-      <label class="upload-zone d-block" id="zone">
-        <input type="file" name="image" accept="image/png,image/jpeg,image/webp" hidden id="img" required>
-        <div id="zt"><i class="bi bi-image fs-1 text-success"></i><div class="fw-semibold mt-2">[ UPLOAD IMAGE ]</div><div class="small text-muted">Click or drag a photo here · max 5 MB</div></div>
-        <img id="pv" class="d-none w-100" alt="">
+    <form method="post" enctype="multipart/form-data" id="f">
+      <label class="form-label" for="crop">Which crop is it?</label>
+      <select id="crop" name="crop" class="form-select mb-3">{% for c in crops %}<option {{ 'selected' if result and c==result.crop }}>{{ c }}</option>{% endfor %}</select>
+      <label class="upload-zone" id="zone" for="img">
+        <input type="file" name="image" accept="image/png,image/jpeg,image/webp" hidden id="img">
+        <div id="zt"><i class="bi bi-camera fs-1 text-success"></i><div class="fw-bold mt-2 fs-5">Take or choose a photo</div><div class="text-muted">JPG or PNG, up to 5 MB</div></div>
+        <img id="pv" class="d-none w-100" alt="Your photo">
       </label>
-      <button class="btn btn-primary btn-lg w-100 mt-3" id="btn"><i class="bi bi-cpu"></i> [ ANALYZE ]</button>
+      <button class="btn btn-primary btn-lg w-100 mt-3" id="btn" {{ 'disabled' if not ready }}><i class="bi bi-search"></i> Check this leaf</button>
     </form>
-  </div></div>
-  <div class="col-lg-7"><div class="card-soft h-100" id="res">
-    <div class="empty" id="ph"><i class="bi bi-camera"></i>Upload a crop image and press Analyze to see the AI result.</div>
-    <div id="out" style="display:none">
-      <div class="card-header-x"><h5>Analysis result</h5><span id="st"></span></div>
-      <div class="row g-3">
-        <div class="col-md-4"><div class="metric"><div class="m-lbl">Detected crop</div><div class="m-val" id="cr"></div></div></div>
-        <div class="col-md-4"><div class="metric"><div class="m-lbl">Detected condition</div><div class="m-val" id="cd" style="font-size:1.05rem"></div></div></div>
-        <div class="col-md-4"><div class="metric"><div class="m-lbl">Confidence</div><div class="m-val" id="cf"></div><div class="conf-bar mt-1"><span id="cfb"></span></div></div></div>
-      </div>
-      <div class="reco reco-green mt-3" id="rb"><div class="fs-2">💡</div><div><div class="small-caps">AI-assisted recommendation</div><div id="rc"></div></div></div>
-      <div class="small text-muted mt-2" id="mv"></div>
-      <div class="disclaimer mt-3"><i class="bi bi-info-circle"></i> AI-assisted crop analysis. It does not replace an agricultural expert — please confirm with your local Krishi Vigyan Kendra (KVK) when in doubt.</div>
+    <div class="mt-4">
+      <div class="fw-bold mb-1">Tips for a good photo</div>
+      <ul class="reasons small">
+        <li>One leaf, close up, filling most of the photo</li>
+        <li>Daylight, no strong shadow, not blurry</li>
+        <li>Show the spots or marks clearly</li>
+      </ul>
+    </div>
+    <div class="mt-3">
+      <div class="fw-bold mb-2">No photo? Try an example leaf:</div>
+      <form method="post" class="d-flex flex-wrap gap-2">
+        {% for key, c in samples.items() %}
+        <button name="sample" value="{{ key }}" class="btn p-0 border-0 bg-transparent text-center" style="min-height:auto" title="{{ key|replace('_', ' ')|title }}" {{ 'disabled' if not ready }}>
+          <img src="{{ url_for('static', filename='images/samples/' ~ key ~ '.jpg') }}" class="leaf-sample" alt="Example {{ key|replace('_', ' ') }} leaf"><div class="small">{{ c }}</div></button>
+        {% endfor %}
+      </form>
+      <div class="small text-muted mt-1">Example photos: PlantVillage dataset (Hughes &amp; Salathé, 2015).</div>
     </div>
   </div></div>
+  <div class="col-lg-7"><div class="card-soft h-100">
+    {% if result %}
+      <div class="card-header-x"><h5>Result</h5>{{ status_badge(result.status) }}</div>
+      <div class="row g-3 align-items-start">
+        <div class="col-sm-5"><img src="{{ url_for('static', filename=result.image_path) }}" class="w-100 rounded-3" style="max-height:240px;object-fit:cover" alt="Checked photo"></div>
+        <div class="col-sm-7">
+          {% if result.status == 'Unclear photo' %}
+            <div class="fs-4 fw-bold">We are not sure about this photo</div>
+          {% else %}
+            <div class="text-muted">Crop</div><div class="fs-4 fw-bold mb-2">{{ result.crop }}</div>
+            <div class="text-muted">What we found</div><div class="fs-4 fw-bold {{ 'trend-up' if result.condition == 'Healthy' else 'trend-down' }}">{{ result.condition }}</div>
+          {% endif %}
+          <div class="mt-2">The model is <b>{{ (result.confidence * 100)|round|int }}% sure</b>.</div>
+          <div class="conf-bar mt-1"><span style="width:{{ (result.confidence * 100)|round|int }}%"></span></div>
+        </div>
+      </div>
+      <div class="reco {{ 'reco-green' if result.status == 'Good Health' else 'reco-amber' }} mt-3"><div class="reco-icon"><i class="bi bi-{{ 'check-lg' if result.status == 'Good Health' else 'lightbulb' }}"></i></div>
+        <div><div class="small-caps">What to do</div><div class="fs-5">{{ result.recommendation }}</div></div></div>
+      {% if result.note %}<div class="warn mt-3">{{ result.note }}</div>{% endif %}
+      {% if result.alternatives and result.status != 'Good Health' %}
+      <div class="small text-muted mt-3">Other possibilities: {% for a in result.alternatives %}{{ a.crop }} – {{ a.condition }} ({{ (a.confidence * 100)|round|int }}%){{ ', ' if not loop.last }}{% endfor %}</div>
+      {% endif %}
+      <div class="disclaimer mt-3"><i class="bi bi-info-circle"></i> This check helps you notice problems early. It was correct on about 9 out of 10 test photos, but it can be wrong — please confirm with your local agriculture officer or Krishi Vigyan Kendra (KVK) before using any spray.</div>
+    {% else %}
+      <h5 class="fw-bold">How it works</h5>
+      <ol class="step-list mt-3">
+        <li>Choose the crop.</li>
+        <li>Take a clear photo of one leaf, or choose one from your phone.</li>
+        <li>Press <b>Check this leaf</b>. The answer appears here in a few seconds.</li>
+      </ol>
+      <div class="note mt-3">Can find: early blight, late blight, bacterial spot, leaf mold, septoria leaf spot, spider mites, target spot, yellow leaf curl virus, mosaic virus (tomato); early and late blight (potato); common rust, grey leaf spot and northern leaf blight (maize) — and healthy leaves.</div>
+    {% endif %}
+  </div></div>
 </div>
-<div class="card"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Analysis history</h5></div><div class="table-wrap"><table class="table-clean">
-  <thead><tr><th>Image</th><th>Crop</th><th>Condition</th><th>Confidence</th><th>Status</th><th>Model</th><th>Date</th></tr></thead><tbody>
-  {% for h in hist %}<tr><td><img src="{{ url_for('static', filename=h.image_path) }}" style="width:56px;height:44px;object-fit:cover;border-radius:8px" alt=""></td>
-    <td>{{ h.crop_name }}</td><td>{{ h.crop_condition }}</td><td>{{ (h.confidence*100)|round(1) }}%</td><td>{{ status_badge(h.status) }}</td><td class="small text-muted">{{ h.model_version }}</td><td class="small">{{ h.created_at.strftime('%d %b %H:%M') }}</td></tr>
-  {% else %}<tr><td colspan="7">{{ empty('images', 'No analyses yet.') }}</td></tr>{% endfor %}
+<div class="card"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Your earlier checks</h5></div><div class="table-wrap"><table class="table-clean">
+  <thead><tr><th>Photo</th><th>Crop</th><th>Result</th><th>Sure</th><th>Status</th><th>Date</th></tr></thead><tbody>
+  {% for h in hist %}<tr><td><img src="{{ url_for('static', filename=h.image_path) }}" style="width:60px;height:48px;object-fit:cover;border-radius:8px" alt=""></td>
+    <td>{{ h.crop_name }}</td><td>{{ h.crop_condition }}</td><td>{{ (h.confidence*100)|round|int }}%</td><td>{{ status_badge(h.status) }}</td><td>{{ h.created_at.strftime('%d %b, %I:%M %p') }}</td></tr>
+  {% else %}<tr><td colspan="6">{{ empty('images', 'No leaf checks yet.') }}</td></tr>{% endfor %}
   </tbody></table></div></div>
 {% endblock %}
 {% block scripts %}
 <script>
-const img = document.getElementById('img'), zone = document.getElementById('zone');
-function preview(f) { document.getElementById('pv').src = URL.createObjectURL(f); document.getElementById('pv').classList.remove('d-none'); document.getElementById('zt').classList.add('d-none'); }
+const img = document.getElementById('img'), zone = document.getElementById('zone'), form = document.getElementById('f');
+function preview(f) { const pv = document.getElementById('pv'); pv.src = URL.createObjectURL(f); pv.classList.remove('d-none'); document.getElementById('zt').classList.add('d-none'); }
 img.onchange = () => img.files[0] && preview(img.files[0]);
 ['dragover', 'dragenter'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('drag'); }));
 ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('drag'); }));
 zone.addEventListener('drop', e => { if (e.dataTransfer.files[0]) { img.files = e.dataTransfer.files; preview(img.files[0]); } });
-document.getElementById('f').onsubmit = async e => {
-  e.preventDefault();
-  const btn = document.getElementById('btn'); btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Analysing…';
-  try {
-    const r = await AG.api('/api/ai/crop-analyze', { method: 'POST', body: new FormData(e.target) });
-    document.getElementById('ph').style.display = 'none'; document.getElementById('out').style.display = '';
-    document.getElementById('cr').textContent = r.crop; document.getElementById('cd').textContent = r.condition;
-    const pct = (r.confidence * 100).toFixed(1); document.getElementById('cf').textContent = pct + '%'; document.getElementById('cfb').style.width = pct + '%';
-    const ok = r.status === 'Good Quality';
-    document.getElementById('st').innerHTML = `<span class="badge-soft ${ok ? 'b-green' : 'b-red'}">${r.status}</span>`;
-    document.getElementById('rb').className = 'reco mt-3 ' + (ok ? 'reco-green' : 'reco-amber');
-    document.getElementById('rc').textContent = r.recommendation;
-    document.getElementById('mv').textContent = 'Model: ' + r.model_version + (r.mode !== 'deep-learning' ? ' — train MobileNetV2 (see README) to switch to deep learning.' : '');
-  } catch (err) { AG.toast('Analysis failed', err.message); }
-  btn.disabled = false; btn.innerHTML = '<i class="bi bi-cpu"></i> [ ANALYZE ]';
-};
+form.addEventListener('submit', e => {
+  if (!img.files.length) { e.preventDefault(); AG.toast('Photo needed', 'Please take or choose a photo of one leaf first.'); return; }
+  const b = document.getElementById('btn'); b.disabled = true; b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Checking the leaf…';
+});
 </script>
 {% endblock %}

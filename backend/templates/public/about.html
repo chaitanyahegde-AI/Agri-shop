@@ -1,20 +1,43 @@
 {% extends "public_base.html" %}
 {% block title %}About{% endblock %}
 {% block content %}
-<section class="section pt-5"><div class="container" style="max-width:900px">
+<section class="section pt-4"><div class="container" style="max-width:960px">
   <div class="section-kicker">About Agri Shop</div>
-  <h1 class="section-title mt-2 mb-4">An intelligent agricultural marketplace</h1>
-  <p class="lead text-muted">Agri Shop connects farmers directly with customers, retailers and wholesalers, and uses Machine Learning and Deep Learning to help farmers understand market prices, demand, crop health and the best time to sell.</p>
-  <div class="row g-4 mt-2">
-    <div class="col-md-6"><div class="card-soft h-100"><h5 class="fw-bold">The problem</h5><ul class="text-muted mb-0">
-      <li>Lack of price transparency</li><li>Dependence on intermediaries</li><li>Difficulty finding buyers</li>
-      <li>Uncertainty about future prices and demand</li><li>Crop quality / disease uncertainty</li><li>Transportation problems</li></ul></div></div>
-    <div class="col-md-6"><div class="card-soft h-100"><h5 class="fw-bold">Our solution</h5><ul class="text-muted mb-0">
-      <li>Direct marketplace with verified farmers</li><li>XGBoost price prediction (7/15/30 days)</li><li>Random Forest demand prediction</li>
-      <li>MobileNetV2 crop image analysis</li><li>AI selling advisor</li><li>Live auctions, secure payments, tracked delivery</li></ul></div></div>
+  <h1 class="section-title mt-1 mb-3">A fair market for farmers</h1>
+  <p class="lead">Agri Shop lets farmers sell directly to households, shops and wholesalers. It also gives farmers the same market information that big traders use: mandi prices, price forecasts, market supply and a simple "sell now or wait" advice.</p>
+
+  <div class="row g-4 mt-1">
+    <div class="col-md-6"><div class="card-soft h-100"><h5 class="fw-bold">Problems farmers face</h5><ul class="mb-0">
+      <li>Not knowing the fair price for the crop</li><li>Selling through many middlemen</li><li>Finding buyers for large lots</li>
+      <li>Not knowing if prices will go up or down</li><li>Crop diseases noticed too late</li></ul></div></div>
+    <div class="col-md-6"><div class="card-soft h-100"><h5 class="fw-bold">How Agri Shop helps</h5><ul class="mb-0">
+      <li>Direct marketplace with verified farmers</li><li>Latest mandi prices for your state</li><li>Price forecast for the next 1, 2 and 4 weeks</li>
+      <li>Leaf health check from a photo</li><li>Clear selling advice with reasons</li><li>Auctions, payments and delivery tracking</li></ul></div></div>
   </div>
-  <div class="card-soft mt-4"><h5 class="fw-bold">Technology</h5>
-    <p class="text-muted mb-0">Python · Flask · MySQL · SQLAlchemy · JWT · Flask-SocketIO · XGBoost · Scikit-learn · TensorFlow/Keras (MobileNetV2) · Bootstrap · Chart.js · Leaflet + OpenStreetMap · Open-Meteo weather API.</p></div>
-  <div class="disclaimer mt-4">This is a BE CSE academic prototype. AI models are trained on a simulated (synthetic) market dataset for demonstration. Crop analysis is AI-assisted and does not replace an agricultural expert.</div>
+
+  <h2 class="fw-bold mt-5 mb-3" id="data">Where the data comes from</h2>
+  <div class="card"><div class="table-wrap"><table class="table-clean">
+    <thead><tr><th>Information</th><th>Source</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td class="fw-bold">Mandi prices and arrivals</td><td>Agmarknet, Ministry of Agriculture &amp; Farmers Welfare (Government of India), via data.gov.in and public mirrors{% if facts.rows %}<div class="small text-muted">{{ '{:,}'.format(facts.rows) }} weekly records in this database, {{ facts.first.strftime('%b %Y') if facts.first }} – {{ facts.last.strftime('%b %Y') if facts.last }}</div>{% endif %}</td><td>Price charts, price forecast, market supply</td></tr>
+      <tr><td class="fw-bold">Past weather</td><td>NASA POWER (daily temperature, humidity, rain)</td><td>Price forecast</td></tr>
+      <tr><td class="fw-bold">Weather forecast</td><td>Open-Meteo (free, live)</td><td>Rain warning in the selling advice</td></tr>
+      <tr><td class="fw-bold">Leaf photos</td><td>PlantVillage dataset (Hughes &amp; Salathé, Penn State, 2015)</td><td>Leaf health check</td></tr>
+    </tbody></table></div></div>
+
+  <h2 class="fw-bold mt-5 mb-3">How reliable are the answers?</h2>
+  <p>Each model was trained on older data and then tested on newer data it had never seen. These are the results:</p>
+  <div class="row g-3">
+    {% if models.price %}<div class="col-md-4"><div class="card-soft h-100"><div class="small-caps">Price forecast</div>
+      <p class="mb-1 mt-2">Next week's price was within 10% of the real mandi price <b>{{ models.price.within_10_1w }} times out of 100</b>.</p>
+      <p class="mb-0 small text-muted">For 4 weeks ahead it got the direction (up or down) right {{ models.price.direction_4w }} times out of 100, and its errors were {{ models.price.skill_4w }}% smaller than assuming "the price stays the same". Tested on {{ models.price.period }}.</p></div></div>{% endif %}
+    {% if models.supply %}<div class="col-md-4"><div class="card-soft h-100"><div class="small-caps">Market supply</div>
+      <p class="mb-1 mt-2">When the latest arrival data is recent, it picks the right level (low / normal / high) <b>{{ models.supply.accuracy_1w }} times out of 100</b>.</p>
+      <p class="mb-0 small text-muted">When the arrival data is several months old, accuracy drops to about 50 out of 100, so the advice then ignores it and tells you so.</p></div></div>{% endif %}
+    {% if models.leaf %}<div class="col-md-4"><div class="card-soft h-100"><div class="small-caps">Leaf health check</div>
+      <p class="mb-1 mt-2">Correct on <b>{{ models.leaf.accuracy }} out of 100</b> test photos ({{ models.leaf.classes }} leaf conditions of tomato, potato and maize).</p>
+      <p class="mb-0 small text-muted">Test photos were taken in good light on a plain background. Field photos can be harder, so always confirm with an expert.</p></div></div>{% endif %}
+  </div>
+  <div class="disclaimer mt-4">Forecasts are a guide, not a guarantee. Mandi prices can change suddenly because of rain, transport strikes or government decisions. Always check your local mandi before you sell.</div>
 </div></section>
 {% endblock %}

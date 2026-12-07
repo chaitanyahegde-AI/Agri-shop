@@ -1,46 +1,45 @@
 {% extends "base.html" %}
 {% block body %}
 {% set role = current_user.role %}
-{% set p = request.path %}
 {% macro link(url, icon, text, count=0) -%}
-<a href="{{ url }}" class="side-link {{ 'active' if (request.path == url or (url|length > 12 and request.path.startswith(url))) }}"><i class="bi bi-{{ icon }}"></i>{{ text }}{% if count %}<span class="count">{{ count }}</span>{% endif %}</a>
+<a href="{{ url }}" class="side-link {{ 'active' if (request.path == url or (url|length > 12 and request.path.startswith(url))) }}"><i class="bi bi-{{ icon }}"></i><span>{{ text }}</span>{% if count %}<span class="count">{{ count }}</span>{% endif %}</a>
 {%- endmacro %}
 <div class="app">
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="{{ url_for('public.landing') }}"><span class="brand-mark">🌱</span><span>AGRI SHOP<small>{{ role|upper }} PORTAL</small></span></a>
+  <aside class="sidebar" id="sidebar" aria-label="Main menu">
+    <a class="brand" href="{{ url_for('public.landing') }}"><span class="brand-mark">🌱</span><span>Agri Shop<small>{{ {'farmer': 'Farmer account', 'customer': 'Buyer account'}.get(role, 'Admin') }}</small></span></a>
     <nav class="side-nav">
       {% if role == 'farmer' %}
-        {{ link('/farmer/dashboard', 'grid-1x2', 'Dashboard') }}
+        {{ link('/farmer/dashboard', 'house-door', 'Home') }}
         {{ link('/farmer/produce', 'basket', 'My Produce') }}
         {{ link('/farmer/orders', 'receipt', 'Orders') }}
         {{ link('/farmer/auctions', 'hammer', 'Auctions') }}
-        <div class="side-label">AI Intelligence</div>
-        {{ link('/farmer/market-prices', 'graph-up', 'Market Prices') }}
-        {{ link('/farmer/ai-insights', 'stars', 'AI Insights') }}
-        {{ link('/farmer/ai/price', 'currency-rupee', 'Price Prediction') }}
-        {{ link('/farmer/ai/demand', 'bar-chart', 'Demand Prediction') }}
-        {{ link('/farmer/crop-analysis', 'camera', 'Crop Analysis') }}
-        {{ link('/farmer/ai/recommendations', 'lightbulb', 'AI Recommendations') }}
-        <div class="side-label">Business</div>
+        <div class="side-label">Market help</div>
+        {{ link('/farmer/ai-insights', 'signpost-split', 'Should I sell now?') }}
+        {{ link('/farmer/market-prices', 'shop-window', 'Mandi Prices') }}
+        {{ link('/farmer/ai/price', 'graph-up-arrow', 'Price Forecast') }}
+        {{ link('/farmer/ai/demand', 'truck-flatbed', 'Market Supply') }}
+        {{ link('/farmer/crop-analysis', 'camera', 'Leaf Health Check') }}
+        {{ link('/farmer/ai/recommendations', 'journal-check', 'My Advice History') }}
+        <div class="side-label">My account</div>
         {{ link('/farmer/deliveries', 'truck', 'Deliveries') }}
         {{ link('/farmer/earnings', 'wallet2', 'Earnings') }}
         {{ link('/farmer/profile', 'person', 'Profile') }}
-        {{ link('/notifications', 'bell', 'Notifications', unread_count) }}
+        {{ link('/notifications', 'bell', 'Messages', unread_count) }}
       {% elif role == 'customer' %}
-        {{ link('/customer/dashboard', 'grid-1x2', 'Dashboard') }}
-        {{ link('/marketplace', 'shop', 'Marketplace') }}
-        {{ link('/customer/recommendations', 'stars', 'Recommended') }}
+        {{ link('/customer/dashboard', 'house-door', 'Home') }}
+        {{ link('/marketplace', 'shop', 'Buy Produce') }}
+        {{ link('/customer/recommendations', 'stars', 'Suggested for You') }}
         {{ link('/customer/cart', 'cart3', 'Cart', cart_count) }}
         {{ link('/customer/orders', 'box-seam', 'My Orders') }}
-        {{ link('/auctions', 'hammer', 'Live Auctions') }}
+        {{ link('/auctions', 'hammer', 'Auctions') }}
         {{ link('/customer/profile', 'person', 'Profile') }}
-        {{ link('/notifications', 'bell', 'Notifications', unread_count) }}
+        {{ link('/notifications', 'bell', 'Messages', unread_count) }}
       {% else %}
-        {{ link('/admin/dashboard', 'grid-1x2', 'Dashboard') }}
+        {{ link('/admin/dashboard', 'house-door', 'Home') }}
         <div class="side-label">People</div>
         {{ link('/admin/users', 'people', 'All Users') }}
-        <a href="/admin/users?role=farmer" class="side-link {{ 'active' if request.args.get('role')=='farmer' }}"><i class="bi bi-person-badge"></i>Farmers</a>
-        <a href="/admin/users?role=customer" class="side-link {{ 'active' if request.args.get('role')=='customer' }}"><i class="bi bi-person"></i>Customers</a>
+        <a href="/admin/users?role=farmer" class="side-link {{ 'active' if request.args.get('role')=='farmer' }}"><i class="bi bi-person-badge"></i><span>Farmers</span></a>
+        <a href="/admin/users?role=customer" class="side-link {{ 'active' if request.args.get('role')=='customer' }}"><i class="bi bi-person"></i><span>Buyers</span></a>
         <div class="side-label">Marketplace</div>
         {{ link('/admin/products', 'basket', 'Products') }}
         {{ link('/admin/categories', 'tags', 'Categories') }}
@@ -48,28 +47,32 @@
         {{ link('/admin/payments', 'credit-card', 'Payments') }}
         {{ link('/admin/auctions', 'hammer', 'Auctions') }}
         {{ link('/admin/deliveries', 'truck', 'Deliveries') }}
-        <div class="side-label">Intelligence</div>
-        {{ link('/admin/market-data', 'graph-up', 'Market Data') }}
-        {{ link('/admin/ai-analytics', 'cpu', 'AI Analytics') }}
+        <div class="side-label">Data &amp; models</div>
+        {{ link('/admin/market-data', 'database', 'Market Data') }}
+        {{ link('/admin/ai-analytics', 'clipboard-data', 'Model Accuracy') }}
         {{ link('/admin/reports', 'file-earmark-bar-graph', 'Reports') }}
         {{ link('/admin/settings', 'gear', 'Settings') }}
-        {{ link('/notifications', 'bell', 'Notifications', unread_count) }}
+        {{ link('/notifications', 'bell', 'Messages', unread_count) }}
+      {% endif %}
+      {% if role == 'farmer' %}
+      <div class="side-help"><b><i class="bi bi-telephone"></i> Need help?</b><br>Kisan Call Centre: <a href="tel:18001801551">1800-180-1551</a> (free)</div>
       {% endif %}
     </nav>
-    <div class="side-foot"><a href="{{ url_for('auth.logout') }}" class="side-link"><i class="bi bi-box-arrow-left"></i>Logout</a></div>
+    <div class="side-foot"><a href="{{ url_for('auth.logout') }}" class="side-link"><i class="bi bi-box-arrow-left"></i><span>Log out</span></a></div>
   </aside>
+  <div class="sidebar-backdrop" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
   <div class="main">
     <header class="topbar">
       <div class="d-flex align-items-center gap-2">
-        <button class="icon-btn sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
-        <div class="d-none d-md-block text-muted small"><i class="bi bi-calendar3"></i> {{ now.strftime('%A, %d %B %Y') }}</div>
+        <button class="icon-btn sidebar-toggle" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
+        <div class="d-none d-md-block text-muted"><i class="bi bi-calendar3"></i> {{ now.strftime('%A, %d %B %Y') }}</div>
       </div>
       <div class="d-flex align-items-center gap-2">
-        {% if role == 'customer' %}<a href="{{ url_for('customer.cart') }}" class="icon-btn"><i class="bi bi-cart3"></i>{% if cart_count %}<span class="pip">{{ cart_count }}</span>{% endif %}</a>{% endif %}
-        <a href="{{ url_for('public.notifications') }}" class="icon-btn"><i class="bi bi-bell"></i>{% if unread_count %}<span class="pip" id="notif-pip">{{ unread_count }}</span>{% endif %}</a>
+        {% if role == 'customer' %}<a href="{{ url_for('customer.cart') }}" class="icon-btn" aria-label="Cart"><i class="bi bi-cart3"></i>{% if cart_count %}<span class="pip">{{ cart_count }}</span>{% endif %}</a>{% endif %}
+        <a href="{{ url_for('public.notifications') }}" class="icon-btn" aria-label="Messages"><i class="bi bi-bell"></i>{% if unread_count %}<span class="pip" id="notif-pip">{{ unread_count }}</span>{% endif %}</a>
         <div class="d-flex align-items-center gap-2 ms-2">
           <div class="avatar">{{ current_user.name[:1] }}</div>
-          <div class="d-none d-sm-block lh-sm"><div class="fw-semibold small">{{ current_user.name }}</div><div class="text-muted" style="font-size:.72rem">{{ role|title }}{% if role=='customer' and current_user.customer.customer_type != 'individual' %} · {{ current_user.customer.customer_type|title }}{% endif %}</div></div>
+          <div class="d-none d-sm-block lh-sm"><div class="fw-bold">{{ current_user.name }}</div><div class="text-muted small">{{ {'farmer': 'Farmer', 'customer': 'Buyer'}.get(role, 'Admin') }}{% if role=='customer' and current_user.customer.customer_type != 'individual' %} · {{ current_user.customer.customer_type|title }}{% endif %}</div></div>
         </div>
       </div>
     </header>

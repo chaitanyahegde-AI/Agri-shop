@@ -26,11 +26,18 @@ log = logging.getLogger("agri-shop")
 
 def ensure_ml_models():
     """Checks that the trained models load on this computer; retrains the ML models from datasets/ if not."""
+    import warnings
     try:
         from ai_engine.price_prediction import predict as pp
         from ai_engine.demand_prediction import predict as dp
-        pp._load()
-        dp._load()
+        with warnings.catch_warnings():
+            try:        # a model saved by another scikit-learn version may give wrong answers -> retrain
+                from sklearn.exceptions import InconsistentVersionWarning
+                warnings.simplefilter("error", InconsistentVersionWarning)
+            except ImportError:
+                pass
+            pp._load()
+            dp._load()
     except Exception as e:  # noqa: BLE001
         log.warning("Saved ML models cannot be used on this computer (%s). Re-training them from the datasets "
                     "folder - this takes about 2 minutes...", e)
@@ -83,9 +90,10 @@ def create_app():
     for bp in (public.bp, auth.bp, farmer.bp, customer.bp, admin.bp, auction.bp, api.bp, ai_api.bp):
         app.register_blueprint(bp)
 
-    from utils.helpers import inr
+    from utils.helpers import inr, datefmt
     from utils.auth import current_user
     app.jinja_env.filters["inr"] = inr
+    app.jinja_env.filters["datefmt"] = datefmt
 
     @app.context_processor
     def inject():
@@ -112,16 +120,21 @@ def create_app():
 
     with app.app_context():
         import models  # noqa: F401
+        from utils.db_setup import ensure_mysql_database, explain_error
+        from sqlalchemy.engine import make_url
+        url = app.config["SQLALCHEMY_DATABASE_URI"]
         try:
+            if ensure_mysql_database(url):     # MySQL: creates the empty 'agri_shop' database if it is missing
+                log.info("Created the MySQL database '%s'.", make_url(url).database)
             db.create_all()                     # creates any missing tables (safe to run every time)
         except Exception as e:  # noqa: BLE001
+            u = make_url(url)
+            problem, fix = explain_error(e, u.host, u.port or 3306, u.username, u.database)
             print("\n" + "!" * 70)
             print("  COULD NOT CONNECT TO THE DATABASE")
-            print("  1. Is MySQL running?   (Windows: Services -> MySQL80 -> Start)")
-            print("  2. Is DB_PASSWORD in the .env file the same as your MySQL root password?")
-            print("  3. Did you create the database?  Run database/schema.sql in MySQL Workbench.")
-            print("  4. Test the connection:  python database/check_connection.py")
-            print("  Error detail:", str(e).splitlines()[0][:200])
+            print("  Problem: " + problem)
+            print("  Fix:     " + fix)
+            print("  Then test again with:  python database/check_connection.py")
             print("!" * 70 + "\n")
             sys.exit(1)
         ensure_ml_models()
@@ -136,6 +149,12 @@ def create_app():
                 log.info("DEMO_MODE=true - adding sample farmers, customers and listings...")
                 seed_demo()
         sync_model_metadata()
+        if not app.config["DEMO_MODE"]:
+            if app.config["SECRET_KEY"].startswith("change-") or app.config["JWT_SECRET_KEY"].startswith("change-"):
+                log.warning("SECRET_KEY / JWT_SECRET_KEY in .env still have the example values - change them.")
+            if os.getenv("ADMIN_PASSWORD", "admin123") == "admin123":
+                log.warning("ADMIN_PASSWORD in .env is the example 'admin123'. If you logged in with it, change it "
+                            "now: Admin -> Settings -> Change your password.")
         if app.config["DEMO_MODE"]:
             refresh_demo_auctions()
     return app

@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import os
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 
@@ -63,13 +64,14 @@ def dashboard():
     users = Counter(u.role for u in User.query.all())
     demand = Counter(d.demand_level for d in DemandPrediction.query.all())
     overview = market_service.market_overview("Karnataka")
-    tomato = market_service.price_series("Tomato", "Karnataka", 60)
-    onion = market_service.price_series("Onion", "Karnataka", 60)
+    tomato = market_service.price_series("Tomato", "Karnataka", 52)
+    onion = dict((d, p) for d, p, _ in market_service.price_series("Onion", "Karnataka", 52))
     charts = {"months": months, "revenue": [round(rev[m]) for m in months], "orders": [cnt[m] for m in months],
               "crops": crops.most_common(6), "status": list(status.items()), "users": list(users.items()),
               "demand": [demand.get(k, 0) for k in ("LOW", "MEDIUM", "HIGH")],
-              "price_labels": [d.strftime("%d %b") for d, _, _ in tomato],
-              "tomato": [round(p) for _, p, _ in tomato], "onion": [round(p) for _, p, _ in onion]}
+              "price_labels": [d.strftime("%d %b %y") for d, _, _ in tomato],
+              "tomato": [round(p) for _, p, _ in tomato],
+              "onion": [round(onion[d]) if d in onion else None for d, _, _ in tomato]}
     return render_template("admin/dashboard.html", stats=stats, charts=charts, overview=overview,
                            recent=Order.query.order_by(Order.created_at.desc()).limit(6).all(),
                            pending=User.query.filter_by(role="farmer", status="pending").all())
@@ -224,46 +226,68 @@ def deliveries():
 # ---------------- Market data ----------------
 @bp.route("/market-data", methods=["GET", "POST"])
 def market_data():
+    from services import market_import
     if request.method == "POST":
+        action = request.form.get("action")
         try:
-            d = datetime.strptime(request.form["date"], "%Y-%m-%d").date()
-            price = float(request.form["price"])
-            if price <= 0:
-                raise ValueError
-            crop, market, loc = request.form["crop"], request.form["market"].strip(), request.form["location"]
-            row = MarketPrice.query.filter_by(crop=crop, market=market, date=d).first()
-            if row:
-                row.price = price
+            if action == "upload":
+                f = request.files.get("file")
+                if not f or not f.filename:
+                    raise market_import.ImportProblem("Please choose a CSV file to upload.")
+                if not f.filename.lower().endswith(".csv"):
+                    raise market_import.ImportProblem("Please upload a .csv file.")
+                rep = market_import.import_csv(f.stream, request.form.get("state") or None)
+                flash(f"Imported: {rep['mandi_weeks_added']} new and {rep['mandi_weeks_updated']} updated mandi weeks, "
+                      f"{rep['state_weeks_refreshed']} state averages refreshed (newest week {rep['latest_week']}). "
+                      f"{rep['removed_outside_sane_range'] + rep['removed_outliers']} doubtful prices were skipped.",
+                      "success")
             else:
-                db.session.add(MarketPrice(crop=crop, market=market, location=loc, price=price, date=d,
-                                           arrivals_tonnes=request.form.get("arrivals", type=float),
-                                           source="admin-entry"))
-            db.session.commit()
-            flash("Market price saved.", "success")
-        except (KeyError, ValueError):
-            flash("Please fill all fields with valid values.", "danger")
+                d = datetime.strptime(request.form["date"], "%Y-%m-%d").date()
+                if d > date.today():
+                    raise market_import.ImportProblem("The date cannot be in the future.")
+                price = float(request.form["price"])
+                arrivals = request.form.get("arrivals", type=float)
+                crop, market, state = request.form["crop"], request.form["market"].strip(), request.form["location"]
+                if crop not in CROP_CATEGORY or state not in STATES or not market:
+                    raise market_import.ImportProblem("Please choose a crop and state and type the mandi name.")
+                import pandas as pd
+                rep = market_import.import_daily(pd.DataFrame([{
+                    "date": pd.Timestamp(d), "crop": crop, "state": state, "district": None, "market": market,
+                    "price": price, "arrivals": arrivals}]), "admin-entry")
+                if rep["removed_outside_sane_range"]:
+                    raise market_import.ImportProblem(
+                        f"{price:,.0f} is outside the normal range for {crop} "
+                        f"(Rs {market_import.PRICE_RANGE[crop][0]:,} - {market_import.PRICE_RANGE[crop][1]:,} "
+                        "per quintal). Check that the price is per quintal, not per kg.")
+                flash(f"Saved {crop} at {market} for the week of {rep['latest_week']}.", "success")
+        except (KeyError, ValueError) as e:
+            db.session.rollback()
+            flash(str(e) if isinstance(e, market_import.ImportProblem) else "Please fill all fields with valid values.",
+                  "danger")
         return redirect(url_for("admin.market_data"))
     crop = request.args.get("crop")
     q = MarketPrice.query
     if crop:
         q = q.filter_by(crop=crop)
-    rows = q.order_by(MarketPrice.date.desc(), MarketPrice.crop).limit(100).all()
-    markets = [m for (m,) in db.session.query(MarketPrice.market).distinct().all()]
+    rows = q.order_by(MarketPrice.date.desc(), MarketPrice.crop).limit(40).all()
+    markets = [m for (m,) in db.session.query(MarketPrice.market).filter(
+        MarketPrice.market != market_service.STATE_MARKET).distinct().order_by(MarketPrice.market).limit(500).all()]
     return render_template("admin/market_data.html", rows=rows, crops=list(CROP_CATEGORY), states=STATES,
                            markets=markets, crop=crop, today=date.today().isoformat(),
-                           total=MarketPrice.query.count())
+                           total=MarketPrice.query.count(), latest=market_import.freshness_table(),
+                           fresh_weeks=market_service.FRESH_WEEKS, facts=market_service.site_facts(),
+                           has_key=bool(os.getenv("DATA_GOV_IN_API_KEY")))
 
 
 # ---------------- AI analytics ----------------
 @bp.route("/ai-analytics")
 def ai_analytics():
-    models = ModelMetadata.query.all()
-    meta = [(m, json.loads(m.metrics_json) if m.metrics_json else {}) for m in models]
-    counts = {"Price predictions": PricePrediction.query.count(),
-              "Demand predictions": DemandPrediction.query.count(),
-              "Crop analyses": CropAnalysis.query.count(), "Selling recommendations": AIRecommendation.query.count()}
-    recs = Counter(r.recommendation.split(" ")[0] + (" NOW" if r.recommendation.startswith("SELL") else "")
-                   if r.recommendation else "-" for r in AIRecommendation.query.all())
+    meta = {m.model_key: (m, json.loads(m.metrics_json) if m.metrics_json else {}) for m in ModelMetadata.query.all()}
+    counts = {"Price forecasts": PricePrediction.query.count(),
+              "Supply outlooks": DemandPrediction.query.count(),
+              "Leaf checks": CropAnalysis.query.count(), "Selling advice given": AIRecommendation.query.count()}
+    recs = Counter((r.recommendation or "-").split(" ")[0].replace("CONSIDER", "AUCTION").replace("SELL", "SELL NOW")
+                   for r in AIRecommendation.query.all())
     conds = Counter(c.crop_condition for c in CropAnalysis.query.all())
     return render_template("admin/ai_analytics.html", meta=meta, counts=counts, recs=list(recs.items()),
                            conds=list(conds.items()),
@@ -300,7 +324,7 @@ def report_csv(kind):
         for p in Product.query.all():
             w.writerow([p.product_id, p.name, p.crop, p.farmer.user.name, p.quantity, p.expected_price, p.quality, p.status])
     elif kind == "predictions":
-        w.writerow(["date", "crop", "location", "current", "7_days", "15_days", "30_days", "confidence", "model"])
+        w.writerow(["date", "crop", "location", "mandi_price_now", "in_1_week", "in_2_weeks", "in_4_weeks", "confidence", "model"])
         for p in PricePrediction.query.order_by(PricePrediction.prediction_date).all():
             w.writerow([p.prediction_date, p.crop, p.location, p.current_price, p.predicted_7_days,
                         p.predicted_15_days, p.predicted_30_days, p.confidence, p.model_version])
@@ -313,6 +337,20 @@ def report_csv(kind):
 # ---------------- Settings ----------------
 @bp.route("/settings", methods=["GET", "POST"])
 def settings():
+    if request.method == "POST" and request.form.get("action") == "password":
+        u = current_user()
+        new = request.form.get("new_password", "")
+        if not u.check_password(request.form.get("current_password", "")):
+            flash("Your current password is not correct.", "danger")
+        elif len(new) < 8:
+            flash("The new password must have at least 8 characters.", "danger")
+        elif new != request.form.get("confirm_password", ""):
+            flash("The two new passwords are not the same.", "danger")
+        else:
+            u.set_password(new)
+            db.session.commit()
+            flash("Your password has been changed.", "success")
+        return redirect(url_for("admin.settings"))
     if request.method == "POST":
         for s in Setting.query.all():
             if s.setting_key in request.form:

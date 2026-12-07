@@ -3,7 +3,7 @@
 {% block title %}My Produce{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-  <div><h1 class="page-title">My Produce</h1><p class="page-sub">All your listings, drafts and AI reports.</p></div>
+  <div><h1 class="page-title">My Produce</h1><p class="page-sub">All your listings and drafts, with the selling advice for each.</p></div>
   <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Produce</a>
 </div>
 <div class="card"><div class="table-wrap"><table class="table-clean">
@@ -16,7 +16,7 @@
     <td>{{ p.quantity|round|int }} kg</td><td><b>{{ p.expected_price|inr }}</b>/q<div class="small text-muted">{{ p.price_per_kg|inr(2) }}/kg</div></td>
     <td>{{ p.quality }}</td><td class="small">{{ p.harvest_date.strftime('%d %b %Y') if p.harvest_date else '-' }}</td><td>{{ status_badge(p.status) }}</td>
     <td class="text-end"><div class="d-inline-flex gap-1 flex-wrap justify-content-end">
-      <a href="{{ url_for('farmer.ai_report', pid=p.product_id) }}" class="btn btn-light-green btn-sm"><i class="bi bi-stars"></i> AI report</a>
+      <a href="{{ url_for('farmer.ai_report', pid=p.product_id) }}" class="btn btn-light-green btn-sm"><i class="bi bi-signpost-split"></i> Advice</a>
       <a href="{{ url_for('farmer.edit_produce', pid=p.product_id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i></a>
       <form method="post" action="{{ url_for('farmer.produce_status', pid=p.product_id) }}">
         <input type="hidden" name="status" value="{{ 'INACTIVE' if p.status=='ACTIVE' else 'ACTIVE' }}">

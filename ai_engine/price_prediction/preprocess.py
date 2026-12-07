@@ -52,7 +52,7 @@ def season_of(month: int) -> int:
 
 def week_start(d):
     d = pd.Timestamp(d).normalize()
-    return d - pd.Timedelta(days=d.dayofweek)
+    return d - pd.Timedelta(days=d.day_of_week)
 
 
 def regular_weekly(dates, prices, arrivals=None):
@@ -70,7 +70,7 @@ def weekly_weather(weather: pd.DataFrame) -> pd.DataFrame:
     """Daily NASA POWER weather -> 4-week trailing features per state and week."""
     w = weather.copy()
     w["date"] = pd.to_datetime(w["date"])
-    w["week"] = w["date"] - pd.to_timedelta(w["date"].dt.dayofweek, unit="D")
+    w["week"] = w["date"] - pd.to_timedelta(w["date"].dt.day_of_week, unit="D")
     wk = w.groupby(["location", "week"]).agg(temp=("temperature", "mean"), hum=("humidity", "mean"),
                                              rain=("rainfall_mm", "sum")).reset_index()
     out = []

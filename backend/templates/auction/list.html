@@ -12,7 +12,7 @@
       <div><div class="small text-muted">Current highest bid</div><div class="fs-3 fw-800 font-head text-success">{{ a.current_price|inr }}</div></div>
       <div class="text-end"><div class="small text-muted">Ends</div><div class="fw-bold" data-end="{{ a.end_time.isoformat() }}">--:--:--</div></div>
     </div>
-    <a href="{{ url_for('auction.detail', aid=a.auction_id) }}" class="btn btn-primary w-100 mt-3">{{ 'PLACE BID' if current_user.role=='customer' else 'VIEW AUCTION' }}</a>
+    <a href="{{ url_for('auction.detail', aid=a.auction_id) }}" class="btn btn-primary w-100 mt-3">{{ 'Place a bid' if current_user.role=='customer' else 'View auction' }}</a>
   </div></div>
   {% else %}<div class="col-12">{{ empty('hammer', 'No live auctions right now.') }}</div>{% endfor %}
 </div>

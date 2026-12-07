@@ -1,4 +1,6 @@
-# OPTIONAL - only needed to TRAIN / RUN the MobileNetV2 deep learning crop model.
-# Big download (~500 MB). Works best with Python 3.10 - 3.12.
-tensorflow>=2.15
-opencv-python>=4.9
+# OPTIONAL - only needed to RE-TRAIN the leaf health model (MobileNetV2).
+# The trained model is already included (models/crop_model.onnx) and runs with onnxruntime from requirements.txt.
+# Big download (~600 MB). Use Python 3.10 - 3.13.
+tensorflow-cpu>=2.16      # or "tensorflow" if you have a GPU
+tf2onnx>=1.16             # exports the trained Keras model to ONNX
+onnx>=1.15

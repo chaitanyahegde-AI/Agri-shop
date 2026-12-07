@@ -25,7 +25,13 @@ def _load():
         path = os.path.join(HERE, "model.pkl")
         if not os.path.exists(path):
             raise RuntimeError("Price model not trained. Run: python ai_engine/train_all.py")
-        _bundle = joblib.load(path)
+        bundle = joblib.load(path)
+        if "model_ubj" in bundle:            # XGBoost's portable model format
+            from xgboost import XGBRegressor
+            model = XGBRegressor()
+            model.load_model(bytearray(bundle["model_ubj"]))
+            bundle["model"] = model
+        _bundle = bundle
     return _bundle
 
 

@@ -11,13 +11,19 @@ bp = Blueprint("public", __name__)
 
 @bp.route("/")
 def landing():
+    from services import market_service, ai_service
     featured = Product.query.filter_by(status="ACTIVE").order_by(Product.created_at.desc()).limit(4).all()
-    return render_template("public/landing.html", featured=featured)
+    u = current_user()
+    state = (u.farmer.state if u and u.role == "farmer" and u.farmer else None) or "Karnataka"
+    return render_template("public/landing.html", featured=featured, facts=market_service.site_facts(),
+                           models=ai_service.model_facts(), state=state,
+                           overview=market_service.market_overview(state))
 
 
 @bp.route("/about")
 def about():
-    return render_template("public/about.html")
+    from services import market_service, ai_service
+    return render_template("public/about.html", facts=market_service.site_facts(), models=ai_service.model_facts())
 
 
 def filtered_products(args):

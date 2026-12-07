@@ -1,17 +1,17 @@
 {
   "sources": {
     "top_panel": {
-      "weekly_mandi_rows": 624965,
+      "weekly_mandi_rows": 625157,
       "url": "https://raw.githubusercontent.com/masroor01/TOP-Digital-Twin/cfa4f0a6b52bbc4483bf451f9abbeb2e32778238/data/agmarknet_weekly/longhistory/top_weekly_panel_longhistory.csv",
       "about": "Agmarknet weekly arrival-weighted modal prices + arrivals for tomato, onion, potato, 2003-2026 (TOP Digital Twin project). Only real (non-imputed) weeks are used."
     },
     "farmstat_live": {
-      "weekly_mandi_rows": 52052,
+      "weekly_mandi_rows": 52160,
       "url": "https://raw.githubusercontent.com/Iamshi-vissa/FarmStat/4c53887365a16b499d43c96f3d9061d5f7fda569/data/live_weekly.csv.gz",
       "about": "data.gov.in daily Agmarknet feed (tomato, onion, potato) aggregated to mandi-weeks, Jul-Nov 2026 (FarmStat project, MIT licence)."
     },
     "agmarknet_2021": {
-      "weekly_mandi_rows": 43829,
+      "weekly_mandi_rows": 43944,
       "url": "https://raw.githubusercontent.com/vardhaman-rp/AGMARKNET_Commodity_price_ETL_POSTGRES/5d57a28c40c590768748e31054c1ead69eb8ef50/Data.zip",
       "about": "Agmarknet daily prices for all states collected from the data.gov.in API, Jan-Dec 2021."
     },
@@ -21,7 +21,7 @@
       "about": "data.gov.in 'Variety-wise Daily Market Prices Data of Commodity' (Agmarknet), Andhra Pradesh, Karnataka, Telangana, 2002-2026."
     },
     "agmarknet_2024_25": {
-      "weekly_mandi_rows": 12695,
+      "weekly_mandi_rows": 12737,
       "url": "https://raw.githubusercontent.com/SANTANATILAK/Crop-Price-Crash-Predicition/1810320db7b3c4b57fc6740b30ba84f2027ae054/streamlit_app/price_history.csv",
       "about": "Agmarknet daily modal prices, Aug 2024 - Aug 2025."
     },
@@ -33,11 +33,11 @@
   },
   "cleaning": {
     "outside_sane_price_range": 929,
-    "outlier_vs_other_mandis_same_week": 5167,
+    "outlier_vs_other_mandis_same_week": 5180,
     "spike_vs_same_mandi_neighbouring_weeks": 133
   },
   "rows": {
-    "weekly_mandi_rows": 748459,
+    "weekly_mandi_rows": 748903,
     "weekly_state_rows": 50519,
     "weather_days": 218375
   },

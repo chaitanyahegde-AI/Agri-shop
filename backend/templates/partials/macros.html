@@ -5,15 +5,51 @@
   'PLACED':'b-amber','PENDING':'b-amber','pending':'b-amber','SCHEDULED':'b-blue','DRAFT':'b-gray','MEDIUM':'b-amber',
   'CONFIRMED':'b-blue','PACKED':'b-blue','PICKED_UP':'b-blue','IN_TRANSIT':'b-blue','Pickup Scheduled':'b-amber',
   'Picked Up':'b-blue','In Transit':'b-blue','Out for Delivery':'b-blue','Attention Required':'b-red',
+  'Good Health':'b-green','Unclear photo':'b-amber',
   'REJECTED':'b-red','CANCELLED':'b-red','FAILED':'b-red','suspended':'b-red','LOW':'b-red','INACTIVE':'b-gray',
   'SOLD_OUT':'b-brown','CLOSED':'b-gray','REFUNDED':'b-gray'} -%}
 <span class="badge-soft {{ m.get(s, 'b-gray') }}">{% if s == 'LIVE' %}<span class="dot dot-live"></span>{% endif %}{{ (s or '-')|replace('_',' ') }}</span>
 {%- endmacro %}
 
 {% macro reco_badge(label) -%}
-{%- if label and label.startswith('WAIT') -%}<span class="badge-soft b-green">🟢 {{ label }}</span>
-{%- elif label and label.startswith('SELL') -%}<span class="badge-soft b-red">🔴 {{ label }}</span>
-{%- else -%}<span class="badge-soft b-amber">🟡 {{ label or '-' }}</span>{%- endif -%}
+{%- if label and label.startswith('WAIT') -%}<span class="badge-soft b-green"><i class="bi bi-hourglass-split"></i> {{ label }}</span>
+{%- elif label and label.startswith('SELL') -%}<span class="badge-soft b-red"><i class="bi bi-cash-coin"></i> {{ label }}</span>
+{%- else -%}<span class="badge-soft b-amber"><i class="bi bi-hammer"></i> {{ label or '-' }}</span>{%- endif -%}
+{%- endmacro %}
+
+{# Big advice box: SELL NOW / WAIT n WEEKS / CONSIDER AUCTION #}
+{% macro advice_box(label, sub=None) -%}
+{%- set col = 'green' if label.startswith('WAIT') else ('red' if label.startswith('SELL') else 'amber') -%}
+<div class="reco reco-{{ col }}">
+  <div class="reco-icon"><i class="bi bi-{{ 'hourglass-split' if col == 'green' else ('cash-coin' if col == 'red' else 'hammer') }}"></i></div>
+  <div><div class="small-caps">Our advice</div><div class="big">{{ label }}</div>
+    <div class="text-muted">{{ sub or ('Prices are expected to improve enough to cover storage loss.' if col == 'green' else ('Selling soon is the safer choice right now.' if col == 'red' else 'Signals are mixed - an auction lets buyers compete for your produce.')) }}</div></div>
+</div>
+{%- endmacro %}
+
+{# Market arrivals level in farmer words #}
+{% macro supply_text(level) -%}
+{{ {'LOW': 'Less than usual', 'MEDIUM': 'Normal', 'HIGH': 'More than usual'}.get(level, level or 'Not available') }}
+{%- endmacro %}
+{% macro supply_badge(level) -%}
+{%- if level -%}<span class="badge-soft {{ {'LOW': 'b-green', 'MEDIUM': 'b-gray', 'HIGH': 'b-amber'}.get(level, 'b-gray') }}">{{ supply_text(level) }}</span>
+{%- else -%}<span class="badge-soft b-gray">Not available</span>{%- endif -%}
+{%- endmacro %}
+
+{# Weather risk in farmer words #}
+{% macro risk_text(risk) -%}
+{{ {'LOW': 'Low rain risk', 'MEDIUM': 'Some rain possible', 'HIGH': 'Heavy rain likely', 'UNKNOWN': 'Forecast not available'}.get(risk, risk or '-') }}
+{%- endmacro %}
+
+{# One forecast line: "Week of 14 Dec: Rs 1,600  +3.5%   likely Rs 1,350 - Rs 1,850" #}
+{% macro forecast_rows(horizons, base) -%}
+{% for h in horizons %}
+<div class="forecast-row">
+  <div><div class="when">Week of {{ h.date|datefmt('%d %b') }}</div><div class="small text-muted">{{ h.weeks }} week{{ 's' if h.weeks > 1 }} after the latest mandi price</div></div>
+  <div class="text-end"><div class="price">{{ h.price|inr }} <span class="fs-6 fw-bold trend-{{ 'up' if h.change_pct > 1 else ('down' if h.change_pct < -1 else 'flat') }}">{{ '▲' if h.change_pct > 1 else ('▼' if h.change_pct < -1 else '●') }} {{ '%+.1f'|format(h.change_pct) }}%</span></div>
+    <div class="range">likely {{ h.low|inr }} – {{ h.high|inr }}</div></div>
+</div>
+{% endfor %}
 {%- endmacro %}
 
 {% macro stat(icon, value, label, color='green', sub=None) -%}
@@ -44,10 +80,10 @@
         <div class="small text-muted">{{ p.quantity|round|int }} kg available</div></div>
     </div>
     {% if not current_user or current_user.role == 'customer' %}
-    <form method="post" action="{{ url_for('customer.cart_add') }}" class="d-flex gap-2 mt-2">
+    <form method="post" action="{{ url_for('customer.cart_add') }}" class="d-grid gap-2 mt-2">
       <input type="hidden" name="product_id" value="{{ p.product_id }}"><input type="hidden" name="quantity" value="1">
-      <button class="btn btn-light-green btn-sm flex-fill"><i class="bi bi-cart-plus"></i> Add to cart</button>
-      <button class="btn btn-primary btn-sm flex-fill" name="buy_now" value="1">Buy now</button>
+      <button class="btn btn-light-green btn-sm"><i class="bi bi-cart-plus"></i> Add to cart</button>
+      <button class="btn btn-primary btn-sm" name="buy_now" value="1">Buy now</button>
     </form>
     {% endif %}
   </div>

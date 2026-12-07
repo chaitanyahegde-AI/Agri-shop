@@ -1,8 +1,12 @@
 -- =============================================================
 --  AGRI SHOP - Intelligent Agricultural Marketplace
 --  DATABASE SCHEMA (MySQL 8)
---  Generated: 2026-12-01 19:38
+--  Generated: 2026-12-07 14:59
 -- =============================================================
+
+-- Creates the agri_shop database and its 25 tables with keys, relationships, indexes and rules.
+-- WARNING: running it again DELETES the existing agri_shop tables and their data.
+-- You do not need this file if you let the app create the tables (python backend/app.py).
 
 CREATE DATABASE IF NOT EXISTS agri_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE agri_shop;
@@ -49,26 +53,31 @@ CREATE TABLE market_prices (
 	market_price_id INTEGER NOT NULL AUTO_INCREMENT, 
 	crop VARCHAR(50) NOT NULL, 
 	market VARCHAR(80) NOT NULL, 
+	district VARCHAR(80), 
 	location VARCHAR(60) NOT NULL, 
 	price DOUBLE NOT NULL, 
 	arrivals_tonnes DOUBLE, 
+	n_markets INTEGER, 
 	date DATE NOT NULL, 
-	source VARCHAR(50), 
+	source VARCHAR(60), 
 	PRIMARY KEY (market_price_id), 
-	CONSTRAINT uq_market_crop_market_date UNIQUE (crop, market, date)
+	CONSTRAINT uq_market_crop_mkt_loc_date UNIQUE (crop, market, location, date), 
+	CONSTRAINT ck_market_price_positive CHECK (price > 0), 
+	CONSTRAINT ck_market_arrivals_nonneg CHECK (arrivals_tonnes IS NULL OR arrivals_tonnes >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE INDEX ix_market_crop_loc_date ON market_prices (crop, location, date);
+CREATE INDEX ix_market_crop_market_date ON market_prices (crop, market, date);
 
 CREATE TABLE model_metadata (
 	model_id INTEGER NOT NULL AUTO_INCREMENT, 
 	model_key VARCHAR(40), 
 	model_name VARCHAR(100), 
-	model_version VARCHAR(60), 
+	model_version VARCHAR(80), 
 	training_date DATE, 
 	accuracy DOUBLE, 
 	metrics_json TEXT, 
-	dataset_version VARCHAR(60), 
+	dataset_version VARCHAR(150), 
 	PRIMARY KEY (model_id), 
 	UNIQUE (model_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -92,11 +101,13 @@ CREATE TABLE users (
 	status VARCHAR(20) NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (user_id)
+	PRIMARY KEY (user_id), 
+	CONSTRAINT ck_user_role CHECK (role IN ('admin','farmer','customer')), 
+	CONSTRAINT ck_user_status CHECK (status IN ('active','pending','suspended'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE INDEX ix_users_role ON users (`role`);
 CREATE UNIQUE INDEX ix_users_email ON users (email);
+CREATE INDEX ix_users_role ON users (`role`);
 
 CREATE TABLE weather_data (
 	weather_id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -141,6 +152,7 @@ CREATE TABLE customers (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (customer_id), 
+	CONSTRAINT ck_customer_type CHECK (customer_type IN ('individual','retailer','wholesaler')), 
 	UNIQUE (user_id), 
 	FOREIGN KEY(user_id) REFERENCES users (user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -162,6 +174,7 @@ CREATE TABLE farmers (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (farmer_id), 
+	CONSTRAINT ck_farm_size CHECK (farm_size_acres IS NULL OR farm_size_acres >= 0), 
 	UNIQUE (user_id), 
 	FOREIGN KEY(user_id) REFERENCES users (user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -204,15 +217,18 @@ CREATE TABLE orders (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (order_id), 
+	CONSTRAINT ck_order_status CHECK (status IN ('PLACED','CONFIRMED','PACKED','PICKED_UP','IN_TRANSIT','DELIVERED','REJECTED','CANCELLED')), 
+	CONSTRAINT ck_order_pay_status CHECK (payment_status IN ('PENDING','PAID','FAILED','REFUNDED')), 
+	CONSTRAINT ck_order_amounts CHECK (subtotal >= 0 AND total >= 0 AND delivery_charge >= 0), 
 	UNIQUE (order_number), 
 	FOREIGN KEY(customer_id) REFERENCES customers (customer_id), 
 	FOREIGN KEY(farmer_id) REFERENCES farmers (farmer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE INDEX ix_orders_checkout_ref ON orders (checkout_ref);
-CREATE INDEX ix_orders_farmer_id ON orders (farmer_id);
-CREATE INDEX ix_orders_customer_id ON orders (customer_id);
 CREATE INDEX ix_orders_status ON orders (status);
+CREATE INDEX ix_orders_farmer_id ON orders (farmer_id);
+CREATE INDEX ix_orders_checkout_ref ON orders (checkout_ref);
+CREATE INDEX ix_orders_customer_id ON orders (customer_id);
 
 CREATE TABLE products (
 	product_id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -233,21 +249,26 @@ CREATE TABLE products (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (product_id), 
+	CONSTRAINT ck_product_qty_nonneg CHECK (quantity >= 0), 
+	CONSTRAINT ck_product_price_positive CHECK (expected_price > 0), 
+	CONSTRAINT ck_product_quality CHECK (quality IN ('A','B','C','Organic')), 
+	CONSTRAINT ck_product_status CHECK (status IN ('DRAFT','ACTIVE','SOLD_OUT','INACTIVE')), 
 	FOREIGN KEY(farmer_id) REFERENCES farmers (farmer_id) ON DELETE CASCADE, 
 	FOREIGN KEY(category_id) REFERENCES categories (category_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE INDEX ix_products_status ON products (status);
 CREATE INDEX ix_products_category_id ON products (category_id);
+CREATE INDEX ix_products_name ON products (name);
 CREATE INDEX ix_products_crop ON products (crop);
 CREATE INDEX ix_products_farmer_id ON products (farmer_id);
-CREATE INDEX ix_products_status ON products (status);
-CREATE INDEX ix_products_name ON products (name);
 
 CREATE TABLE ai_recommendations (
 	recommendation_id INTEGER NOT NULL AUTO_INCREMENT, 
 	farmer_id INTEGER, 
 	product_id INTEGER, 
 	crop VARCHAR(50), 
+	location VARCHAR(50), 
 	current_price DOUBLE, 
 	predicted_price DOUBLE, 
 	demand_level VARCHAR(10), 
@@ -281,14 +302,17 @@ CREATE TABLE auctions (
 	is_demo BOOL, 
 	created_at DATETIME, 
 	PRIMARY KEY (auction_id), 
+	CONSTRAINT ck_auction_values CHECK (quantity_kg > 0 AND starting_price > 0 AND min_increment > 0), 
+	CONSTRAINT ck_auction_times CHECK (end_time > start_time), 
+	CONSTRAINT ck_auction_status CHECK (status IN ('SCHEDULED','LIVE','CLOSED')), 
 	FOREIGN KEY(farmer_id) REFERENCES farmers (farmer_id) ON DELETE CASCADE, 
 	FOREIGN KEY(product_id) REFERENCES products (product_id) ON DELETE SET NULL, 
 	FOREIGN KEY(winner_customer_id) REFERENCES customers (customer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE INDEX ix_auctions_farmer_id ON auctions (farmer_id);
 CREATE INDEX ix_auctions_end_time ON auctions (end_time);
 CREATE INDEX ix_auctions_status ON auctions (status);
-CREATE INDEX ix_auctions_farmer_id ON auctions (farmer_id);
 
 CREATE TABLE cart_items (
 	cart_item_id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -298,6 +322,7 @@ CREATE TABLE cart_items (
 	added_at DATETIME, 
 	PRIMARY KEY (cart_item_id), 
 	CONSTRAINT uq_cart_customer_product UNIQUE (customer_id, product_id), 
+	CONSTRAINT ck_cart_qty_positive CHECK (quantity > 0), 
 	FOREIGN KEY(customer_id) REFERENCES customers (customer_id) ON DELETE CASCADE, 
 	FOREIGN KEY(product_id) REFERENCES products (product_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -357,8 +382,9 @@ CREATE TABLE demand_predictions (
 	expected_quantity DOUBLE, 
 	demand_level VARCHAR(10), 
 	confidence DOUBLE, 
+	details_json TEXT, 
 	prediction_date DATETIME, 
-	model_version VARCHAR(60), 
+	model_version VARCHAR(80), 
 	PRIMARY KEY (prediction_id), 
 	FOREIGN KEY(product_id) REFERENCES products (product_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -373,6 +399,7 @@ CREATE TABLE order_items (
 	price_per_kg DOUBLE NOT NULL, 
 	line_total DOUBLE NOT NULL, 
 	PRIMARY KEY (order_item_id), 
+	CONSTRAINT ck_order_item_values CHECK (quantity > 0 AND price_per_kg >= 0), 
 	FOREIGN KEY(order_id) REFERENCES orders (order_id) ON DELETE CASCADE, 
 	FOREIGN KEY(product_id) REFERENCES products (product_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -389,6 +416,8 @@ CREATE TABLE payments (
 	gateway VARCHAR(30), 
 	created_at DATETIME, 
 	PRIMARY KEY (payment_id), 
+	CONSTRAINT ck_payment_amount CHECK (amount >= 0), 
+	CONSTRAINT ck_payment_status CHECK (status IN ('PENDING','SUCCESS','FAILED')), 
 	FOREIGN KEY(order_id) REFERENCES orders (order_id) ON DELETE CASCADE, 
 	UNIQUE (transaction_ref)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -405,8 +434,11 @@ CREATE TABLE price_predictions (
 	predicted_15_days DOUBLE, 
 	predicted_30_days DOUBLE, 
 	confidence DOUBLE, 
+	farmer_price DOUBLE, 
+	price_date DATE, 
+	details_json TEXT, 
 	prediction_date DATETIME, 
-	model_version VARCHAR(60), 
+	model_version VARCHAR(80), 
 	PRIMARY KEY (prediction_id), 
 	FOREIGN KEY(product_id) REFERENCES products (product_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -435,6 +467,7 @@ CREATE TABLE reviews (
 	created_at DATETIME, 
 	PRIMARY KEY (review_id), 
 	CONSTRAINT uq_review_product_customer UNIQUE (product_id, customer_id), 
+	CONSTRAINT ck_review_rating CHECK (rating BETWEEN 1 AND 5), 
 	FOREIGN KEY(product_id) REFERENCES products (product_id) ON DELETE CASCADE, 
 	FOREIGN KEY(customer_id) REFERENCES customers (customer_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -448,6 +481,7 @@ CREATE TABLE auction_bids (
 	amount DOUBLE NOT NULL, 
 	created_at DATETIME, 
 	PRIMARY KEY (bid_id), 
+	CONSTRAINT ck_bid_amount CHECK (amount > 0), 
 	FOREIGN KEY(auction_id) REFERENCES auctions (auction_id) ON DELETE CASCADE, 
 	FOREIGN KEY(customer_id) REFERENCES customers (customer_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

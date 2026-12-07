@@ -91,7 +91,8 @@ class AIRecommendation(db.Model, Serializer):
     farmer_id = db.Column(db.Integer, db.ForeignKey("farmers.farmer_id", ondelete="CASCADE"), index=True)
     product_id = db.Column(db.Integer, db.ForeignKey("products.product_id", ondelete="SET NULL"), nullable=True)
     crop = db.Column(db.String(50))
-    current_price = db.Column(db.Double)
+    location = db.Column(db.String(50))               # state the advice was made for
+    current_price = db.Column(db.Double)               # farmer's price, Rs / quintal
     predicted_price = db.Column(db.Double)
     demand_level = db.Column(db.String(10))
     weather_risk = db.Column(db.String(10))

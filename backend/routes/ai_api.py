@@ -9,19 +9,38 @@ from utils.helpers import save_image, STATES, base_crop
 bp = Blueprint("ai_api", __name__, url_prefix="/api/ai")
 
 
+def _crop_state(d):
+    crop = base_crop(d.get("crop"))
+    state = d.get("location") or d.get("state") or "Karnataka"
+    if state not in STATES:
+        raise ValueError(f"location must be one of: {', '.join(STATES)}")
+    return crop, state
+
+
+def _opt_price(d, key="current_price"):
+    v = d.get(key)
+    if v in (None, ""):
+        return None
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        raise ValueError(f"{key} must be a number (Rs per quintal)")
+    if v <= 0:
+        raise ValueError(f"{key} must be greater than zero (Rs per quintal)")
+    return v
+
+
 @bp.post("/price-predict")
 @api_auth("farmer", "admin")
 def price_predict():
-    """{"crop":"Tomato","quantity":500,"location":"Karnataka","quality":"A","current_price":2400}"""
+    """{"crop":"Tomato","location":"Karnataka","current_price":2400}   (current_price = your price, optional)
+    -> latest weekly mandi price and the forecast for 1, 2 and 4 weeks with likely ranges."""
     d = request.get_json(silent=True) or {}
-    crop = base_crop(d.get("crop"))
-    state = d.get("location") if d.get("location") in STATES else "Karnataka"
     try:
-        price = float(d.get("current_price"))
-        if price <= 0:
-            raise ValueError
-    except (TypeError, ValueError):
-        return jsonify({"error": "current_price must be a positive number (Rs per quintal)"}), 400
+        crop, state = _crop_state(d)
+        price = _opt_price(d)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     try:
         res = ai_service.price_prediction(crop, state, price)
         db.session.commit()
@@ -33,10 +52,12 @@ def price_predict():
 @bp.post("/demand-predict")
 @api_auth("farmer", "admin")
 def demand_predict():
-    """{"crop":"Tomato","location":"Karnataka"}"""
+    """{"crop":"Tomato","location":"Karnataka"} -> market arrivals level (LOW / MEDIUM / HIGH) for next week."""
     d = request.get_json(silent=True) or {}
-    crop = base_crop(d.get("crop"))
-    state = d.get("location") if d.get("location") in STATES else "Karnataka"
+    try:
+        crop, state = _crop_state(d)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     try:
         res = ai_service.demand_prediction(crop, state)
         db.session.commit()
@@ -48,22 +69,31 @@ def demand_predict():
 @bp.post("/selling-advice")
 @api_auth("farmer", "admin")
 def selling_advice():
-    """Combined: price + demand + weather + (optional) crop condition -> SELL NOW / WAIT / CONSIDER AUCTION"""
-    from ai_engine.decision_engine.selling_advisor import advise
+    """{"crop":"Onion","location":"Maharashtra","current_price":1800,"quantity":2000,
+        "days_since_harvest":2,"crop_condition":"Healthy"}
+    Combined: price forecast + market supply + weather + crop condition -> SELL NOW / WAIT n WEEKS / CONSIDER AUCTION"""
     from services import weather_service
     d = request.get_json(silent=True) or {}
-    crop = base_crop(d.get("crop"))
-    state = d.get("location") if d.get("location") in STATES else "Karnataka"
     try:
-        price = float(d.get("current_price"))
-        p = ai_service.price_prediction(crop, state, price, save=False)
+        crop, state = _crop_state(d)
+        my_price = _opt_price(d)
+        qty = float(d.get("quantity") or 0)
+        days = int(d.get("days_since_harvest") or 0)
+        if qty < 0 or not 0 <= days <= 365:
+            raise ValueError("quantity must be >= 0 kg and days_since_harvest between 0 and 365")
+    except (TypeError, ValueError) as e:
+        return jsonify({"error": str(e)}), 400
+    try:
+        p = ai_service.price_prediction(crop, state, my_price, save=False)
+    except (ValueError, RuntimeError) as e:
+        return jsonify({"error": str(e)}), 422
+    try:
         dm = ai_service.demand_prediction(crop, state, save=False)
-    except (TypeError, ValueError, RuntimeError) as e:
-        return jsonify({"error": f"Prediction unavailable: {e}"}), 422
+    except (ValueError, RuntimeError):
+        dm = None
     w = weather_service.get_weather(state)
-    adv = advise(crop, price, p["predicted_7_days"], p["predicted_15_days"], p["predicted_30_days"],
-                 dm["demand_level"], w["risk"], d.get("crop_condition", "Healthy"), float(d.get("quantity") or 0),
-                 0, p["confidence"], dm["confidence"])
+    adv = ai_service.selling_advice(crop, state, my_price or p["market_price"], qty, days,
+                                    d.get("crop_condition") or "Healthy", p, dm, w)
     return jsonify({"price": p, "demand": dm, "weather_risk": w["risk"], "advice": adv})
 
 
@@ -80,8 +110,10 @@ def crop_analyze():
     try:
         res = ai_service.crop_analysis(path, farmer_id, request.form.get("crop") or None)
         db.session.commit()
+    except RuntimeError as e:
+        return jsonify({"error": str(e)}), 503
     except Exception as e:  # noqa: BLE001
-        return jsonify({"error": f"Invalid crop image or analysis failed: {e}"}), 422
+        return jsonify({"error": f"The photo could not be checked: {e}"}), 422
     return jsonify(res)
 
 
@@ -102,6 +134,11 @@ def market_series():
     from services import market_service
     crop = base_crop(request.args.get("crop", "Tomato"))
     state = request.args.get("location") if request.args.get("location") in STATES else "Karnataka"
-    s = market_service.price_series(crop, state, int(request.args.get("days", 60)))
-    return jsonify({"labels": [d.strftime("%d %b") for d, _, _ in s], "prices": [round(p) for _, p, _ in s],
-                    "supply": [round(a, 1) for _, _, a in s]})
+    try:
+        weeks = max(1, min(int(request.args.get("weeks", 26)), 520))
+    except ValueError:
+        return jsonify({"error": "weeks must be a whole number"}), 400
+    s = market_service.price_series(crop, state, weeks)
+    return jsonify({"crop": crop, "location": state, "unit": "Rs per quintal (weekly average)",
+                    "weeks": [d.isoformat() for d, _, _ in s], "prices": [round(p) for _, p, _ in s],
+                    "arrivals_tonnes": [round(a, 1) if a is not None else None for _, _, a in s]})

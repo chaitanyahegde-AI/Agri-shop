@@ -1,4 +1,5 @@
 import json
+import os
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
@@ -10,7 +11,7 @@ from models import (Product, Category, Order, AIRecommendation, PricePrediction,
 from services import ai_service, market_service, weather_service, logistics_service
 from services.notification_service import notify
 from utils.auth import role_required, current_user
-from utils.helpers import save_image, CROP_CATEGORY, STATES, state_from_location
+from utils.helpers import save_image, CROP_CATEGORY, STATES, state_from_location, datefmt
 
 bp = Blueprint("farmer", __name__, url_prefix="/farmer")
 CROPS = list(CROP_CATEGORY.keys())
@@ -49,18 +50,18 @@ def dashboard():
     }
     rec = AIRecommendation.query.filter_by(farmer_id=f.farmer_id).order_by(AIRecommendation.created_at.desc()).first()
     crop = rec.crop if rec else "Tomato"
-    series = market_service.price_series(crop, f.state or "Karnataka", 60)
-    pred = PricePrediction.query.filter_by(crop=crop, product_id=rec.product_id if rec else None).order_by(
-        PricePrediction.prediction_date.desc()).first() if rec else None
-    chart = {"labels": [d.strftime("%d %b") for d, _, _ in series], "hist": [round(p) for _, p, _ in series]}
-    if pred and series:
-        last = series[-1][0]
-        chart["pred_labels"] = [(last + timedelta(days=k)).strftime("%d %b") for k in (7, 15, 30)]
-        chart["pred"] = [pred.predicted_7_days, pred.predicted_15_days, pred.predicted_30_days]
-        chart["current"] = pred.current_price
+    state = (rec.location if rec else None) or (rec.product.state if rec and rec.product else None) \
+        or f.state or "Karnataka"
+    pred = None
+    if rec and rec.product_id:
+        pred = PricePrediction.query.filter_by(product_id=rec.product_id).order_by(
+            PricePrediction.prediction_date.desc()).first()
+    horizons = (pred.details or {}).get("horizons") if pred else None
     weather = weather_service.get_weather(f.state or "Karnataka", f.latitude, f.longitude)
     return render_template("farmer/dashboard.html", greeting=_greeting(), stats=stats, rec=rec, pred=pred,
-                           crop=crop, chart=chart, weather=weather,
+                           horizons=horizons, crop=crop, state=state, weather=weather,
+                           reasons=json.loads(rec.reasons) if rec and rec.reasons else [],
+                           chart=market_service.chart_data(crop, state, 26, horizons),
                            recent_orders=orders.order_by(Order.created_at.desc()).limit(5).all(),
                            overview=market_service.market_overview(f.state or "Karnataka"))
 
@@ -119,8 +120,12 @@ def add_produce():
         p.image = image_path or f"images/products/{p.crop.lower()}.svg"
         db.session.add(p)
         db.session.flush()
-        ai_service.full_pipeline(g.farmer, p, image_path)
+        report = ai_service.full_pipeline(g.farmer, p, image_path)
         db.session.commit()
+        flash("Your produce is saved as a draft. Read the advice below, then press "
+              "'List in marketplace' when you are ready to sell.", "success")
+        for msg in report["errors"]:
+            flash(msg, "warning")
         return redirect(url_for("farmer.ai_report", pid=p.product_id))
     form = {"location": g.farmer.location, "state": g.farmer.state, "harvest_date": date.today().isoformat(),
             "unit": "kg", "quality": "A"}
@@ -179,26 +184,33 @@ def ai_report(pid):
     price = PricePrediction.query.filter_by(product_id=pid).order_by(PricePrediction.prediction_date.desc()).first()
     demand = DemandPrediction.query.filter_by(product_id=pid).order_by(DemandPrediction.prediction_date.desc()).first()
     analysis = CropAnalysis.query.filter_by(product_id=pid).order_by(CropAnalysis.created_at.desc()).first()
-    weather = weather_service.get_weather(p.state or "Karnataka", g.farmer.latitude, g.farmer.longitude)
-    series = market_service.price_series(p.crop, p.state or "Karnataka", 60)
-    chart = {"labels": [d.strftime("%d %b") for d, _, _ in series], "hist": [round(x) for _, x, _ in series]}
-    if price and series:
-        last = series[-1][0]
-        chart["pred_labels"] = [(last + timedelta(days=k)).strftime("%d %b") for k in (7, 15, 30)]
-        chart["pred"] = [price.predicted_7_days, price.predicted_15_days, price.predicted_30_days]
-        chart["current"] = price.current_price
+    state = p.state or "Karnataka"
+    weather = weather_service.get_weather(state, g.farmer.latitude, g.farmer.longitude)
+    horizons = (price.details or {}).get("horizons") if price else None
     reasons = json.loads(rec.reasons) if rec and rec.reasons else []
+    problem = None
+    if not rec:
+        try:
+            ai_service.price_prediction(p.crop, state, save=False)
+        except (ValueError, RuntimeError) as e:
+            problem = str(e)
     return render_template("farmer/ai_report.html", p=p, rec=rec, price=price, demand=demand, analysis=analysis,
-                           weather=weather, chart=chart, reasons=reasons)
+                           weather=weather, horizons=horizons, reasons=reasons, problem=problem,
+                           fresh=market_service.freshness(p.crop, state),
+                           chart=market_service.chart_data(p.crop, state, 52, horizons))
 
 
 @bp.post("/produce/<int:pid>/reanalyze")
 def reanalyze(pid):
     p = _own_product(pid)
     img = p.image if p.image and p.image.startswith("uploads/") else None
-    ai_service.full_pipeline(g.farmer, p, img)
+    report = ai_service.full_pipeline(g.farmer, p, img)
     db.session.commit()
-    flash("AI analysis refreshed with the latest market and weather data.", "success")
+    if report["errors"]:
+        for msg in report["errors"]:
+            flash(msg, "warning")
+    else:
+        flash("Advice updated with the latest market and weather data.", "success")
     return redirect(url_for("farmer.ai_report", pid=pid))
 
 
@@ -268,53 +280,184 @@ def next_order_step(oid):
 
 
 # ---------------- Market & AI ----------------
+SAMPLE_LEAVES = {"tomato_early_blight": "Tomato", "potato_late_blight": "Potato", "tomato_healthy": "Tomato",
+                 "maize_common_rust": "Maize"}
+CONDITIONS = ["Healthy", "Some damage or spots", "Diseased"]
+
+
+def _num(value, lo=None, hi=None):
+    """Parses an optional number from a form; returns None when empty, raises ValueError when invalid."""
+    if value in (None, ""):
+        return None
+    v = float(value)
+    if (lo is not None and v < lo) or (hi is not None and v > hi):
+        raise ValueError
+    return v
+
+
+def _crop_state(default_crop=None):
+    crop = request.args.get("crop") or default_crop
+    state = request.args.get("state") or g.farmer.state or "Karnataka"
+    if state not in STATES:
+        state = "Karnataka"
+    return crop, state
+
+
 @bp.route("/market-prices")
 def market_prices():
-    crop = request.args.get("crop", "Tomato")
-    state = request.args.get("state", g.farmer.state or "Karnataka")
-    series = market_service.price_series(crop, state, 90)
+    crop, state = _crop_state("Tomato")
+    if crop not in CROPS:
+        crop = "Tomato"
     return render_template("farmer/market_prices.html", crops=CROPS, states=STATES, crop=crop, state=state,
-                           markets=market_service.compare_markets(crop),
+                           markets=market_service.compare_markets(crop, state),
                            overview=market_service.market_overview(state),
-                           chart={"labels": [d.strftime("%d %b") for d, _, _ in series],
-                                  "prices": [round(p) for _, p, _ in series],
-                                  "supply": [round(a, 1) for _, _, a in series]})
-
-
-@bp.route("/ai-insights")
-def ai_insights():
-    state = g.farmer.state or "Karnataka"
-    return render_template("farmer/ai_insights.html", crops=CROPS, states=STATES, state=state,
-                           overview=market_service.market_overview(state),
-                           weather=weather_service.get_weather(state, g.farmer.latitude, g.farmer.longitude))
+                           fresh=market_service.freshness(crop, state),
+                           chart=market_service.chart_data(crop, state, 104))
 
 
 @bp.route("/ai/price")
 def price_page():
+    crop, state = _crop_state()
+    result = error = chart = None
+    my_price = None
+    if crop:
+        try:
+            my_price = _num(request.args.get("my_price"), 1, 1_000_000)
+        except ValueError:
+            error = "Please enter your price as a number of rupees per quintal (for example 2400), or leave it empty."
+        if crop not in CROPS:
+            error = "Please choose a crop from the list."
+        if not error:
+            try:
+                result = ai_service.price_prediction(crop, state, my_price)
+                db.session.commit()
+            except (ValueError, RuntimeError) as e:
+                error = str(e)
+        if crop in CROPS:
+            chart = market_service.chart_data(crop, state, 52, result["horizons"] if result else None)
     hist = PricePrediction.query.join(Product, isouter=True).filter(
         db.or_(Product.farmer_id == g.farmer.farmer_id, PricePrediction.product_id.is_(None))).order_by(
-        PricePrediction.prediction_date.desc()).limit(15).all()
-    return render_template("farmer/price_prediction.html", crops=CROPS, states=STATES, hist=hist,
-                           state=g.farmer.state)
+        PricePrediction.prediction_date.desc()).limit(10).all()
+    return render_template("farmer/price_prediction.html", crops=CROPS, states=STATES, hist=hist, crop=crop,
+                           state=state, my_price=my_price, result=result, error=error, chart=chart)
 
 
 @bp.route("/ai/demand")
 def demand_page():
-    hist = DemandPrediction.query.order_by(DemandPrediction.prediction_date.desc()).limit(15).all()
-    return render_template("farmer/demand_prediction.html", crops=CROPS, states=STATES, hist=hist,
-                           state=g.farmer.state)
+    from ai_engine.demand_prediction.preprocess import ARRIVAL_CROPS
+    crop, state = _crop_state()
+    result = error = chart = None
+    if crop:
+        if crop not in ARRIVAL_CROPS:
+            error = (f"Mandi arrival records are published only for {', '.join(ARRIVAL_CROPS)}, "
+                     f"so a supply outlook is not available for {crop}.")
+        else:
+            try:
+                result = ai_service.demand_prediction(crop, state)
+                db.session.commit()
+            except (ValueError, RuntimeError) as e:
+                error = str(e)
+            rows = [h for h in market_service.weekly_history(crop, state, 520) if h[2]][-78:]
+            chart = {"labels": [d.strftime("%d %b %y") for d, *_ in rows],
+                     "arrivals": [round(a) for _, _, a, _ in rows]}
+    hist = DemandPrediction.query.join(Product, isouter=True).filter(
+        db.or_(Product.farmer_id == g.farmer.farmer_id, DemandPrediction.product_id.is_(None))).order_by(
+        DemandPrediction.prediction_date.desc()).limit(10).all()
+    return render_template("farmer/demand_prediction.html", crops=ARRIVAL_CROPS, states=STATES, hist=hist,
+                           crop=crop, state=state, result=result, error=error, chart=chart)
 
 
-@bp.route("/crop-analysis")
+@bp.route("/ai-insights")
+def ai_insights():
+    """'Should I sell now?' - price forecast + market supply + weather + crop condition -> clear advice."""
+    crop, state = _crop_state()
+    form = {"crop": crop, "state": state, "my_price": request.args.get("my_price", ""),
+            "quantity": request.args.get("quantity", ""), "unit": request.args.get("unit", "quintal"),
+            "days": request.args.get("days", "0"), "condition": request.args.get("condition", "Healthy")}
+    weather = weather_service.get_weather(state, g.farmer.latitude, g.farmer.longitude)
+    out = {"error": None}
+    if crop:
+        try:
+            if crop not in CROPS:
+                raise ValueError("Please choose a crop from the list.")
+            try:
+                my_price = _num(form["my_price"], 1, 1_000_000)
+                qty = _num(form["quantity"], 0, 10_000_000) or 0
+                days = int(_num(form["days"], 0, 365) or 0)
+            except ValueError:
+                raise ValueError("Please check the numbers: price and quantity must be positive numbers, "
+                                 "and days since harvest must be between 0 and 365.")
+            condition = form["condition"] if form["condition"] in CONDITIONS else "Healthy"
+            qty_kg = qty * UNIT_TO_KG.get(form["unit"], 100)
+            price = ai_service.price_prediction(crop, state, my_price, save=False)
+            demand, supply_note = None, None
+            try:
+                demand = ai_service.demand_prediction(crop, state, save=False)
+                if ai_service.supply_level_for_advice(demand) is None:
+                    supply_note = (f"The newest mandi arrival figures are from "
+                                   f"{datefmt(demand['arrivals_data_until'])}, so the supply outlook is only a rough "
+                                   f"seasonal guide and was not used in this advice.")
+            except (ValueError, RuntimeError) as e:
+                supply_note = str(e)
+            farmer_price = my_price or price["market_price"]
+            adv = ai_service.selling_advice(crop, state, farmer_price, qty_kg, days, condition, price, demand, weather)
+            db.session.add(AIRecommendation(
+                farmer_id=g.farmer.farmer_id, crop=crop, location=state, current_price=farmer_price,
+                predicted_price=adv["expected_price"],
+                demand_level=demand["demand_level"] if demand else None, weather_risk=weather["risk"],
+                crop_condition=condition, recommendation=adv["label"], confidence=adv["confidence"],
+                reasons=json.dumps(adv["reasons"])))
+            db.session.commit()
+            out.update(price=price, demand=demand, supply_note=supply_note, advice=adv, farmer_price=farmer_price,
+                       chart=market_service.chart_data(crop, state, 26, price["horizons"]))
+        except (ValueError, RuntimeError) as e:
+            out["error"] = str(e)
+    return render_template("farmer/ai_insights.html", crops=CROPS, states=STATES, form=form, conditions=CONDITIONS,
+                           weather=weather, overview=market_service.market_overview(state), **out)
+
+
+@bp.route("/crop-analysis", methods=["GET", "POST"])
 def crop_analysis():
-    hist = CropAnalysis.query.filter_by(farmer_id=g.farmer.farmer_id).order_by(CropAnalysis.created_at.desc()).all()
-    return render_template("farmer/crop_analysis.html", crops=CROPS, hist=hist)
+    from ai_engine.crop_detection.predict import model_available
+    result = None
+    if request.method == "POST":
+        crop_hint = request.form.get("crop") or None
+        try:
+            sample = request.form.get("sample")
+            if sample:
+                if sample not in SAMPLE_LEAVES:
+                    abort(400)
+                path = _copy_sample(sample)
+                crop_hint = SAMPLE_LEAVES[sample]
+            else:
+                path = save_image(request.files.get("image"), "analysis")
+            result = ai_service.crop_analysis(path, g.farmer.farmer_id, crop_hint)
+            db.session.commit()
+        except ValueError as e:
+            flash(str(e), "danger")
+        except RuntimeError as e:
+            flash(str(e), "danger")
+    hist = CropAnalysis.query.filter_by(farmer_id=g.farmer.farmer_id).order_by(CropAnalysis.created_at.desc()).limit(12).all()
+    return render_template("farmer/crop_analysis.html", crops=["Tomato", "Potato", "Maize"], hist=hist,
+                           result=result, samples=SAMPLE_LEAVES, ready=model_available())
+
+
+def _copy_sample(name):
+    import shutil
+    import uuid
+    from flask import current_app
+    folder = os.path.join(current_app.config["UPLOAD_FOLDER"], "analysis")
+    os.makedirs(folder, exist_ok=True)
+    fname = f"sample_{name}_{uuid.uuid4().hex[:8]}.jpg"
+    shutil.copy(os.path.join(current_app.root_path, "static", "images", "samples", f"{name}.jpg"),
+                os.path.join(folder, fname))
+    return f"uploads/analysis/{fname}"
 
 
 @bp.route("/ai/recommendations")
 def recommendations():
     recs = AIRecommendation.query.filter_by(farmer_id=g.farmer.farmer_id).order_by(
-        AIRecommendation.created_at.desc()).all()
+        AIRecommendation.created_at.desc()).limit(60).all()
     return render_template("farmer/recommendations.html", recs=recs, loads=json.loads)
 
 

@@ -151,7 +151,9 @@ def main():
                "shrinkage": shrink, "MAE": app_metrics["1w"]["MAE_rs"], "MAPE": app_metrics["1w"]["MAPE_pct"],
                "Skill_vs_naive_1w": app_metrics["1w"]["skill_vs_naive_pct"],
                "feature_importance": [[f, round(v, 4)] for f, v in importance]}
-    joblib.dump({"model": final, "features": FEATURES, "horizons": HORIZONS, "reliability": reliability,
+    # the XGBoost model is stored in XGBoost's own portable format (UBJSON), not as a Python pickle,
+    # so it loads on other XGBoost versions too
+    joblib.dump({"model_ubj": bytes(final.get_booster().save_raw(raw_format="ubj")), "features": FEATURES, "horizons": HORIZONS, "reliability": reliability,
                  "shrink": shrink,
                  "version": MODEL_VERSION, "metrics": metrics, "trained_until": data["week"].max().date().isoformat()},
                 os.path.join(HERE, "model.pkl"), compress=3)

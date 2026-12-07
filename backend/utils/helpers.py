@@ -54,6 +54,18 @@ def state_from_location(location, default="Karnataka"):
     return default
 
 
+def datefmt(value, fmt="%d %b %Y"):
+    """'2026-12-14' or a date -> '14 Dec 2026' (empty text for missing values)."""
+    if not value:
+        return ""
+    if isinstance(value, str):
+        try:
+            value = datetime.strptime(value[:10], "%Y-%m-%d")
+        except ValueError:
+            return value
+    return value.strftime(fmt)
+
+
 def base_crop(name):
     """'Fresh Tomato (Hybrid)' -> 'Tomato'"""
     for crop in CROP_CATEGORY:

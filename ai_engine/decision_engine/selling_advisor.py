@@ -34,7 +34,7 @@ def advise(crop, farmer_price, market_price, forecast, supply_level=None, weathe
     if best and best_net >= 0.04:
         score += min(best_net / 0.04, 3)
         reasons.append(f"Mandi price is expected to rise about {best['change_pct']:.0f}% in {best['weeks']} "
-                       f"week{'s' if best['weeks'] > 1 else ''} (to about Rs {best['price']:,}/quintal), "
+                       f"week{'s' if best['weeks'] > 1 else ''} (to about ₹{best['price']:,}/quintal), "
                        f"which is more than the storage loss.")
     elif first and first["change_pct"] <= -3:
         score -= 2
@@ -42,8 +42,8 @@ def advise(crop, farmer_price, market_price, forecast, supply_level=None, weathe
                        f"selling now avoids the drop.")
     elif first:
         reasons.append("Mandi price is expected to stay about the same in the coming weeks.")
-    if best and best["low"] < market_price * 0.9 and best_net >= 0.04:
-        reasons.append(f"Prices can move a lot: the likely range is Rs {best['low']:,} to Rs {best['high']:,}.")
+    if best and best['low'] < market_price * 0.9 and best_net >= 0.04:
+        reasons.append(f"Prices can move a lot: the likely range is ₹{best['low']:,} to ₹{best['high']:,}.")
 
     if supply_level == "HIGH":
         score -= 1
@@ -66,7 +66,7 @@ def advise(crop, farmer_price, market_price, forecast, supply_level=None, weathe
 
     if not healthy:
         score -= 3
-        reasons.append(f"The leaf check found '{crop_condition}'. Sort the produce and sell the good lots soon.")
+        reasons.append(f"Crop condition: {crop_condition}. Sort the produce and sell the good lots soon - damaged produce loses value quickly.")
 
     if crop in PERISHABLE and days_since_harvest > 4:
         score -= 1.5
@@ -75,10 +75,10 @@ def advise(crop, farmer_price, market_price, forecast, supply_level=None, weathe
     if market_price:
         gap = (farmer_price - market_price) / market_price * 100
         if gap > 25:
-            reasons.append(f"Your price is {gap:.0f}% above today's mandi price (Rs {market_price:,}/quintal). "
+            reasons.append(f"Your price is {gap:.0f}% above today's mandi price (₹{market_price:,}/quintal). "
                            f"Some buyers may find it high.")
         elif gap < -10:
-            reasons.append(f"Your price is {abs(gap):.0f}% below today's mandi price (Rs {market_price:,}/quintal). "
+            reasons.append(f"Your price is {abs(gap):.0f}% below today's mandi price (₹{market_price:,}/quintal). "
                            f"You could ask for more.")
 
     if score >= 1.5 and best and best_net > 0:

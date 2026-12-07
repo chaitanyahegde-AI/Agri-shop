@@ -20,6 +20,7 @@ WMO = {0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "
        80: "Rain showers", 81: "Rain showers", 82: "Heavy showers", 95: "Thunderstorm", 96: "Thunderstorm",
        99: "Thunderstorm"}
 _cache = {}
+_offline_until = 0.0        # after a failed call, do not retry for a few minutes (keeps pages fast offline)
 
 
 def weather_risk(daily):
@@ -41,7 +42,7 @@ def _from_api(lat, lng):
               "current": "temperature_2m,relative_humidity_2m,precipitation,weather_code",
               "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,"
                        "precipitation_probability_max,weather_code"}
-    r = requests.get(url, params=params, timeout=5)
+    r = requests.get(url, params=params, timeout=4)
     r.raise_for_status()
     j = r.json()
     c, d = j["current"], j["daily"]
@@ -63,7 +64,7 @@ def _recorded(state):
     return {"source": f"{r.source or 'Recorded'} (last recorded day)", "live": False,
             "current": {"temperature": round(r.temperature, 1), "humidity": round(r.humidity),
                         "rainfall_mm": round(r.rainfall_mm or 0, 1), "condition": cond},
-            "daily": [], "recorded_date": r.date}
+            "daily": [], "recorded_date": r.date.isoformat()}
 
 
 def get_weather(state="Karnataka", lat=None, lng=None):
@@ -71,12 +72,14 @@ def get_weather(state="Karnataka", lat=None, lng=None):
     key = (round(lat, 2), round(lng, 2))
     if key in _cache and time.time() - _cache[key][0] < 1800:
         return _cache[key][1]
+    global _offline_until
     data = None
-    if current_app.config.get("WEATHER_API_ENABLED", True):
+    if current_app.config.get("WEATHER_API_ENABLED", True) and time.time() >= _offline_until:
         try:
             data = _from_api(lat, lng)
         except Exception:  # noqa: BLE001  (no internet / API down)
             data = None
+            _offline_until = time.time() + 300
     if data is None:
         data = _recorded(state)
     data["risk"] = weather_risk(data["daily"])

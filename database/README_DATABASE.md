@@ -1,11 +1,17 @@
-# Agri Shop — Database files (MySQL)
+# Agri Shop — database files (MySQL)
 
-1. Open **MySQL Workbench** and connect to your local server.
-2. **File → Open SQL Script → `schema.sql`** → press ⚡ (creates the `agri_shop` database and 25 tables).
-3. **File → Open SQL Script → `seed.sql`** → press ⚡ (adds demo farmers, customers, products, prices, orders, auctions).
-4. Put your MySQL password in the project's `.env` file (`DB_PASSWORD=...`).
+**Full step-by-step guide for beginners:** [docs/DATABASE.md](../docs/DATABASE.md)
 
-Command line: `mysql -u root -p < schema.sql` then `mysql -u root -p < seed.sql`
+| File | What it does |
+|---|---|
+| `check_connection.py` | `python database/check_connection.py` tests your `.env` settings, the connection, the tables, and insert / read / update / delete and the safety rules. It changes nothing. Add `--create` to create the empty database. |
+| `create_app_user.sql` | (Recommended) Creates a MySQL account `agri_app` that can only use `agri_shop`. Change the password inside, then run it as root. |
+| `schema.sql` | Creates the `agri_shop` database and its 25 tables with keys, relationships, rules and indexes. ⚠️ Running it again deletes the tables and their data. |
+| `seed.sql` | Real data (weekly Agmarknet prices, NASA weather) + sample accounts. About 9 MB: in Workbench use **File → Run SQL Script…** |
+| `export_sql.py` | Regenerates `schema.sql` and `seed.sql` from the Python models (for developers). |
 
-Demo logins: admin@agrishop.com / admin123 · farmer1@agrishop.com / farmer123 · customer@agrishop.com / customer123
-⚠️ Running `schema.sql` again deletes all tables and data in `agri_shop`.
+You do **not** have to run the SQL files: starting the app (`python backend/app.py`) creates the database, the tables
+and loads the data automatically.
+
+Demo logins (only with `DEMO_MODE=true`): admin@agrishop.com / admin123 · farmer1@agrishop.com / farmer123 ·
+customer@agrishop.com / customer123

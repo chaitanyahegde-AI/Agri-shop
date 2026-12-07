@@ -1,23 +1,23 @@
 {% extends "app_base.html" %}
-{% from "partials/macros.html" import reco_badge, empty %}
-{% block title %}AI Recommendations{% endblock %}
+{% from "partials/macros.html" import reco_badge, supply_text, risk_text, empty %}
+{% block title %}My Advice History{% endblock %}
 {% block content %}
-<h1 class="page-title">AI Recommendations</h1><p class="page-sub mb-4">Every selling recommendation the AI engine has made for your produce (ML + DL + business rules).</p>
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+  <div><h1 class="page-title">My Advice History</h1><p class="page-sub">All the selling advice you have received, newest first.</p></div>
+  <a href="{{ url_for('farmer.ai_insights') }}" class="btn btn-primary"><i class="bi bi-signpost-split"></i> Get new advice</a>
+</div>
 <div class="row g-4">
 {% for r in recs %}
-  <div class="col-md-6 col-xl-4"><div class="card-soft h-100">
-    <div class="d-flex justify-content-between align-items-start"><div><div class="fw-bold">{{ r.product.name if r.product else r.crop }}</div><div class="small text-muted">{{ r.created_at.strftime('%d %b %Y, %I:%M %p') }}</div></div>{{ reco_badge(r.recommendation) }}</div>
+  <div class="col-md-6 col-xl-4"><div class="card-soft h-100 d-flex flex-column">
+    <div class="d-flex justify-content-between align-items-start gap-2"><div><div class="fw-bold fs-5">{{ r.product.name if r.product else r.crop }}</div><div class="small text-muted">{{ r.created_at.strftime('%d %b %Y, %I:%M %p') }}</div></div>{{ reco_badge(r.recommendation) }}</div>
     <div class="row g-2 mt-2">
-      <div class="col-6"><div class="metric"><div class="m-lbl">Current</div><div class="m-val" style="font-size:1rem">{{ r.current_price|inr }}</div></div></div>
-      <div class="col-6"><div class="metric"><div class="m-lbl">Predicted</div><div class="m-val" style="font-size:1rem">{{ r.predicted_price|inr }}</div></div></div>
-      <div class="col-4"><div class="metric"><div class="m-lbl">Demand</div><div class="fw-bold">{{ r.demand_level }}</div></div></div>
-      <div class="col-4"><div class="metric"><div class="m-lbl">Weather</div><div class="fw-bold">{{ r.weather_risk }}</div></div></div>
-      <div class="col-4"><div class="metric"><div class="m-lbl">Crop</div><div class="fw-bold small">{{ r.crop_condition }}</div></div></div>
+      <div class="col-6"><div class="metric"><div class="m-lbl">Your price</div><div class="fw-bold">{{ r.current_price|inr }}</div></div></div>
+      <div class="col-6"><div class="metric"><div class="m-lbl">{{ 'Expected' if r.recommendation and r.recommendation.startswith('WAIT') else 'Advice price' }}</div><div class="fw-bold">{{ r.predicted_price|inr }}</div></div></div>
+      <div class="col-12"><div class="small text-muted">Supply: {{ supply_text(r.demand_level) }} · {{ risk_text(r.weather_risk) }} · Crop: {{ r.crop_condition }}</div></div>
     </div>
-    <div class="mt-2 small text-muted">{% for x in loads(r.reasons or '[]') %}• {{ x }}<br>{% endfor %}</div>
-    <div class="mt-2">Confidence <b>{{ (r.confidence*100)|round|int }}%</b></div>
-    {% if r.product_id %}<a href="{{ url_for('farmer.ai_report', pid=r.product_id) }}" class="small">Open AI report →</a>{% endif %}
+    <ul class="reasons small mt-2 mb-2">{% for x in loads(r.reasons or '[]')[:3] %}<li>{{ x }}</li>{% endfor %}</ul>
+    {% if r.product_id %}<a href="{{ url_for('farmer.ai_report', pid=r.product_id) }}" class="mt-auto fw-bold">Open full report →</a>{% endif %}
   </div></div>
-{% else %}<div class="col-12">{{ empty('lightbulb', 'No recommendations yet. Add produce to get AI advice.') }}</div>{% endfor %}
+{% else %}<div class="col-12">{{ empty('journal-check', 'No advice yet. Add produce or use "Should I sell now?" to get advice.') }}</div>{% endfor %}
 </div>
 {% endblock %}

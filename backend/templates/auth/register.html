@@ -3,37 +3,38 @@
 {% block body %}
 <div class="auth-wrap">
   <div class="auth-side">
-    <a class="brand" style="color:#fff" href="{{ url_for('public.landing') }}"><span class="brand-mark" style="background:#16A34A">🌱</span><span>AGRI SHOP<small style="color:#9CC7AA">INTELLIGENT MARKETPLACE</small></span></a>
-    <div style="position:relative;z-index:1">
-      <h2 class="text-white fw-800" style="font-size:2.2rem;line-height:1.15">Join India's intelligent agricultural marketplace</h2>
-      <ul class="mt-3" style="line-height:2"><li>Farmers: sell directly + AI selling advice</li><li>Customers & retailers: buy fresh from farms</li><li>Wholesalers: bid in live auctions</li></ul>
-    </div><div></div>
+    <a class="brand" href="{{ url_for('public.landing') }}"><span class="brand-mark">🌱</span><span>Agri Shop<small>Farm to buyer, fairly</small></span></a>
+    <div>
+      <h2 class="fw-800" style="font-size:2rem;line-height:1.2">Join the farm market.</h2>
+      <p class="mt-2 fs-5 text-muted" style="max-width:460px">Farmers: sell directly and get selling advice. Buyers: get fresh produce straight from farms. Shops and wholesalers: bid in auctions.</p>
+    </div>
+    <img class="hero-art" src="{{ url_for('static', filename='images/fields.svg') }}" alt="">
   </div>
   <div class="auth-form"><div class="auth-box" style="max-width:520px">
     {% include "partials/flash.html" %}
-    <h1 class="page-title mb-1">Create account</h1><p class="text-muted mb-4">It takes less than a minute.</p>
+    <h1 class="page-title mb-1">Create your account</h1><p class="text-muted mb-4">It takes about one minute. Fields marked * are needed.</p>
     <form method="post">
       <div class="row g-2 mb-3 role-pick">
-        <div class="col-6"><input type="radio" name="role" id="r-f" value="farmer" {{ 'checked' if form.get('role')=='farmer' }} onchange="toggleRole()"><label for="r-f">🧑‍🌾 I'm a Farmer</label></div>
-        <div class="col-6"><input type="radio" name="role" id="r-c" value="customer" {{ 'checked' if form.get('role')!='farmer' }} onchange="toggleRole()"><label for="r-c">🛒 I'm a Buyer</label></div>
+        <div class="col-6"><input type="radio" name="role" id="r-f" value="farmer" {{ 'checked' if form.get('role')=='farmer' }} onchange="toggleRole()"><label for="r-f">🧑‍🌾 I am a farmer<br><span class="small fw-normal text-muted">I want to sell</span></label></div>
+        <div class="col-6"><input type="radio" name="role" id="r-c" value="customer" {{ 'checked' if form.get('role')!='farmer' }} onchange="toggleRole()"><label for="r-c">🛒 I am a buyer<br><span class="small fw-normal text-muted">I want to buy</span></label></div>
       </div>
       <div class="row g-3">
-        <div class="col-md-6"><label class="form-label">Full name</label><input name="name" class="form-control" value="{{ form.get('name','') }}" required></div>
-        <div class="col-md-6"><label class="form-label">Mobile number</label><input name="phone" class="form-control" value="{{ form.get('phone','') }}" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile"></div>
-        <div class="col-12"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ form.get('email','') }}" required></div>
-        <div class="col-12"><label class="form-label">Password</label><input type="password" name="password" class="form-control" minlength="6" required></div>
+        <div class="col-md-6"><label class="form-label">Full name *</label><input name="name" class="form-control" value="{{ form.get('name','') }}" required></div>
+        <div class="col-md-6"><label class="form-label">Mobile number</label><input name="phone" type="tel" inputmode="numeric" class="form-control" value="{{ form.get('phone','') }}" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile" title="10-digit Indian mobile number starting with 6, 7, 8 or 9"></div>
+        <div class="col-12"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" value="{{ form.get('email','') }}" required autocomplete="email"></div>
+        <div class="col-12"><label class="form-label">Password *</label><input type="password" name="password" class="form-control" minlength="6" required autocomplete="new-password"><div class="form-text">At least 6 letters or numbers.</div></div>
         <div class="col-md-6 farmer-only"><label class="form-label">Farm name</label><input name="farm_name" class="form-control" value="{{ form.get('farm_name','') }}"></div>
         <div class="col-md-6 buyer-only"><label class="form-label">Buyer type</label><select name="customer_type" class="form-select">
           {% for v,l in [('individual','Individual / household'),('retailer','Retailer'),('wholesaler','Wholesaler')] %}<option value="{{ v }}" {{ 'selected' if form.get('customer_type')==v }}>{{ l }}</option>{% endfor %}</select></div>
         <div class="col-md-6"><label class="form-label">Village / area</label><input name="village" class="form-control" value="{{ form.get('village','') }}"></div>
         <div class="col-md-6"><label class="form-label">District</label><input name="district" class="form-control" value="{{ form.get('district','') }}" placeholder="e.g. Kolar"></div>
         <div class="col-md-6"><label class="form-label">State</label><select name="state" class="form-select">{% for s in states %}<option {{ 'selected' if form.get('state')==s }}>{{ s }}</option>{% endfor %}</select></div>
-        <div class="col-md-6"><label class="form-label">Pincode</label><input name="pincode" class="form-control" value="{{ form.get('pincode','') }}" pattern="[0-9]{6}"></div>
+        <div class="col-md-6"><label class="form-label">Pincode</label><input name="pincode" inputmode="numeric" class="form-control" value="{{ form.get('pincode','') }}" pattern="[0-9]{6}" title="6-digit pincode"></div>
       </div>
-      <div class="small text-muted mt-3 farmer-only"><i class="bi bi-shield-check"></i> Farmer accounts are activated after admin verification.</div>
+      <div class="note mt-3 farmer-only"><i class="bi bi-shield-check"></i> The admin checks every farmer account before it is switched on. This keeps buyers' trust high.</div>
       <button class="btn btn-primary btn-lg w-100 mt-4">Create account</button>
     </form>
-    <p class="text-center mt-3 small">Already registered? <a href="{{ url_for('auth.login') }}">Login</a></p>
+    <p class="text-center mt-3">Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-bold">Log in</a></p>
   </div></div>
 </div>
 {% endblock %}

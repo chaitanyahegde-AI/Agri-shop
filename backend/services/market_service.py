@@ -112,3 +112,31 @@ def data_summary():
         out.append({"crop": crop, "state": state, "last": last, "weeks": n, "age_weeks": age,
                     "fresh": age <= FRESH_WEEKS})
     return sorted(out, key=lambda x: (x["crop"], x["state"]))
+
+
+def site_facts():
+    """Real numbers about the stored market data (shown on the home page)."""
+    q = db.session.query(func.count(MarketPrice.market_price_id), func.min(MarketPrice.date),
+                         func.max(MarketPrice.date))
+    rows, first, last = q.first()
+    mandis = db.session.query(func.count(func.distinct(MarketPrice.market))).filter(
+        MarketPrice.market != STATE_MARKET).scalar() or 0
+    crops = db.session.query(func.count(func.distinct(MarketPrice.crop))).scalar() or 0
+    states = db.session.query(func.count(func.distinct(MarketPrice.location))).scalar() or 0
+    return {"rows": rows or 0, "first": first, "last": last, "mandis": mandis, "crops": crops, "states": states}
+
+
+def chart_data(crop, state, weeks=52, horizons=None):
+    """Weekly price history (+ forecast points with their likely range) in the format used by AG.forecastChart."""
+    s = price_series(crop, state, weeks)
+    out = {"labels": [d.strftime("%d %b %y") for d, _, _ in s], "prices": [round(p) for _, p, _ in s],
+           "arrivals": [round(a, 1) if a is not None else None for _, _, a in s]}
+    if horizons and s:
+        n, last = len(s), round(s[-1][1])
+        pad = [None] * (n - 1)
+        out["labels"] += [date.fromisoformat(h["date"]).strftime("%d %b %y") for h in horizons]
+        out["prices"] += [None] * len(horizons)
+        out["forecast"] = pad + [last] + [h["price"] for h in horizons]
+        out["low"] = pad + [last] + [h["low"] for h in horizons]
+        out["high"] = pad + [last] + [h["high"] for h in horizons]
+    return out

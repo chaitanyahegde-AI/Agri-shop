@@ -1,176 +1,158 @@
 {% extends "public_base.html" %}
 {% from "partials/macros.html" import product_card %}
-{% block title %}Smarter Farming. Better Prices. Direct Markets.{% endblock %}
+{% block title %}Sell your harvest at a fair price{% endblock %}
 {% block content %}
 <!-- HERO -->
 <section class="hero">
   <div class="container">
     <div class="row align-items-center g-5">
       <div class="col-lg-6">
-        <span class="eyebrow mb-4"><b>NEW</b> AI price, demand & crop-health insights for every farmer</span>
-        <h1 class="mt-3 mb-4">SMARTER FARMING.<br><span>BETTER PRICES.</span><br>DIRECT MARKETS.</h1>
-        <p class="lead mb-4">Connect directly with buyers, understand market trends and sell your agricultural produce smarter.</p>
+        <span class="eyebrow"><i class="bi bi-flower1"></i> Made for Indian farmers</span>
+        <h1 class="mt-3 mb-3">Sell your harvest<br><span>at a fair price.</span></h1>
+        <p class="lead mb-4">See the latest mandi prices, get clear advice on <b>whether to sell now or wait</b>, check your crop leaves with a photo, and sell directly to buyers — all in one place.</p>
         <div class="d-flex flex-wrap gap-3">
-          <a href="{{ url_for('auth.register', role='farmer') }}" class="btn btn-primary btn-lg"><i class="bi bi-shop me-1"></i> START SELLING</a>
-          <a href="{{ url_for('public.marketplace') }}" class="btn btn-outline-primary btn-lg">EXPLORE PRODUCE <i class="bi bi-arrow-right"></i></a>
+          <a href="{{ url_for('auth.register', role='farmer') }}" class="btn btn-primary btn-lg"><i class="bi bi-person-plus"></i> I am a farmer</a>
+          <a href="{{ url_for('public.marketplace') }}" class="btn btn-outline-primary btn-lg"><i class="bi bi-basket"></i> I want to buy produce</a>
         </div>
-        <div class="d-flex gap-4 mt-4 small text-muted">
-          <span><i class="bi bi-shield-check text-success"></i> Verified farmers</span>
-          <span><i class="bi bi-lightning-charge text-success"></i> Instant payments</span>
-          <span><i class="bi bi-truck text-success"></i> Tracked delivery</span>
+        <div class="d-flex flex-wrap gap-4 mt-4 text-muted">
+          <span><i class="bi bi-shield-check text-success"></i> Farmers verified by admin</span>
+          <span><i class="bi bi-cash-coin text-success"></i> No middlemen</span>
+          <span><i class="bi bi-truck text-success"></i> Delivery tracking</span>
         </div>
       </div>
       <div class="col-lg-6">
-        <div class="hero-visual">
-          <div class="sky"></div><div class="sun"></div><div class="hill"></div><div class="hill2"></div>
-          <div class="float-card" style="top:28px;left:24px">
-            <div class="small-caps">AI Market Insight · Tomato</div>
-            <div class="d-flex align-items-end gap-2 mt-1"><span class="fs-4 fw-800 font-head">₹2,400</span><span class="text-success fw-bold small mb-1"><i class="bi bi-arrow-up-right"></i> ₹2,680 predicted</span></div>
-            <div class="mt-2"><span class="badge-soft b-green">🟢 WAIT 5–7 DAYS</span> <span class="small text-muted">86% confidence</span></div>
-          </div>
-          <div class="float-card" style="bottom:110px;right:22px;animation-delay:1.5s">
-            <div class="small-caps">Crop analysis</div>
-            <div class="fw-bold mt-1">🍅 Tomato · Healthy</div>
-            <div class="conf-bar mt-2"><span style="width:97%"></span></div><div class="small text-muted mt-1">97.2% confidence</div>
-          </div>
-          <div class="float-card" style="bottom:24px;left:30px;animation-delay:3s">
-            <div class="d-flex align-items-center gap-2"><span class="dot dot-live"></span><span class="small-caps">Live auction</span></div>
-            <div class="fw-bold mt-1">500 kg Tomato · ₹2,580/q</div><div class="small text-muted">6 bids · 02:14:38 left</div>
-          </div>
+        <img class="hero-art" src="{{ url_for('static', filename='images/fields.svg') }}" alt="Green farm fields under a morning sun with a crate of fresh tomatoes">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REAL DATA FACTS -->
+{% if facts.rows %}
+<section class="section pb-0">
+  <div class="container">
+    <div class="facts">
+      <div class="row g-3 text-center">
+        <div class="col-6 col-md-3"><div class="num">{{ '{:,}'.format(facts.rows) }}</div><div class="lbl2">mandi price records</div></div>
+        <div class="col-6 col-md-3"><div class="num">{{ facts.mandis }}</div><div class="lbl2">mandis (markets) covered</div></div>
+        <div class="col-6 col-md-3"><div class="num">{{ facts.crops }}</div><div class="lbl2">crops</div></div>
+        <div class="col-6 col-md-3"><div class="num">{{ facts.first.year if facts.first }}–{{ facts.last.year if facts.last }}</div><div class="lbl2">years of price history</div></div>
+      </div>
+      <p class="text-center text-muted mb-0 mt-3">Prices come from <b>Agmarknet</b> (Government of India mandi records). Weather comes from <b>NASA POWER</b> and <b>Open-Meteo</b>.</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- LATEST PRICES -->
+{% if overview %}
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+      <div><div class="section-kicker">Latest mandi prices</div><h2 class="section-title mt-1 mb-0">{{ state }} — average price per quintal</h2></div>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">See all prices and advice <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for m in overview %}
+      <div class="col-6 col-md-4 col-xl-2"><div class="card stat flex-column gap-1">
+        <div class="fw-bold">{{ m.crop }}</div>
+        <div class="stat-val">{{ m.price|inr }}</div>
+        {% if m.change_pct is not none %}<div class="fw-bold trend-{{ m.trend }}">{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}% <span class="text-muted fw-normal small">in 4 weeks</span></div>{% endif %}
+        <div class="small {{ 'text-muted' if m.fresh else 'text-danger' }}">Week of {{ m.date.strftime('%d %b %Y') }}{% if not m.fresh %} (old){% endif %}</div>
+      </div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- HOW IT WORKS -->
+<section class="section bg-white border-top border-bottom" id="how">
+  <div class="container">
+    <div class="text-center mb-4"><div class="section-kicker">How it works</div><h2 class="section-title mt-1">From your farm to the buyer, in 4 simple steps</h2></div>
+    <div class="flow mb-4"><span class="node">Farmer</span><i class="bi bi-arrow-right text-success fs-4"></i><span class="node hl">🌱 Agri Shop</span><i class="bi bi-arrow-right text-success fs-4"></i><span class="node">Household · Shop · Wholesaler</span></div>
+    <div class="row g-4">
+      {% for n, icon, t, d in [(1,'person-plus','Create your account','Sign up with your name, mobile number and village. The admin checks and approves farmer accounts.'),
+        (2,'basket','Add your produce','Choose the crop, enter how much you have and your price. You can add a photo.'),
+        (3,'signpost-split','Get selling advice','See the latest mandi price, the price expected in the next weeks and a clear “sell now” or “wait” advice.'),
+        (4,'truck','Sell and get paid','Buyers order or bid in an auction. You can follow the delivery and your earnings.')] %}
+      <div class="col-md-6 col-lg-3"><div class="card feature"><div class="step-num mb-3">{{ n }}</div><h5 class="fw-bold">{{ t }}</h5><p class="text-muted mb-0">{{ d }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS + HONEST ACCURACY -->
+<section class="section" id="ai">
+  <div class="container">
+    <div class="text-center mb-4"><div class="section-kicker">Market help for farmers</div><h2 class="section-title mt-1">Simple tools, tested on real data</h2>
+      <p class="text-muted mx-auto" style="max-width:680px">Every tool was tested on mandi prices and photos it had never seen. We show you the results honestly, so you know how much to trust each answer.</p></div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3"><div class="card feature"><div class="f-ico ico-green"><i class="bi bi-graph-up-arrow"></i></div>
+        <h5 class="fw-bold">Price forecast</h5><p class="text-muted">Expected mandi price for the next 1, 2 and 4 weeks, with a likely range.</p>
+        {% if models.price %}<div class="note">Next-week forecast was within 10% of the real price <b>{{ models.price.within_10_1w }} times out of 100</b> in tests ({{ models.price.period }}).</div>{% endif %}</div></div>
+      <div class="col-md-6 col-lg-3"><div class="card feature"><div class="f-ico ico-brown"><i class="bi bi-truck-flatbed"></i></div>
+        <h5 class="fw-bold">Market supply</h5><p class="text-muted">Is more or less produce than usual reaching the mandis? Less supply usually means better prices.</p>
+        <div class="note">Uses real mandi arrival records for tomato, onion and potato.</div></div></div>
+      <div class="col-md-6 col-lg-3"><div class="card feature"><div class="f-ico ico-amber"><i class="bi bi-camera"></i></div>
+        <h5 class="fw-bold">Leaf health check</h5><p class="text-muted">Take a photo of a tomato, potato or maize leaf to check for common diseases.</p>
+        {% if models.leaf %}<div class="note">Correct on <b>{{ models.leaf.accuracy }} out of 100</b> test photos. Always confirm with your local agriculture officer.</div>{% endif %}</div></div>
+      <div class="col-md-6 col-lg-3"><div class="card feature"><div class="f-ico ico-blue"><i class="bi bi-signpost-split"></i></div>
+        <h5 class="fw-bold">Sell now or wait?</h5><p class="text-muted">Combines price, supply, rain forecast and crop condition into one clear advice, with the reasons.</p>
+        <div class="note">Considers storage loss: tomatoes spoil fast, onions keep longer.</div></div></div>
+    </div>
+
+    <div class="ai-card mt-4">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-4"><span class="ai-chip"><i class="bi bi-eye"></i> Example of the advice you get</span>
+          <h3 class="mt-3 mb-1">Onion · 20 quintal</h3><div class="text-muted">Farmer in Maharashtra</div></div>
+        <div class="col-lg-8">
+          <div class="reco reco-green"><div class="reco-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div><div class="big">WAIT 2 WEEKS</div><div class="text-muted">Price is expected to rise; onions store well, so the small storage loss is worth it. You will see the exact reasons for your own crop.</div></div></div>
         </div>
       </div>
     </div>
-    <!-- stats -->
-    <div class="stats-band mt-5">
-      <div class="row text-center g-3">
-        <div class="col-6 col-md-3"><div class="num">10,000+</div><div class="lbl">Farmers Connected</div></div>
-        <div class="col-6 col-md-3"><div class="num">25,000+</div><div class="lbl">Products Listed</div></div>
-        <div class="col-6 col-md-3"><div class="num">18,500+</div><div class="lbl">Orders Completed</div></div>
-        <div class="col-6 col-md-3"><div class="num">120+</div><div class="lbl">Regions Covered</div></div>
-      </div>
-    </div>
   </div>
 </section>
 
-<!-- 1. HOW IT WORKS -->
-<section class="section pt-4" id="how">
-  <div class="container">
-    <div class="text-center mb-5"><div class="section-kicker">How Agri Shop works</div><h2 class="section-title mt-2">From farm to buyer — without the middlemen</h2></div>
-    <div class="flow mb-2"><span class="node strike">FARMER</span><i class="bi bi-arrow-right"></i><span class="node strike">MIDDLEMAN</span><i class="bi bi-arrow-right"></i><span class="node strike">WHOLESALER</span><i class="bi bi-arrow-right"></i><span class="node strike">RETAILER</span><i class="bi bi-arrow-right"></i><span class="node strike">CUSTOMER</span></div>
-    <div class="flow mb-5"><span class="node">FARMER</span><i class="bi bi-arrow-right text-success"></i><span class="node hl">🌱 AGRI SHOP + AI</span><i class="bi bi-arrow-right text-success"></i><span class="node">CUSTOMER / RETAILER / WHOLESALER</span></div>
-    <div class="row g-4">
-      {% for n, icon, t, d in [(1,'person-plus','Register & get verified','Farmers sign up and are approved by the admin team.'),
-        (2,'camera','Add produce + photo','Enter crop, quantity, grade and price. Upload a photo.'),
-        (3,'cpu','Get the AI report','Price forecast, demand, crop health and when to sell.'),
-        (4,'truck','Sell, ship & get paid','Buyers order or bid; delivery is tracked end-to-end.')] %}
-      <div class="col-md-6 col-lg-3"><div class="card feature hover-lift"><div class="step-num mb-3">{{ n }}</div><h5 class="fw-bold">{{ t }}</h5><p class="text-muted mb-0">{{ d }}</p></div></div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<!-- 2. BENEFITS FOR FARMERS -->
-<section class="section bg-white border-top border-bottom">
-  <div class="container">
-    <div class="row g-5 align-items-center">
-      <div class="col-lg-5">
-        <div class="section-kicker">Benefits for farmers</div>
-        <h2 class="section-title mt-2 mb-3">Keep more of what you grow</h2>
-        <p class="text-muted">Agri Shop removes layers of intermediaries and gives farmers the same market intelligence that big traders use.</p>
-        <a href="{{ url_for('auth.register', role='farmer') }}" class="btn btn-primary mt-2">Register as a farmer</a>
-      </div>
-      <div class="col-lg-7"><div class="row g-3">
-        {% for icon, color, t, d in [('cash-coin','green','Fair, transparent prices','See live market rates across mandis before you set your price.'),
-          ('people','brown','Direct buyers','Sell to households, retailers and wholesalers in one place.'),
-          ('graph-up-arrow','amber','Know when to sell','AI tells you to SELL NOW, WAIT or use an AUCTION.'),
-          ('shield-check','blue','Secure payments','Payments are verified and tracked for every order.')] %}
-        <div class="col-sm-6"><div class="card feature"><div class="f-ico ico-{{ color }}"><i class="bi bi-{{ icon }}"></i></div><h6 class="fw-bold">{{ t }}</h6><p class="text-muted small mb-0">{{ d }}</p></div></div>
-        {% endfor %}
-      </div></div>
-    </div>
-  </div>
-</section>
-
-<!-- 3 + 4. AI -->
-<section class="section" id="ai">
-  <div class="container">
-    <div class="text-center mb-5"><div class="section-kicker">Smart market intelligence</div><h2 class="section-title mt-2">An AI engine built into Phase 1</h2>
-      <p class="text-muted mx-auto" style="max-width:640px">Market data + weather + sales + crop image go into the AI engine — out comes a price forecast, a demand forecast, a crop-health check and a clear selling recommendation.</p></div>
-    <div class="row g-4">
-      {% for icon, t, algo, d in [('currency-rupee','Price Prediction','XGBoost Regression','7, 15 and 30-day price forecasts using price history, supply, demand, season and weather.'),
-        ('bar-chart-line','Demand Prediction','Random Forest','LOW / MEDIUM / HIGH demand with expected quantity in kg.'),
-        ('camera','AI Crop Analysis','MobileNetV2 Transfer Learning','Upload a crop photo to detect diseases such as early blight. AI-assisted, not a replacement for experts.'),
-        ('lightbulb','Selling Advisor','ML + DL + business rules','Combines everything into SELL NOW, WAIT or CONSIDER AUCTION with a confidence score.')] %}
-      <div class="col-md-6 col-lg-3"><div class="card feature hover-lift"><div class="f-ico ico-green"><i class="bi bi-{{ icon }}"></i></div>
-        <h5 class="fw-bold mb-1">{{ t }}</h5><span class="badge-soft b-brown mb-2">{{ algo }}</span><p class="text-muted small mb-0 mt-2">{{ d }}</p></div></div>
-      {% endfor %}
-    </div>
-    <div class="ai-card mt-4">
-      <div class="row g-4 align-items-center position-relative" style="z-index:1">
-        <div class="col-lg-4"><span class="ai-chip"><i class="bi bi-stars"></i> Sample AI report</span><h3 class="mt-3 mb-1">Tomato · 500 kg · Grade A</h3><div class="text-white-50">Karnataka · AI-assisted analysis</div></div>
-        <div class="col-6 col-lg-2"><div class="lbl">Current</div><div class="val">₹2,400</div></div>
-        <div class="col-6 col-lg-2"><div class="lbl">Predicted</div><div class="val">₹2,680</div></div>
-        <div class="col-6 col-lg-2"><div class="lbl">Demand</div><div class="val">HIGH</div></div>
-        <div class="col-6 col-lg-2"><div class="lbl">Recommendation</div><div class="val">WAIT 5–7 DAYS</div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 5. MARKETPLACE -->
+<!-- MARKETPLACE -->
+{% if featured %}
 <section class="section bg-white border-top border-bottom">
   <div class="container">
     <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
-      <div><div class="section-kicker">Direct marketplace</div><h2 class="section-title mt-2 mb-0">Fresh from farmers</h2></div>
-      <a href="{{ url_for('public.marketplace') }}" class="btn btn-outline-primary">View all produce <i class="bi bi-arrow-right"></i></a>
+      <div><div class="section-kicker">Buy directly from farmers</div><h2 class="section-title mt-1 mb-0">Fresh produce listed now</h2></div>
+      <a href="{{ url_for('public.marketplace') }}" class="btn btn-outline-primary">See all produce <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="row g-4">{% for p in featured %}<div class="col-sm-6 col-lg-3">{{ product_card(p) }}</div>{% endfor %}</div>
   </div>
 </section>
+{% endif %}
 
-<!-- 6 + 7. AUCTIONS & LOGISTICS -->
+<!-- AUCTIONS & DELIVERY -->
 <section class="section" id="auctions">
   <div class="container"><div class="row g-4">
     <div class="col-lg-6"><div class="card-soft h-100">
-      <div class="section-kicker">Live auctions</div><h3 class="fw-bold mt-2">Let buyers compete for your harvest</h3>
-      <p class="text-muted">Farmers can auction large lots. Retailers and wholesalers bid in real time and the highest bid wins.</p>
-      <div class="d-flex align-items-center justify-content-between p-3 rounded-4" style="background:#FBFAF6;border:1px solid var(--line)">
-        <div><div class="d-flex align-items-center gap-2"><span class="dot dot-live"></span><b>LIVE</b> · Tomato 500 kg</div><div class="small text-muted">Starting ₹2,200/quintal</div></div>
-        <div class="text-end"><div class="small text-muted">Highest bid</div><div class="fs-4 fw-800 font-head text-success">₹2,580</div></div>
-      </div>
+      <div class="section-kicker">Auctions</div><h3 class="fw-bold mt-1">Let buyers compete for a big harvest</h3>
+      <p class="text-muted mb-0">Put a large lot up for auction. Shops and wholesalers bid, and the highest bid wins when the time ends. You set the starting price and the end time.</p>
     </div></div>
     <div class="col-lg-6" id="logistics"><div class="card-soft h-100">
-      <div class="section-kicker">Logistics</div><h3 class="fw-bold mt-2">Every delivery, tracked on a map</h3>
-      <p class="text-muted">Farmer → Pickup → Transport → Distribution Center → Customer, with a live timeline.</p>
-      <div class="steps"><div class="bar" style="width:68%"></div>
-        {% for s in ['Pickup','Picked up','In transit','Out for delivery','Delivered'] %}<div class="s {{ 'done' if loop.index < 4 }}"><div class="c">{% if loop.index < 4 %}<i class="bi bi-check"></i>{% else %}{{ loop.index }}{% endif %}</div>{{ s }}</div>{% endfor %}
+      <div class="section-kicker">Delivery</div><h3 class="fw-bold mt-1">Follow every delivery</h3>
+      <p class="text-muted">Each order shows clear steps from pickup to delivery.</p>
+      <div class="steps"><div class="bar" style="width:46%"></div>
+        {% for s in ['Pickup','Picked up','On the way','Out for delivery','Delivered'] %}<div class="s {{ 'done' if loop.index < 3 }}"><div class="c">{% if loop.index < 3 %}<i class="bi bi-check"></i>{% else %}{{ loop.index }}{% endif %}</div>{{ s }}</div>{% endfor %}
       </div>
     </div></div>
   </div></div>
 </section>
 
-<!-- 8. TESTIMONIALS -->
-<section class="section bg-white border-top border-bottom">
-  <div class="container">
-    <div class="text-center mb-5"><div class="section-kicker">Testimonials</div><h2 class="section-title mt-2">Voices from the field</h2><p class="small text-muted">(Illustrative quotes for the prototype)</p></div>
-    <div class="row g-4">
-      {% for q, n, r in [('The AI told me to wait a week before selling my tomatoes. I got a much better price than at the local mandi.','Ramesh G.','Tomato farmer, Kolar'),
-        ('We now buy onions directly from farmers in Nashik. Quality is consistent and delivery is tracked.','FreshMart Retail','Retailer, Mysuru'),
-        ('The crop photo check warned me about blight early. I sorted my produce and sold the good lot quickly.','Lakshmi D.','Farmer, Mandya')] %}
-      <div class="col-md-4"><div class="card-soft h-100"><div class="stars mb-2">★★★★★</div><p class="quote">“{{ q }}”</p><div class="fw-bold">{{ n }}</div><div class="small text-muted">{{ r }}</div></div></div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<!-- 9. CTA -->
-<section class="section">
+<!-- CTA -->
+<section class="section pt-0">
   <div class="container"><div class="cta text-center">
-    <h2 class="fw-800 text-white mb-3">Ready to sell smarter?</h2>
-    <p class="mb-4" style="color:#D1F2DC">Join Agri Shop as a farmer or start buying fresh produce directly from farms.</p>
+    <h2 class="fw-800 mb-2">Your hard work deserves a fair price.</h2>
+    <p class="mb-4 text-muted fs-5">Join as a farmer to sell, or as a buyer to get fresh produce straight from the farm.</p>
     <div class="d-flex justify-content-center gap-3 flex-wrap">
-      <a href="{{ url_for('auth.register', role='farmer') }}" class="btn btn-light btn-lg fw-bold text-success">START SELLING</a>
-      <a href="{{ url_for('auth.register', role='customer') }}" class="btn btn-outline-light btn-lg">I'M A BUYER</a>
+      <a href="{{ url_for('auth.register', role='farmer') }}" class="btn btn-primary btn-lg"><i class="bi bi-person-plus"></i> Join as a farmer</a>
+      <a href="{{ url_for('auth.register', role='customer') }}" class="btn btn-outline-primary btn-lg">Join as a buyer</a>
     </div>
   </div></div>
 </section>

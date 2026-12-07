@@ -484,16 +484,16 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2021-02-22,Banana,All reporting mandis,Uttar Pradesh,2061.0,,92,agmarknet_2021
 2021-03-01,Banana,All reporting mandis,Uttar Pradesh,2100.0,,90,agmarknet_2021
 2021-03-08,Banana,All reporting mandis,Uttar Pradesh,2132.0,,90,agmarknet_2021
-2021-03-15,Banana,All reporting mandis,Uttar Pradesh,2150.0,,89,agmarknet_2021
+2021-03-15,Banana,All reporting mandis,Uttar Pradesh,2150.0,,90,agmarknet_2021
 2021-03-22,Banana,All reporting mandis,Uttar Pradesh,2200.0,,93,agmarknet_2021
 2021-03-29,Banana,All reporting mandis,Uttar Pradesh,2215.0,,80,agmarknet_2021
 2021-04-05,Banana,All reporting mandis,Uttar Pradesh,2250.0,,90,agmarknet_2021
-2021-04-12,Banana,All reporting mandis,Uttar Pradesh,2260.0,,85,agmarknet_2021
-2021-04-19,Banana,All reporting mandis,Uttar Pradesh,2355.0,,87,agmarknet_2021
+2021-04-12,Banana,All reporting mandis,Uttar Pradesh,2255.0,,86,agmarknet_2021
+2021-04-19,Banana,All reporting mandis,Uttar Pradesh,2352.0,,88,agmarknet_2021
 2021-04-26,Banana,All reporting mandis,Uttar Pradesh,2410.0,,84,agmarknet_2021
 2021-05-31,Banana,All reporting mandis,Uttar Pradesh,2380.0,,85,agmarknet_2021
 2021-06-07,Banana,All reporting mandis,Uttar Pradesh,2370.0,,14,agmarknet_2021
-2021-06-21,Banana,All reporting mandis,Uttar Pradesh,2400.0,,81,agmarknet_2021
+2021-06-21,Banana,All reporting mandis,Uttar Pradesh,2400.0,,82,agmarknet_2021
 2021-06-28,Banana,All reporting mandis,Uttar Pradesh,2385.0,,79,agmarknet_2021
 2024-08-12,Banana,All reporting mandis,Uttar Pradesh,1980.0,,3,agmarknet_2024_25
 2024-08-19,Banana,All reporting mandis,Uttar Pradesh,2125.0,,2,agmarknet_2024_25
@@ -534,7 +534,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2025-05-12,Banana,All reporting mandis,Uttar Pradesh,2750.0,,83,agmarknet_2024_25
 2025-05-19,Banana,All reporting mandis,Uttar Pradesh,2778.0,,82,agmarknet_2024_25
 2025-05-26,Banana,All reporting mandis,Uttar Pradesh,2775.0,,85,agmarknet_2024_25
-2025-06-02,Banana,All reporting mandis,Uttar Pradesh,2780.0,,83,agmarknet_2024_25
+2025-06-02,Banana,All reporting mandis,Uttar Pradesh,2776.0,,84,agmarknet_2024_25
 2025-06-09,Banana,All reporting mandis,Uttar Pradesh,2780.0,,84,agmarknet_2024_25
 2025-06-16,Banana,All reporting mandis,Uttar Pradesh,2750.0,,85,agmarknet_2024_25
 2025-06-23,Banana,All reporting mandis,Uttar Pradesh,2706.0,,86,agmarknet_2024_25
@@ -2867,10 +2867,10 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2025-06-16,Maize,All reporting mandis,Madhya Pradesh,2040.0,,87,agmarknet_2024_25
 2025-06-23,Maize,All reporting mandis,Madhya Pradesh,2054.0,,90,agmarknet_2024_25
 2025-06-30,Maize,All reporting mandis,Madhya Pradesh,2066.0,,89,agmarknet_2024_25
-2025-07-07,Maize,All reporting mandis,Madhya Pradesh,2085.0,,75,agmarknet_2024_25
-2025-07-14,Maize,All reporting mandis,Madhya Pradesh,2100.0,,75,agmarknet_2024_25
+2025-07-07,Maize,All reporting mandis,Madhya Pradesh,2075.0,,76,agmarknet_2024_25
+2025-07-14,Maize,All reporting mandis,Madhya Pradesh,2100.0,,76,agmarknet_2024_25
 2025-07-21,Maize,All reporting mandis,Madhya Pradesh,2100.0,,80,agmarknet_2024_25
-2025-07-28,Maize,All reporting mandis,Madhya Pradesh,2120.0,,74,agmarknet_2024_25
+2025-07-28,Maize,All reporting mandis,Madhya Pradesh,2112.0,,75,agmarknet_2024_25
 2025-08-04,Maize,All reporting mandis,Madhya Pradesh,2125.0,,71,agmarknet_2024_25
 2025-08-11,Maize,All reporting mandis,Madhya Pradesh,2160.0,,54,agmarknet_2024_25
 2006-01-02,Maize,All reporting mandis,Maharashtra,537.0,,6,datagovin_nashik
@@ -3098,11 +3098,11 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2021-01-11,Maize,All reporting mandis,Rajasthan,1318.0,,12,agmarknet_2021
 2021-01-18,Maize,All reporting mandis,Rajasthan,1325.0,,15,agmarknet_2021
 2021-01-25,Maize,All reporting mandis,Rajasthan,1340.0,,16,agmarknet_2021
-2021-02-01,Maize,All reporting mandis,Rajasthan,1310.0,,17,agmarknet_2021
+2021-02-01,Maize,All reporting mandis,Rajasthan,1298.0,,18,agmarknet_2021
 2021-02-08,Maize,All reporting mandis,Rajasthan,1320.0,,22,agmarknet_2021
 2021-02-15,Maize,All reporting mandis,Rajasthan,1283.0,,15,agmarknet_2021
-2021-02-22,Maize,All reporting mandis,Rajasthan,1300.0,,19,agmarknet_2021
-2021-03-01,Maize,All reporting mandis,Rajasthan,1323.0,,13,agmarknet_2021
+2021-02-22,Maize,All reporting mandis,Rajasthan,1300.0,,20,agmarknet_2021
+2021-03-01,Maize,All reporting mandis,Rajasthan,1328.0,,13,agmarknet_2021
 2021-03-08,Maize,All reporting mandis,Rajasthan,1350.0,,13,agmarknet_2021
 2021-03-15,Maize,All reporting mandis,Rajasthan,1515.0,,14,agmarknet_2021
 2021-03-22,Maize,All reporting mandis,Rajasthan,1356.0,,12,agmarknet_2021
@@ -4038,16 +4038,16 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2024-12-16,Maize,All reporting mandis,Telangana,2451.0,,1,datagovin_ap_ka_ts
 2024-12-30,Maize,All reporting mandis,Telangana,2225.0,,1,datagovin_ap_ka_ts
 2021-01-04,Maize,All reporting mandis,Uttar Pradesh,1560.0,,6,agmarknet_2021
-2021-01-11,Maize,All reporting mandis,Uttar Pradesh,1760.0,,45,agmarknet_2021
-2021-01-18,Maize,All reporting mandis,Uttar Pradesh,1620.0,,44,agmarknet_2021
-2021-01-25,Maize,All reporting mandis,Uttar Pradesh,1620.0,,41,agmarknet_2021
-2021-02-01,Maize,All reporting mandis,Uttar Pradesh,1550.0,,42,agmarknet_2021
-2021-02-08,Maize,All reporting mandis,Uttar Pradesh,1460.0,,38,agmarknet_2021
-2021-02-15,Maize,All reporting mandis,Uttar Pradesh,1400.0,,34,agmarknet_2021
-2021-02-22,Maize,All reporting mandis,Uttar Pradesh,1420.0,,37,agmarknet_2021
-2021-03-01,Maize,All reporting mandis,Uttar Pradesh,1358.0,,36,agmarknet_2021
-2021-03-08,Maize,All reporting mandis,Uttar Pradesh,1350.0,,37,agmarknet_2021
-2021-03-15,Maize,All reporting mandis,Uttar Pradesh,1342.0,,35,agmarknet_2021
+2021-01-11,Maize,All reporting mandis,Uttar Pradesh,1730.0,,46,agmarknet_2021
+2021-01-18,Maize,All reporting mandis,Uttar Pradesh,1620.0,,45,agmarknet_2021
+2021-01-25,Maize,All reporting mandis,Uttar Pradesh,1622.0,,42,agmarknet_2021
+2021-02-01,Maize,All reporting mandis,Uttar Pradesh,1550.0,,43,agmarknet_2021
+2021-02-08,Maize,All reporting mandis,Uttar Pradesh,1460.0,,39,agmarknet_2021
+2021-02-15,Maize,All reporting mandis,Uttar Pradesh,1400.0,,35,agmarknet_2021
+2021-02-22,Maize,All reporting mandis,Uttar Pradesh,1421.0,,38,agmarknet_2021
+2021-03-01,Maize,All reporting mandis,Uttar Pradesh,1375.0,,37,agmarknet_2021
+2021-03-08,Maize,All reporting mandis,Uttar Pradesh,1354.0,,38,agmarknet_2021
+2021-03-15,Maize,All reporting mandis,Uttar Pradesh,1345.0,,36,agmarknet_2021
 2021-03-22,Maize,All reporting mandis,Uttar Pradesh,1388.0,,37,agmarknet_2021
 2021-03-29,Maize,All reporting mandis,Uttar Pradesh,1435.0,,24,agmarknet_2021
 2021-04-05,Maize,All reporting mandis,Uttar Pradesh,1490.0,,33,agmarknet_2021
@@ -4095,14 +4095,14 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2025-05-26,Maize,All reporting mandis,Uttar Pradesh,2320.0,,51,agmarknet_2024_25
 2025-06-02,Maize,All reporting mandis,Uttar Pradesh,2270.0,,57,agmarknet_2024_25
 2025-06-09,Maize,All reporting mandis,Uttar Pradesh,2225.0,,66,agmarknet_2024_25
-2025-06-16,Maize,All reporting mandis,Uttar Pradesh,2225.0,,69,agmarknet_2024_25
+2025-06-16,Maize,All reporting mandis,Uttar Pradesh,2226.0,,70,agmarknet_2024_25
 2025-06-23,Maize,All reporting mandis,Uttar Pradesh,2108.0,,70,agmarknet_2024_25
 2025-06-30,Maize,All reporting mandis,Uttar Pradesh,2095.0,,70,agmarknet_2024_25
 2025-07-07,Maize,All reporting mandis,Uttar Pradesh,2055.0,,68,agmarknet_2024_25
 2025-07-14,Maize,All reporting mandis,Uttar Pradesh,2052.0,,70,agmarknet_2024_25
-2025-07-21,Maize,All reporting mandis,Uttar Pradesh,2090.0,,69,agmarknet_2024_25
+2025-07-21,Maize,All reporting mandis,Uttar Pradesh,2095.0,,70,agmarknet_2024_25
 2025-07-28,Maize,All reporting mandis,Uttar Pradesh,2200.0,,71,agmarknet_2024_25
-2025-08-04,Maize,All reporting mandis,Uttar Pradesh,2148.0,,66,agmarknet_2024_25
+2025-08-04,Maize,All reporting mandis,Uttar Pradesh,2150.0,,67,agmarknet_2024_25
 2025-08-11,Maize,All reporting mandis,Uttar Pradesh,2225.0,,59,agmarknet_2024_25
 2010-05-03,Mango,All reporting mandis,Andhra Pradesh,1200.0,,1,datagovin_ap_ka_ts
 2010-05-17,Mango,All reporting mandis,Andhra Pradesh,875.0,,1,datagovin_ap_ka_ts
@@ -4605,7 +4605,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2021-04-26,Mango,All reporting mandis,Uttar Pradesh,4212.0,,6,agmarknet_2021
 2021-05-31,Mango,All reporting mandis,Uttar Pradesh,2958.0,,42,agmarknet_2021
 2021-06-07,Mango,All reporting mandis,Uttar Pradesh,2375.0,,6,agmarknet_2021
-2021-06-21,Mango,All reporting mandis,Uttar Pradesh,2102.0,,70,agmarknet_2021
+2021-06-21,Mango,All reporting mandis,Uttar Pradesh,2105.0,,71,agmarknet_2021
 2021-06-28,Mango,All reporting mandis,Uttar Pradesh,2000.0,,63,agmarknet_2021
 2024-08-12,Mango,All reporting mandis,Uttar Pradesh,3275.0,,2,agmarknet_2024_25
 2024-08-19,Mango,All reporting mandis,Uttar Pradesh,3800.0,,1,agmarknet_2024_25
@@ -10039,9 +10039,9 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-07-06,Onion,All reporting mandis,Haryana,2282.0,1774.0,28,top_panel
 2026-07-13,Onion,All reporting mandis,Haryana,2451.0,1732.2,29,top_panel
 2026-07-20,Onion,All reporting mandis,Haryana,2367.0,1491.2,67,farmstat_live+top_panel
-2026-07-27,Onion,All reporting mandis,Haryana,2450.0,,69,farmstat_live
+2026-07-27,Onion,All reporting mandis,Haryana,2442.0,,68,farmstat_live
 2026-08-03,Onion,All reporting mandis,Haryana,2408.0,,64,farmstat_live
-2026-08-10,Onion,All reporting mandis,Haryana,2500.0,,68,farmstat_live
+2026-08-10,Onion,All reporting mandis,Haryana,2500.0,,67,farmstat_live
 2026-08-17,Onion,All reporting mandis,Haryana,2875.0,,62,farmstat_live
 2026-08-24,Onion,All reporting mandis,Haryana,3533.0,,65,farmstat_live
 2026-08-31,Onion,All reporting mandis,Haryana,3820.0,,64,farmstat_live
@@ -10055,7 +10055,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-10-26,Onion,All reporting mandis,Haryana,4114.0,,49,farmstat_live
 2026-11-02,Onion,All reporting mandis,Haryana,4125.0,,49,farmstat_live
 2026-11-09,Onion,All reporting mandis,Haryana,3902.0,,48,farmstat_live
-2026-11-16,Onion,All reporting mandis,Haryana,3700.0,,47,farmstat_live
+2026-11-16,Onion,All reporting mandis,Haryana,3722.0,,48,farmstat_live
 2026-11-23,Onion,All reporting mandis,Haryana,3571.0,,50,farmstat_live
 2026-11-30,Onion,All reporting mandis,Haryana,3100.0,,51,farmstat_live
 2003-01-06,Onion,All reporting mandis,Himachal Pradesh,525.0,21.3,4,top_panel
@@ -17139,13 +17139,13 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-06-29,Onion,All reporting mandis,Maharashtra,1898.0,140175.4,53,top_panel
 2026-07-06,Onion,All reporting mandis,Maharashtra,2068.0,145346.4,53,top_panel
 2026-07-13,Onion,All reporting mandis,Maharashtra,1990.0,136970.2,52,top_panel
-2026-07-20,Onion,All reporting mandis,Maharashtra,1967.0,96141.4,96,farmstat_live+top_panel
-2026-07-27,Onion,All reporting mandis,Maharashtra,2000.0,,95,farmstat_live
-2026-08-03,Onion,All reporting mandis,Maharashtra,2034.0,,96,farmstat_live
-2026-08-10,Onion,All reporting mandis,Maharashtra,2400.0,,97,farmstat_live
-2026-08-17,Onion,All reporting mandis,Maharashtra,3175.0,,95,farmstat_live
-2026-08-24,Onion,All reporting mandis,Maharashtra,3467.0,,95,farmstat_live
-2026-08-31,Onion,All reporting mandis,Maharashtra,3878.0,,94,farmstat_live
+2026-07-20,Onion,All reporting mandis,Maharashtra,1966.0,96141.4,96,farmstat_live+top_panel
+2026-07-27,Onion,All reporting mandis,Maharashtra,1996.0,,94,farmstat_live
+2026-08-03,Onion,All reporting mandis,Maharashtra,2033.0,,95,farmstat_live
+2026-08-10,Onion,All reporting mandis,Maharashtra,2370.0,,96,farmstat_live
+2026-08-17,Onion,All reporting mandis,Maharashtra,3162.0,,94,farmstat_live
+2026-08-24,Onion,All reporting mandis,Maharashtra,3438.0,,94,farmstat_live
+2026-08-31,Onion,All reporting mandis,Maharashtra,3867.0,,93,farmstat_live
 2026-09-07,Onion,All reporting mandis,Maharashtra,3992.0,,88,farmstat_live
 2026-09-14,Onion,All reporting mandis,Maharashtra,3871.0,,89,farmstat_live
 2026-09-21,Onion,All reporting mandis,Maharashtra,3771.0,,89,farmstat_live
@@ -20580,10 +20580,10 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2021-02-08,Onion,All reporting mandis,Rajasthan,2388.0,,20,agmarknet_2021
 2021-02-15,Onion,All reporting mandis,Rajasthan,2289.0,,18,agmarknet_2021
 2021-02-22,Onion,All reporting mandis,Rajasthan,2600.0,,17,agmarknet_2021
-2021-03-01,Onion,All reporting mandis,Rajasthan,1935.0,,17,agmarknet_2021
+2021-03-01,Onion,All reporting mandis,Rajasthan,1875.0,,17,agmarknet_2021
 2021-03-08,Onion,All reporting mandis,Rajasthan,1725.0,,24,agmarknet_2021
 2021-03-15,Onion,All reporting mandis,Rajasthan,1450.0,,22,agmarknet_2021
-2021-03-22,Onion,All reporting mandis,Rajasthan,1270.0,,21,agmarknet_2021
+2021-03-22,Onion,All reporting mandis,Rajasthan,1260.0,,22,agmarknet_2021
 2021-03-29,Onion,All reporting mandis,Rajasthan,1425.0,,20,agmarknet_2021
 2021-04-05,Onion,All reporting mandis,Rajasthan,1075.0,,22,agmarknet_2021
 2021-04-12,Onion,All reporting mandis,Rajasthan,1018.0,,16,agmarknet_2021
@@ -21170,7 +21170,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-06-29,Onion,All reporting mandis,Telangana,2184.0,7519.6,10,top_panel
 2026-07-06,Onion,All reporting mandis,Telangana,2411.0,7112.2,10,top_panel
 2026-07-13,Onion,All reporting mandis,Telangana,2370.0,6874.6,9,top_panel
-2026-07-20,Onion,All reporting mandis,Telangana,2670.0,6388.9,15,farmstat_live+top_panel
+2026-07-20,Onion,All reporting mandis,Telangana,2835.0,6388.9,14,farmstat_live+top_panel
 2026-07-27,Onion,All reporting mandis,Telangana,2822.0,,18,farmstat_live
 2026-08-03,Onion,All reporting mandis,Telangana,3000.0,,17,farmstat_live
 2026-08-10,Onion,All reporting mandis,Telangana,2961.0,,18,farmstat_live
@@ -21313,127 +21313,127 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-11-23,Onion,All reporting mandis,Tripura,5550.0,,11,farmstat_live
 2026-11-30,Onion,All reporting mandis,Tripura,5425.0,,10,farmstat_live
 2021-01-04,Onion,All reporting mandis,Uttar Pradesh,2350.0,,37,agmarknet_2021
-2021-01-11,Onion,All reporting mandis,Uttar Pradesh,2580.0,,178,agmarknet_2021
-2021-01-18,Onion,All reporting mandis,Uttar Pradesh,2618.0,,188,agmarknet_2021
-2021-01-25,Onion,All reporting mandis,Uttar Pradesh,2600.0,,178,agmarknet_2021
-2021-02-01,Onion,All reporting mandis,Uttar Pradesh,2665.0,,181,agmarknet_2021
-2021-02-08,Onion,All reporting mandis,Uttar Pradesh,2775.0,,176,agmarknet_2021
-2021-02-15,Onion,All reporting mandis,Uttar Pradesh,3000.0,,175,agmarknet_2021
-2021-02-22,Onion,All reporting mandis,Uttar Pradesh,3290.0,,181,agmarknet_2021
-2021-03-01,Onion,All reporting mandis,Uttar Pradesh,2995.0,,174,agmarknet_2021
-2021-03-08,Onion,All reporting mandis,Uttar Pradesh,2570.0,,172,agmarknet_2021
-2021-03-15,Onion,All reporting mandis,Uttar Pradesh,2078.0,,182,agmarknet_2021
+2021-01-11,Onion,All reporting mandis,Uttar Pradesh,2580.0,,180,agmarknet_2021
+2021-01-18,Onion,All reporting mandis,Uttar Pradesh,2618.0,,190,agmarknet_2021
+2021-01-25,Onion,All reporting mandis,Uttar Pradesh,2600.0,,180,agmarknet_2021
+2021-02-01,Onion,All reporting mandis,Uttar Pradesh,2670.0,,182,agmarknet_2021
+2021-02-08,Onion,All reporting mandis,Uttar Pradesh,2775.0,,177,agmarknet_2021
+2021-02-15,Onion,All reporting mandis,Uttar Pradesh,3010.0,,176,agmarknet_2021
+2021-02-22,Onion,All reporting mandis,Uttar Pradesh,3285.0,,182,agmarknet_2021
+2021-03-01,Onion,All reporting mandis,Uttar Pradesh,2990.0,,175,agmarknet_2021
+2021-03-08,Onion,All reporting mandis,Uttar Pradesh,2575.0,,173,agmarknet_2021
+2021-03-15,Onion,All reporting mandis,Uttar Pradesh,2085.0,,184,agmarknet_2021
 2021-03-22,Onion,All reporting mandis,Uttar Pradesh,1752.0,,182,agmarknet_2021
 2021-03-29,Onion,All reporting mandis,Uttar Pradesh,1550.0,,165,agmarknet_2021
-2021-04-05,Onion,All reporting mandis,Uttar Pradesh,1400.0,,175,agmarknet_2021
-2021-04-12,Onion,All reporting mandis,Uttar Pradesh,1400.0,,176,agmarknet_2021
-2021-04-19,Onion,All reporting mandis,Uttar Pradesh,1370.0,,176,agmarknet_2021
+2021-04-05,Onion,All reporting mandis,Uttar Pradesh,1400.0,,176,agmarknet_2021
+2021-04-12,Onion,All reporting mandis,Uttar Pradesh,1400.0,,178,agmarknet_2021
+2021-04-19,Onion,All reporting mandis,Uttar Pradesh,1370.0,,178,agmarknet_2021
 2021-04-26,Onion,All reporting mandis,Uttar Pradesh,1390.0,,166,agmarknet_2021
-2021-05-31,Onion,All reporting mandis,Uttar Pradesh,1460.0,,167,agmarknet_2021
+2021-05-31,Onion,All reporting mandis,Uttar Pradesh,1460.0,,168,agmarknet_2021
 2021-06-07,Onion,All reporting mandis,Uttar Pradesh,1465.0,,31,agmarknet_2021
-2021-06-21,Onion,All reporting mandis,Uttar Pradesh,1780.0,,167,agmarknet_2021
-2021-06-28,Onion,All reporting mandis,Uttar Pradesh,1990.0,,155,agmarknet_2021
-2024-12-30,Onion,All reporting mandis,Uttar Pradesh,2358.0,18578.0,117,top_panel
-2025-01-06,Onion,All reporting mandis,Uttar Pradesh,2360.0,28461.2,121,top_panel
-2025-01-13,Onion,All reporting mandis,Uttar Pradesh,2355.0,28408.4,122,top_panel
-2025-01-20,Onion,All reporting mandis,Uttar Pradesh,2263.0,28853.6,120,top_panel
-2025-01-27,Onion,All reporting mandis,Uttar Pradesh,2146.0,32050.5,121,top_panel
-2025-02-03,Onion,All reporting mandis,Uttar Pradesh,2074.0,31346.2,121,top_panel
-2025-02-10,Onion,All reporting mandis,Uttar Pradesh,2092.0,27095.5,120,top_panel
-2025-02-17,Onion,All reporting mandis,Uttar Pradesh,2292.0,27676.9,124,top_panel
-2025-02-24,Onion,All reporting mandis,Uttar Pradesh,2504.0,25771.1,124,top_panel
-2025-03-03,Onion,All reporting mandis,Uttar Pradesh,2577.0,28018.8,123,top_panel
-2025-03-10,Onion,All reporting mandis,Uttar Pradesh,2536.0,21633.0,123,top_panel
-2025-03-17,Onion,All reporting mandis,Uttar Pradesh,2351.0,28744.8,123,top_panel
-2025-03-24,Onion,All reporting mandis,Uttar Pradesh,2075.0,31945.5,123,top_panel
-2025-03-31,Onion,All reporting mandis,Uttar Pradesh,1809.0,32089.6,121,top_panel
-2025-04-07,Onion,All reporting mandis,Uttar Pradesh,1637.0,30427.5,119,top_panel
-2025-04-14,Onion,All reporting mandis,Uttar Pradesh,1557.0,33467.3,123,top_panel
-2025-04-21,Onion,All reporting mandis,Uttar Pradesh,1404.0,36167.9,122,top_panel
-2025-04-28,Onion,All reporting mandis,Uttar Pradesh,1290.0,45501.7,123,top_panel
-2025-05-05,Onion,All reporting mandis,Uttar Pradesh,1239.0,37954.5,124,top_panel
-2025-05-12,Onion,All reporting mandis,Uttar Pradesh,1199.0,42816.3,123,top_panel
-2025-05-19,Onion,All reporting mandis,Uttar Pradesh,1197.0,40434.3,121,top_panel
-2025-05-26,Onion,All reporting mandis,Uttar Pradesh,1184.0,41112.0,123,top_panel
-2025-06-02,Onion,All reporting mandis,Uttar Pradesh,1180.0,38923.3,119,top_panel
-2025-06-09,Onion,All reporting mandis,Uttar Pradesh,1176.0,37897.6,120,top_panel
-2025-06-16,Onion,All reporting mandis,Uttar Pradesh,1184.0,36804.6,124,top_panel
-2025-06-23,Onion,All reporting mandis,Uttar Pradesh,1200.0,38357.3,122,top_panel
-2025-06-30,Onion,All reporting mandis,Uttar Pradesh,1314.0,31626.1,125,top_panel
-2025-07-07,Onion,All reporting mandis,Uttar Pradesh,1389.0,26652.5,124,top_panel
-2025-07-14,Onion,All reporting mandis,Uttar Pradesh,1375.0,30479.7,125,top_panel
-2025-07-21,Onion,All reporting mandis,Uttar Pradesh,1380.0,29045.8,123,top_panel
-2025-07-28,Onion,All reporting mandis,Uttar Pradesh,1372.0,28232.7,125,top_panel
-2025-08-04,Onion,All reporting mandis,Uttar Pradesh,1366.0,26313.6,124,top_panel
-2025-08-11,Onion,All reporting mandis,Uttar Pradesh,1370.0,26040.9,123,top_panel
-2025-08-18,Onion,All reporting mandis,Uttar Pradesh,1408.0,28948.7,124,top_panel
-2025-08-25,Onion,All reporting mandis,Uttar Pradesh,1441.0,29155.2,124,top_panel
-2025-09-01,Onion,All reporting mandis,Uttar Pradesh,1433.0,26438.9,121,top_panel
-2025-09-08,Onion,All reporting mandis,Uttar Pradesh,1414.0,27892.6,124,top_panel
-2025-09-15,Onion,All reporting mandis,Uttar Pradesh,1400.0,28553.7,124,top_panel
-2025-09-22,Onion,All reporting mandis,Uttar Pradesh,1375.0,30676.9,123,top_panel
-2025-09-29,Onion,All reporting mandis,Uttar Pradesh,1349.0,26312.6,121,top_panel
-2025-10-06,Onion,All reporting mandis,Uttar Pradesh,1338.0,29375.1,120,top_panel
-2025-10-13,Onion,All reporting mandis,Uttar Pradesh,1324.0,29775.7,121,top_panel
-2025-10-20,Onion,All reporting mandis,Uttar Pradesh,1326.0,25428.7,120,top_panel
-2025-10-27,Onion,All reporting mandis,Uttar Pradesh,1296.0,28503.5,122,top_panel
-2025-11-03,Onion,All reporting mandis,Uttar Pradesh,1304.0,17475.4,121,top_panel
-2025-11-10,Onion,All reporting mandis,Uttar Pradesh,1312.0,18352.8,82,top_panel
-2025-11-17,Onion,All reporting mandis,Uttar Pradesh,1280.0,17755.3,80,top_panel
-2025-11-24,Onion,All reporting mandis,Uttar Pradesh,1248.0,12905.6,76,top_panel
-2025-12-01,Onion,All reporting mandis,Uttar Pradesh,1180.0,17914.8,82,top_panel
-2025-12-08,Onion,All reporting mandis,Uttar Pradesh,1126.0,16542.4,84,top_panel
-2025-12-15,Onion,All reporting mandis,Uttar Pradesh,1200.0,13917.0,85,top_panel
-2025-12-22,Onion,All reporting mandis,Uttar Pradesh,1366.0,37569.3,81,top_panel
-2025-12-29,Onion,All reporting mandis,Uttar Pradesh,1370.0,21965.1,83,top_panel
-2026-01-05,Onion,All reporting mandis,Uttar Pradesh,1438.0,12922.4,82,top_panel
-2026-01-12,Onion,All reporting mandis,Uttar Pradesh,1525.0,6925.5,73,top_panel
-2026-01-19,Onion,All reporting mandis,Uttar Pradesh,1510.0,2344.8,51,top_panel
-2026-01-26,Onion,All reporting mandis,Uttar Pradesh,1495.0,1521.1,52,top_panel
-2026-02-02,Onion,All reporting mandis,Uttar Pradesh,1545.0,1619.0,48,top_panel
-2026-02-09,Onion,All reporting mandis,Uttar Pradesh,1454.0,1290.1,48,top_panel
-2026-02-16,Onion,All reporting mandis,Uttar Pradesh,1305.0,3910.8,67,top_panel
-2026-02-23,Onion,All reporting mandis,Uttar Pradesh,1200.0,50061.4,101,top_panel
+2021-06-21,Onion,All reporting mandis,Uttar Pradesh,1780.0,,169,agmarknet_2021
+2021-06-28,Onion,All reporting mandis,Uttar Pradesh,1992.0,,156,agmarknet_2021
+2024-12-30,Onion,All reporting mandis,Uttar Pradesh,2347.0,18675.0,119,top_panel
+2025-01-06,Onion,All reporting mandis,Uttar Pradesh,2356.0,28657.2,122,top_panel
+2025-01-13,Onion,All reporting mandis,Uttar Pradesh,2353.0,28613.0,125,top_panel
+2025-01-20,Onion,All reporting mandis,Uttar Pradesh,2261.0,29031.9,123,top_panel
+2025-01-27,Onion,All reporting mandis,Uttar Pradesh,2146.0,32275.6,124,top_panel
+2025-02-03,Onion,All reporting mandis,Uttar Pradesh,2070.0,31591.0,124,top_panel
+2025-02-10,Onion,All reporting mandis,Uttar Pradesh,2087.0,27322.0,123,top_panel
+2025-02-17,Onion,All reporting mandis,Uttar Pradesh,2292.0,27861.0,127,top_panel
+2025-02-24,Onion,All reporting mandis,Uttar Pradesh,2504.0,25994.3,127,top_panel
+2025-03-03,Onion,All reporting mandis,Uttar Pradesh,2576.0,28274.1,126,top_panel
+2025-03-10,Onion,All reporting mandis,Uttar Pradesh,2533.0,21795.6,125,top_panel
+2025-03-17,Onion,All reporting mandis,Uttar Pradesh,2342.0,28950.2,126,top_panel
+2025-03-24,Onion,All reporting mandis,Uttar Pradesh,2074.0,32091.5,126,top_panel
+2025-03-31,Onion,All reporting mandis,Uttar Pradesh,1810.0,32362.8,124,top_panel
+2025-04-07,Onion,All reporting mandis,Uttar Pradesh,1636.0,30592.0,122,top_panel
+2025-04-14,Onion,All reporting mandis,Uttar Pradesh,1556.0,33702.4,126,top_panel
+2025-04-21,Onion,All reporting mandis,Uttar Pradesh,1402.0,36432.9,125,top_panel
+2025-04-28,Onion,All reporting mandis,Uttar Pradesh,1290.0,45770.9,126,top_panel
+2025-05-05,Onion,All reporting mandis,Uttar Pradesh,1238.0,38163.1,127,top_panel
+2025-05-12,Onion,All reporting mandis,Uttar Pradesh,1198.0,43076.2,126,top_panel
+2025-05-19,Onion,All reporting mandis,Uttar Pradesh,1197.0,40726.4,124,top_panel
+2025-05-26,Onion,All reporting mandis,Uttar Pradesh,1184.0,41403.5,126,top_panel
+2025-06-02,Onion,All reporting mandis,Uttar Pradesh,1180.0,39153.6,122,top_panel
+2025-06-09,Onion,All reporting mandis,Uttar Pradesh,1178.0,38141.8,122,top_panel
+2025-06-16,Onion,All reporting mandis,Uttar Pradesh,1184.0,37055.7,127,top_panel
+2025-06-23,Onion,All reporting mandis,Uttar Pradesh,1201.0,38617.3,125,top_panel
+2025-06-30,Onion,All reporting mandis,Uttar Pradesh,1312.0,31824.1,128,top_panel
+2025-07-07,Onion,All reporting mandis,Uttar Pradesh,1388.0,26844.4,127,top_panel
+2025-07-14,Onion,All reporting mandis,Uttar Pradesh,1375.0,30728.4,128,top_panel
+2025-07-21,Onion,All reporting mandis,Uttar Pradesh,1376.0,29306.2,126,top_panel
+2025-07-28,Onion,All reporting mandis,Uttar Pradesh,1370.0,28493.5,128,top_panel
+2025-08-04,Onion,All reporting mandis,Uttar Pradesh,1366.0,26537.1,127,top_panel
+2025-08-11,Onion,All reporting mandis,Uttar Pradesh,1370.0,26255.0,126,top_panel
+2025-08-18,Onion,All reporting mandis,Uttar Pradesh,1407.0,29185.9,127,top_panel
+2025-08-25,Onion,All reporting mandis,Uttar Pradesh,1440.0,29396.5,127,top_panel
+2025-09-01,Onion,All reporting mandis,Uttar Pradesh,1430.0,26652.6,124,top_panel
+2025-09-08,Onion,All reporting mandis,Uttar Pradesh,1412.0,28085.7,127,top_panel
+2025-09-15,Onion,All reporting mandis,Uttar Pradesh,1400.0,28754.4,127,top_panel
+2025-09-22,Onion,All reporting mandis,Uttar Pradesh,1375.0,30921.7,126,top_panel
+2025-09-29,Onion,All reporting mandis,Uttar Pradesh,1348.0,26506.0,124,top_panel
+2025-10-06,Onion,All reporting mandis,Uttar Pradesh,1335.0,29591.6,123,top_panel
+2025-10-13,Onion,All reporting mandis,Uttar Pradesh,1320.0,29956.7,124,top_panel
+2025-10-20,Onion,All reporting mandis,Uttar Pradesh,1326.0,25438.7,122,top_panel
+2025-10-27,Onion,All reporting mandis,Uttar Pradesh,1296.0,28740.4,125,top_panel
+2025-11-03,Onion,All reporting mandis,Uttar Pradesh,1301.0,17664.0,124,top_panel
+2025-11-10,Onion,All reporting mandis,Uttar Pradesh,1311.0,18603.8,83,top_panel
+2025-11-17,Onion,All reporting mandis,Uttar Pradesh,1280.0,17965.3,81,top_panel
+2025-11-24,Onion,All reporting mandis,Uttar Pradesh,1243.0,13142.6,77,top_panel
+2025-12-01,Onion,All reporting mandis,Uttar Pradesh,1178.0,18159.8,83,top_panel
+2025-12-08,Onion,All reporting mandis,Uttar Pradesh,1125.0,16780.4,85,top_panel
+2025-12-15,Onion,All reporting mandis,Uttar Pradesh,1200.0,14152.1,87,top_panel
+2025-12-22,Onion,All reporting mandis,Uttar Pradesh,1365.0,37778.7,83,top_panel
+2025-12-29,Onion,All reporting mandis,Uttar Pradesh,1370.0,22157.9,85,top_panel
+2026-01-05,Onion,All reporting mandis,Uttar Pradesh,1433.0,13072.8,85,top_panel
+2026-01-12,Onion,All reporting mandis,Uttar Pradesh,1520.0,7135.4,76,top_panel
+2026-01-19,Onion,All reporting mandis,Uttar Pradesh,1498.0,2351.8,52,top_panel
+2026-01-26,Onion,All reporting mandis,Uttar Pradesh,1490.0,1523.3,53,top_panel
+2026-02-02,Onion,All reporting mandis,Uttar Pradesh,1550.0,1623.0,49,top_panel
+2026-02-09,Onion,All reporting mandis,Uttar Pradesh,1454.0,1297.3,50,top_panel
+2026-02-16,Onion,All reporting mandis,Uttar Pradesh,1305.0,3919.5,69,top_panel
+2026-02-23,Onion,All reporting mandis,Uttar Pradesh,1200.0,50126.0,104,top_panel
 2026-03-02,Onion,All reporting mandis,Uttar Pradesh,1200.0,12429.7,67,top_panel
-2026-03-09,Onion,All reporting mandis,Uttar Pradesh,1158.0,17854.9,80,top_panel
-2026-03-16,Onion,All reporting mandis,Uttar Pradesh,1100.0,25727.4,81,top_panel
-2026-03-23,Onion,All reporting mandis,Uttar Pradesh,1102.0,38605.7,89,top_panel
-2026-03-30,Onion,All reporting mandis,Uttar Pradesh,1126.0,39569.9,111,top_panel
-2026-04-06,Onion,All reporting mandis,Uttar Pradesh,1100.0,20580.0,99,top_panel
-2026-04-13,Onion,All reporting mandis,Uttar Pradesh,1100.0,24124.7,99,top_panel
-2026-04-20,Onion,All reporting mandis,Uttar Pradesh,1079.0,29714.1,104,top_panel
-2026-04-27,Onion,All reporting mandis,Uttar Pradesh,1085.0,55421.7,114,top_panel
-2026-05-04,Onion,All reporting mandis,Uttar Pradesh,1082.0,27285.6,100,top_panel
-2026-05-11,Onion,All reporting mandis,Uttar Pradesh,1115.0,28023.1,112,top_panel
-2026-05-18,Onion,All reporting mandis,Uttar Pradesh,1132.0,22940.0,106,top_panel
-2026-05-25,Onion,All reporting mandis,Uttar Pradesh,1100.0,55372.1,120,top_panel
-2026-06-01,Onion,All reporting mandis,Uttar Pradesh,1100.0,25660.7,105,top_panel
-2026-06-08,Onion,All reporting mandis,Uttar Pradesh,1100.0,22491.4,113,top_panel
-2026-06-15,Onion,All reporting mandis,Uttar Pradesh,1120.0,35215.5,105,top_panel
-2026-06-22,Onion,All reporting mandis,Uttar Pradesh,1110.0,37476.6,100,top_panel
-2026-06-29,Onion,All reporting mandis,Uttar Pradesh,1138.0,34404.8,92,top_panel
+2026-03-09,Onion,All reporting mandis,Uttar Pradesh,1162.0,17871.9,81,top_panel
+2026-03-16,Onion,All reporting mandis,Uttar Pradesh,1126.0,27130.4,83,top_panel
+2026-03-23,Onion,All reporting mandis,Uttar Pradesh,1106.0,38890.2,90,top_panel
+2026-03-30,Onion,All reporting mandis,Uttar Pradesh,1126.0,40051.2,113,top_panel
+2026-04-06,Onion,All reporting mandis,Uttar Pradesh,1100.0,20863.3,101,top_panel
+2026-04-13,Onion,All reporting mandis,Uttar Pradesh,1100.0,24476.3,102,top_panel
+2026-04-20,Onion,All reporting mandis,Uttar Pradesh,1085.0,29945.8,107,top_panel
+2026-04-27,Onion,All reporting mandis,Uttar Pradesh,1065.0,55751.2,117,top_panel
+2026-05-04,Onion,All reporting mandis,Uttar Pradesh,1089.0,27324.1,103,top_panel
+2026-05-11,Onion,All reporting mandis,Uttar Pradesh,1118.0,28357.7,114,top_panel
+2026-05-18,Onion,All reporting mandis,Uttar Pradesh,1138.0,22943.1,107,top_panel
+2026-05-25,Onion,All reporting mandis,Uttar Pradesh,1100.0,56205.0,122,top_panel
+2026-06-01,Onion,All reporting mandis,Uttar Pradesh,1098.0,25666.2,106,top_panel
+2026-06-08,Onion,All reporting mandis,Uttar Pradesh,1100.0,22632.1,115,top_panel
+2026-06-15,Onion,All reporting mandis,Uttar Pradesh,1114.0,35295.7,108,top_panel
+2026-06-22,Onion,All reporting mandis,Uttar Pradesh,1108.0,37551.8,102,top_panel
+2026-06-29,Onion,All reporting mandis,Uttar Pradesh,1120.0,34875.6,95,top_panel
 2026-07-06,Onion,All reporting mandis,Uttar Pradesh,1481.0,18208.3,81,top_panel
 2026-07-13,Onion,All reporting mandis,Uttar Pradesh,1545.0,18465.6,81,top_panel
-2026-07-20,Onion,All reporting mandis,Uttar Pradesh,1652.0,14929.9,110,farmstat_live+top_panel
-2026-07-27,Onion,All reporting mandis,Uttar Pradesh,1533.0,,135,farmstat_live
-2026-08-03,Onion,All reporting mandis,Uttar Pradesh,1611.0,,93,farmstat_live
-2026-08-10,Onion,All reporting mandis,Uttar Pradesh,1700.0,,112,farmstat_live
-2026-08-17,Onion,All reporting mandis,Uttar Pradesh,1714.0,,113,farmstat_live
-2026-08-24,Onion,All reporting mandis,Uttar Pradesh,2224.0,,123,farmstat_live
-2026-08-31,Onion,All reporting mandis,Uttar Pradesh,2500.0,,115,farmstat_live
-2026-09-07,Onion,All reporting mandis,Uttar Pradesh,2800.0,,104,farmstat_live
-2026-09-14,Onion,All reporting mandis,Uttar Pradesh,2897.0,,96,farmstat_live
-2026-09-21,Onion,All reporting mandis,Uttar Pradesh,3000.0,,106,farmstat_live
-2026-09-28,Onion,All reporting mandis,Uttar Pradesh,3000.0,,128,farmstat_live
+2026-07-20,Onion,All reporting mandis,Uttar Pradesh,1633.0,14929.9,109,farmstat_live+top_panel
+2026-07-27,Onion,All reporting mandis,Uttar Pradesh,1533.0,,137,farmstat_live
+2026-08-03,Onion,All reporting mandis,Uttar Pradesh,1632.0,,94,farmstat_live
+2026-08-10,Onion,All reporting mandis,Uttar Pradesh,1700.0,,113,farmstat_live
+2026-08-17,Onion,All reporting mandis,Uttar Pradesh,1707.0,,116,farmstat_live
+2026-08-24,Onion,All reporting mandis,Uttar Pradesh,2214.0,,125,farmstat_live
+2026-08-31,Onion,All reporting mandis,Uttar Pradesh,2500.0,,118,farmstat_live
+2026-09-07,Onion,All reporting mandis,Uttar Pradesh,2800.0,,105,farmstat_live
+2026-09-14,Onion,All reporting mandis,Uttar Pradesh,2897.0,,98,farmstat_live
+2026-09-21,Onion,All reporting mandis,Uttar Pradesh,3000.0,,109,farmstat_live
+2026-09-28,Onion,All reporting mandis,Uttar Pradesh,3000.0,,131,farmstat_live
 2026-10-05,Onion,All reporting mandis,Uttar Pradesh,3035.0,,84,farmstat_live
-2026-10-12,Onion,All reporting mandis,Uttar Pradesh,3088.0,,90,farmstat_live
-2026-10-19,Onion,All reporting mandis,Uttar Pradesh,2958.0,,76,farmstat_live
+2026-10-12,Onion,All reporting mandis,Uttar Pradesh,3088.0,,91,farmstat_live
+2026-10-19,Onion,All reporting mandis,Uttar Pradesh,3000.0,,77,farmstat_live
 2026-10-26,Onion,All reporting mandis,Uttar Pradesh,3183.0,,21,farmstat_live
-2026-11-02,Onion,All reporting mandis,Uttar Pradesh,3000.0,,43,farmstat_live
+2026-11-02,Onion,All reporting mandis,Uttar Pradesh,2992.0,,44,farmstat_live
 2026-11-09,Onion,All reporting mandis,Uttar Pradesh,3000.0,,27,farmstat_live
 2026-11-16,Onion,All reporting mandis,Uttar Pradesh,3000.0,,38,farmstat_live
 2026-11-23,Onion,All reporting mandis,Uttar Pradesh,3000.0,,36,farmstat_live
-2026-11-30,Onion,All reporting mandis,Uttar Pradesh,2650.0,,67,farmstat_live
+2026-11-30,Onion,All reporting mandis,Uttar Pradesh,2642.0,,68,farmstat_live
 2021-01-04,Onion,All reporting mandis,Uttarakhand,2250.0,,2,agmarknet_2021
 2021-01-11,Onion,All reporting mandis,Uttarakhand,2000.0,,10,agmarknet_2021
 2021-01-18,Onion,All reporting mandis,Uttarakhand,2011.0,,11,agmarknet_2021
@@ -21550,11 +21550,11 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-10-12,Onion,All reporting mandis,Uttarakhand,3000.0,,15,farmstat_live
 2026-10-19,Onion,All reporting mandis,Uttarakhand,2800.0,,13,farmstat_live
 2026-10-26,Onion,All reporting mandis,Uttarakhand,2975.0,,15,farmstat_live
-2026-11-02,Onion,All reporting mandis,Uttarakhand,3292.0,,14,farmstat_live
-2026-11-09,Onion,All reporting mandis,Uttarakhand,2625.0,,12,farmstat_live
-2026-11-16,Onion,All reporting mandis,Uttarakhand,2750.0,,15,farmstat_live
+2026-11-02,Onion,All reporting mandis,Uttarakhand,3250.0,,15,farmstat_live
+2026-11-09,Onion,All reporting mandis,Uttarakhand,2600.0,,13,farmstat_live
+2026-11-16,Onion,All reporting mandis,Uttarakhand,2750.0,,16,farmstat_live
 2026-11-23,Onion,All reporting mandis,Uttarakhand,2810.0,,14,farmstat_live
-2026-11-30,Onion,All reporting mandis,Uttarakhand,2572.0,,14,farmstat_live
+2026-11-30,Onion,All reporting mandis,Uttarakhand,2575.0,,15,farmstat_live
 2021-01-04,Onion,All reporting mandis,West Bengal,3600.0,,9,agmarknet_2021
 2021-01-11,Onion,All reporting mandis,West Bengal,3600.0,,30,agmarknet_2021
 2021-01-18,Onion,All reporting mandis,West Bengal,3750.0,,35,agmarknet_2021
@@ -21658,15 +21658,15 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-07-06,Onion,All reporting mandis,West Bengal,2618.0,4858.1,49,top_panel
 2026-07-13,Onion,All reporting mandis,West Bengal,2768.0,4811.3,48,top_panel
 2026-07-20,Onion,All reporting mandis,West Bengal,2872.0,3803.4,49,farmstat_live+top_panel
-2026-07-27,Onion,All reporting mandis,West Bengal,2834.0,,52,farmstat_live
-2026-08-03,Onion,All reporting mandis,West Bengal,2800.0,,52,farmstat_live
-2026-08-10,Onion,All reporting mandis,West Bengal,2860.0,,52,farmstat_live
-2026-08-17,Onion,All reporting mandis,West Bengal,3300.0,,54,farmstat_live
-2026-08-24,Onion,All reporting mandis,West Bengal,4243.0,,53,farmstat_live
-2026-08-31,Onion,All reporting mandis,West Bengal,4420.0,,53,farmstat_live
-2026-09-07,Onion,All reporting mandis,West Bengal,4750.0,,53,farmstat_live
-2026-09-14,Onion,All reporting mandis,West Bengal,4800.0,,53,farmstat_live
-2026-09-21,Onion,All reporting mandis,West Bengal,4800.0,,51,farmstat_live
+2026-07-27,Onion,All reporting mandis,West Bengal,2811.0,,53,farmstat_live
+2026-08-03,Onion,All reporting mandis,West Bengal,2800.0,,53,farmstat_live
+2026-08-10,Onion,All reporting mandis,West Bengal,2875.0,,53,farmstat_live
+2026-08-17,Onion,All reporting mandis,West Bengal,3300.0,,55,farmstat_live
+2026-08-24,Onion,All reporting mandis,West Bengal,4242.0,,54,farmstat_live
+2026-08-31,Onion,All reporting mandis,West Bengal,4402.0,,54,farmstat_live
+2026-09-07,Onion,All reporting mandis,West Bengal,4740.0,,54,farmstat_live
+2026-09-14,Onion,All reporting mandis,West Bengal,4800.0,,54,farmstat_live
+2026-09-21,Onion,All reporting mandis,West Bengal,4800.0,,52,farmstat_live
 2026-09-28,Onion,All reporting mandis,West Bengal,4631.0,,50,farmstat_live
 2026-10-05,Onion,All reporting mandis,West Bengal,4524.0,,48,farmstat_live
 2026-10-12,Onion,All reporting mandis,West Bengal,4452.0,,48,farmstat_live
@@ -22054,9 +22054,9 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2021-06-28,Potato,All reporting mandis,Haryana,900.0,,12,agmarknet_2021
 2026-07-20,Potato,All reporting mandis,Haryana,938.0,,66,farmstat_live
 2026-07-27,Potato,All reporting mandis,Haryana,945.0,,68,farmstat_live
-2026-08-03,Potato,All reporting mandis,Haryana,914.0,,69,farmstat_live
-2026-08-10,Potato,All reporting mandis,Haryana,917.0,,67,farmstat_live
-2026-08-17,Potato,All reporting mandis,Haryana,933.0,,67,farmstat_live
+2026-08-03,Potato,All reporting mandis,Haryana,907.0,,68,farmstat_live
+2026-08-10,Potato,All reporting mandis,Haryana,908.0,,66,farmstat_live
+2026-08-17,Potato,All reporting mandis,Haryana,926.0,,66,farmstat_live
 2026-08-24,Potato,All reporting mandis,Haryana,900.0,,64,farmstat_live
 2026-08-31,Potato,All reporting mandis,Haryana,888.0,,62,farmstat_live
 2026-09-07,Potato,All reporting mandis,Haryana,890.0,,61,farmstat_live
@@ -22069,7 +22069,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-10-26,Potato,All reporting mandis,Haryana,892.0,,50,farmstat_live
 2026-11-02,Potato,All reporting mandis,Haryana,900.0,,50,farmstat_live
 2026-11-09,Potato,All reporting mandis,Haryana,932.0,,50,farmstat_live
-2026-11-16,Potato,All reporting mandis,Haryana,1000.0,,51,farmstat_live
+2026-11-16,Potato,All reporting mandis,Haryana,1000.0,,52,farmstat_live
 2026-11-23,Potato,All reporting mandis,Haryana,1000.0,,60,farmstat_live
 2026-11-30,Potato,All reporting mandis,Haryana,985.0,,56,farmstat_live
 2021-01-04,Potato,All reporting mandis,Himachal Pradesh,1250.0,,4,agmarknet_2021
@@ -22087,7 +22087,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2021-03-29,Potato,All reporting mandis,Himachal Pradesh,900.0,,13,agmarknet_2021
 2021-04-05,Potato,All reporting mandis,Himachal Pradesh,900.0,,14,agmarknet_2021
 2021-04-12,Potato,All reporting mandis,Himachal Pradesh,925.0,,13,agmarknet_2021
-2021-04-19,Potato,All reporting mandis,Himachal Pradesh,912.0,,14,agmarknet_2021
+2021-04-19,Potato,All reporting mandis,Himachal Pradesh,925.0,,14,agmarknet_2021
 2021-04-26,Potato,All reporting mandis,Himachal Pradesh,975.0,,15,agmarknet_2021
 2021-05-31,Potato,All reporting mandis,Himachal Pradesh,1150.0,,13,agmarknet_2021
 2021-06-07,Potato,All reporting mandis,Himachal Pradesh,1150.0,,6,agmarknet_2021
@@ -22931,22 +22931,22 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2020-12-07,Potato,All reporting mandis,Maharashtra,2600.0,,1,datagovin_nashik
 2020-12-14,Potato,All reporting mandis,Maharashtra,2100.0,,1,datagovin_nashik
 2020-12-28,Potato,All reporting mandis,Maharashtra,1850.0,,1,datagovin_nashik
-2021-01-11,Potato,All reporting mandis,Maharashtra,1600.0,,17,agmarknet_2021
-2021-01-18,Potato,All reporting mandis,Maharashtra,1375.0,,24,agmarknet_2021
-2021-01-25,Potato,All reporting mandis,Maharashtra,1250.0,,23,agmarknet_2021
-2021-02-01,Potato,All reporting mandis,Maharashtra,1200.0,,24,agmarknet_2021
-2021-02-08,Potato,All reporting mandis,Maharashtra,1150.0,,23,agmarknet_2021
+2021-01-11,Potato,All reporting mandis,Maharashtra,1612.0,,18,agmarknet_2021
+2021-01-18,Potato,All reporting mandis,Maharashtra,1400.0,,25,agmarknet_2021
+2021-01-25,Potato,All reporting mandis,Maharashtra,1262.0,,24,agmarknet_2021
+2021-02-01,Potato,All reporting mandis,Maharashtra,1200.0,,25,agmarknet_2021
+2021-02-08,Potato,All reporting mandis,Maharashtra,1181.0,,24,agmarknet_2021
 2021-02-15,Potato,All reporting mandis,Maharashtra,1188.0,,20,agmarknet_2021
 2021-02-22,Potato,All reporting mandis,Maharashtra,1150.0,,23,agmarknet_2021
-2021-03-01,Potato,All reporting mandis,Maharashtra,1150.0,,24,agmarknet_2021
+2021-03-01,Potato,All reporting mandis,Maharashtra,1150.0,,25,agmarknet_2021
 2021-03-08,Potato,All reporting mandis,Maharashtra,1175.0,,23,agmarknet_2021
 2021-03-15,Potato,All reporting mandis,Maharashtra,1162.0,,20,agmarknet_2021
-2021-03-22,Potato,All reporting mandis,Maharashtra,1075.0,,25,agmarknet_2021
+2021-03-22,Potato,All reporting mandis,Maharashtra,1112.0,,26,agmarknet_2021
 2021-03-29,Potato,All reporting mandis,Maharashtra,1200.0,,22,agmarknet_2021
-2021-04-05,Potato,All reporting mandis,Maharashtra,1250.0,,23,agmarknet_2021
+2021-04-05,Potato,All reporting mandis,Maharashtra,1250.0,,24,agmarknet_2021
 2021-04-12,Potato,All reporting mandis,Maharashtra,1250.0,,18,agmarknet_2021
-2021-04-19,Potato,All reporting mandis,Maharashtra,1200.0,,23,agmarknet_2021
-2021-04-26,Potato,All reporting mandis,Maharashtra,1270.0,,20,agmarknet_2021
+2021-04-19,Potato,All reporting mandis,Maharashtra,1225.0,,24,agmarknet_2021
+2021-04-26,Potato,All reporting mandis,Maharashtra,1290.0,,21,agmarknet_2021
 2021-05-24,Potato,All reporting mandis,Maharashtra,1135.0,,1,datagovin_nashik
 2021-05-31,Potato,All reporting mandis,Maharashtra,1288.0,,26,agmarknet_2021
 2021-06-07,Potato,All reporting mandis,Maharashtra,1275.0,,24,agmarknet_2021
@@ -23011,13 +23011,13 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2022-12-12,Potato,All reporting mandis,Maharashtra,1600.0,,1,datagovin_nashik
 2022-12-19,Potato,All reporting mandis,Maharashtra,1650.0,,1,datagovin_nashik
 2022-12-26,Potato,All reporting mandis,Maharashtra,1675.0,,1,datagovin_nashik
-2026-07-20,Potato,All reporting mandis,Maharashtra,1218.0,,32,farmstat_live
-2026-07-27,Potato,All reporting mandis,Maharashtra,1164.0,,34,farmstat_live
-2026-08-03,Potato,All reporting mandis,Maharashtra,1167.0,,37,farmstat_live
-2026-08-10,Potato,All reporting mandis,Maharashtra,1152.0,,38,farmstat_live
-2026-08-17,Potato,All reporting mandis,Maharashtra,1125.0,,35,farmstat_live
-2026-08-24,Potato,All reporting mandis,Maharashtra,1171.0,,36,farmstat_live
-2026-08-31,Potato,All reporting mandis,Maharashtra,1183.0,,35,farmstat_live
+2026-07-20,Potato,All reporting mandis,Maharashtra,1220.0,,33,farmstat_live
+2026-07-27,Potato,All reporting mandis,Maharashtra,1160.0,,33,farmstat_live
+2026-08-03,Potato,All reporting mandis,Maharashtra,1150.0,,36,farmstat_live
+2026-08-10,Potato,All reporting mandis,Maharashtra,1120.0,,37,farmstat_live
+2026-08-17,Potato,All reporting mandis,Maharashtra,1102.0,,34,farmstat_live
+2026-08-24,Potato,All reporting mandis,Maharashtra,1142.0,,35,farmstat_live
+2026-08-31,Potato,All reporting mandis,Maharashtra,1182.0,,34,farmstat_live
 2026-09-07,Potato,All reporting mandis,Maharashtra,1158.0,,32,farmstat_live
 2026-09-14,Potato,All reporting mandis,Maharashtra,1150.0,,35,farmstat_live
 2026-09-21,Potato,All reporting mandis,Maharashtra,1124.0,,32,farmstat_live
@@ -23132,7 +23132,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-11-30,Potato,All reporting mandis,Odisha,1800.0,,25,farmstat_live
 2021-01-04,Potato,All reporting mandis,Punjab,850.0,,25,agmarknet_2021
 2021-01-11,Potato,All reporting mandis,Punjab,850.0,,73,agmarknet_2021
-2021-01-18,Potato,All reporting mandis,Punjab,800.0,,83,agmarknet_2021
+2021-01-18,Potato,All reporting mandis,Punjab,800.0,,84,agmarknet_2021
 2021-01-25,Potato,All reporting mandis,Punjab,700.0,,72,agmarknet_2021
 2021-02-01,Potato,All reporting mandis,Punjab,650.0,,78,agmarknet_2021
 2021-02-08,Potato,All reporting mandis,Punjab,620.0,,73,agmarknet_2021
@@ -23673,46 +23673,46 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-11-23,Potato,All reporting mandis,Tripura,1633.0,,23,farmstat_live
 2026-11-30,Potato,All reporting mandis,Tripura,1600.0,,25,farmstat_live
 2021-01-04,Potato,All reporting mandis,Uttar Pradesh,945.0,,44,agmarknet_2021
-2021-01-11,Potato,All reporting mandis,Uttar Pradesh,838.0,,193,agmarknet_2021
-2021-01-18,Potato,All reporting mandis,Uttar Pradesh,760.0,,195,agmarknet_2021
-2021-01-25,Potato,All reporting mandis,Uttar Pradesh,700.0,,192,agmarknet_2021
-2021-02-01,Potato,All reporting mandis,Uttar Pradesh,682.0,,196,agmarknet_2021
-2021-02-08,Potato,All reporting mandis,Uttar Pradesh,660.0,,189,agmarknet_2021
+2021-01-11,Potato,All reporting mandis,Uttar Pradesh,840.0,,195,agmarknet_2021
+2021-01-18,Potato,All reporting mandis,Uttar Pradesh,760.0,,196,agmarknet_2021
+2021-01-25,Potato,All reporting mandis,Uttar Pradesh,700.0,,193,agmarknet_2021
+2021-02-01,Potato,All reporting mandis,Uttar Pradesh,680.0,,197,agmarknet_2021
+2021-02-08,Potato,All reporting mandis,Uttar Pradesh,655.0,,190,agmarknet_2021
 2021-02-15,Potato,All reporting mandis,Uttar Pradesh,641.0,,190,agmarknet_2021
-2021-02-22,Potato,All reporting mandis,Uttar Pradesh,650.0,,192,agmarknet_2021
-2021-03-01,Potato,All reporting mandis,Uttar Pradesh,675.0,,189,agmarknet_2021
-2021-03-08,Potato,All reporting mandis,Uttar Pradesh,700.0,,184,agmarknet_2021
-2021-03-15,Potato,All reporting mandis,Uttar Pradesh,700.0,,190,agmarknet_2021
-2021-03-22,Potato,All reporting mandis,Uttar Pradesh,690.0,,190,agmarknet_2021
-2021-03-29,Potato,All reporting mandis,Uttar Pradesh,700.0,,176,agmarknet_2021
-2021-04-05,Potato,All reporting mandis,Uttar Pradesh,745.0,,189,agmarknet_2021
-2021-04-12,Potato,All reporting mandis,Uttar Pradesh,800.0,,185,agmarknet_2021
-2021-04-19,Potato,All reporting mandis,Uttar Pradesh,849.0,,184,agmarknet_2021
+2021-02-22,Potato,All reporting mandis,Uttar Pradesh,650.0,,193,agmarknet_2021
+2021-03-01,Potato,All reporting mandis,Uttar Pradesh,675.0,,190,agmarknet_2021
+2021-03-08,Potato,All reporting mandis,Uttar Pradesh,700.0,,185,agmarknet_2021
+2021-03-15,Potato,All reporting mandis,Uttar Pradesh,700.0,,192,agmarknet_2021
+2021-03-22,Potato,All reporting mandis,Uttar Pradesh,690.0,,191,agmarknet_2021
+2021-03-29,Potato,All reporting mandis,Uttar Pradesh,700.0,,177,agmarknet_2021
+2021-04-05,Potato,All reporting mandis,Uttar Pradesh,742.0,,190,agmarknet_2021
+2021-04-12,Potato,All reporting mandis,Uttar Pradesh,798.0,,187,agmarknet_2021
+2021-04-19,Potato,All reporting mandis,Uttar Pradesh,844.0,,186,agmarknet_2021
 2021-04-26,Potato,All reporting mandis,Uttar Pradesh,890.0,,172,agmarknet_2021
-2021-05-31,Potato,All reporting mandis,Uttar Pradesh,1010.0,,179,agmarknet_2021
+2021-05-31,Potato,All reporting mandis,Uttar Pradesh,1010.0,,181,agmarknet_2021
 2021-06-07,Potato,All reporting mandis,Uttar Pradesh,1000.0,,37,agmarknet_2021
-2021-06-21,Potato,All reporting mandis,Uttar Pradesh,1050.0,,181,agmarknet_2021
+2021-06-21,Potato,All reporting mandis,Uttar Pradesh,1050.0,,182,agmarknet_2021
 2021-06-28,Potato,All reporting mandis,Uttar Pradesh,1060.0,,166,agmarknet_2021
-2026-07-20,Potato,All reporting mandis,Uttar Pradesh,600.0,,134,farmstat_live
-2026-07-27,Potato,All reporting mandis,Uttar Pradesh,618.0,,153,farmstat_live
-2026-08-03,Potato,All reporting mandis,Uttar Pradesh,600.0,,125,farmstat_live
-2026-08-10,Potato,All reporting mandis,Uttar Pradesh,617.0,,141,farmstat_live
-2026-08-17,Potato,All reporting mandis,Uttar Pradesh,600.0,,130,farmstat_live
-2026-08-24,Potato,All reporting mandis,Uttar Pradesh,602.0,,147,farmstat_live
-2026-08-31,Potato,All reporting mandis,Uttar Pradesh,600.0,,148,farmstat_live
-2026-09-07,Potato,All reporting mandis,Uttar Pradesh,600.0,,141,farmstat_live
-2026-09-14,Potato,All reporting mandis,Uttar Pradesh,600.0,,143,farmstat_live
-2026-09-21,Potato,All reporting mandis,Uttar Pradesh,600.0,,152,farmstat_live
-2026-09-28,Potato,All reporting mandis,Uttar Pradesh,600.0,,149,farmstat_live
-2026-10-05,Potato,All reporting mandis,Uttar Pradesh,600.0,,138,farmstat_live
-2026-10-12,Potato,All reporting mandis,Uttar Pradesh,600.0,,143,farmstat_live
-2026-10-19,Potato,All reporting mandis,Uttar Pradesh,600.0,,134,farmstat_live
-2026-10-26,Potato,All reporting mandis,Uttar Pradesh,600.0,,106,farmstat_live
-2026-11-02,Potato,All reporting mandis,Uttar Pradesh,600.0,,77,farmstat_live
-2026-11-09,Potato,All reporting mandis,Uttar Pradesh,600.0,,67,farmstat_live
+2026-07-20,Potato,All reporting mandis,Uttar Pradesh,600.0,,136,farmstat_live
+2026-07-27,Potato,All reporting mandis,Uttar Pradesh,612.0,,155,farmstat_live
+2026-08-03,Potato,All reporting mandis,Uttar Pradesh,600.0,,126,farmstat_live
+2026-08-10,Potato,All reporting mandis,Uttar Pradesh,608.0,,143,farmstat_live
+2026-08-17,Potato,All reporting mandis,Uttar Pradesh,600.0,,131,farmstat_live
+2026-08-24,Potato,All reporting mandis,Uttar Pradesh,601.0,,149,farmstat_live
+2026-08-31,Potato,All reporting mandis,Uttar Pradesh,600.0,,151,farmstat_live
+2026-09-07,Potato,All reporting mandis,Uttar Pradesh,600.0,,143,farmstat_live
+2026-09-14,Potato,All reporting mandis,Uttar Pradesh,600.0,,146,farmstat_live
+2026-09-21,Potato,All reporting mandis,Uttar Pradesh,600.0,,154,farmstat_live
+2026-09-28,Potato,All reporting mandis,Uttar Pradesh,600.0,,152,farmstat_live
+2026-10-05,Potato,All reporting mandis,Uttar Pradesh,600.0,,141,farmstat_live
+2026-10-12,Potato,All reporting mandis,Uttar Pradesh,600.0,,146,farmstat_live
+2026-10-19,Potato,All reporting mandis,Uttar Pradesh,600.0,,136,farmstat_live
+2026-10-26,Potato,All reporting mandis,Uttar Pradesh,600.0,,109,farmstat_live
+2026-11-02,Potato,All reporting mandis,Uttar Pradesh,600.0,,78,farmstat_live
+2026-11-09,Potato,All reporting mandis,Uttar Pradesh,600.0,,68,farmstat_live
 2026-11-16,Potato,All reporting mandis,Uttar Pradesh,600.0,,68,farmstat_live
 2026-11-23,Potato,All reporting mandis,Uttar Pradesh,600.0,,63,farmstat_live
-2026-11-30,Potato,All reporting mandis,Uttar Pradesh,600.0,,128,farmstat_live
+2026-11-30,Potato,All reporting mandis,Uttar Pradesh,600.0,,130,farmstat_live
 2003-01-27,Potato,All reporting mandis,Uttarakhand,161.0,3806.0,1,top_panel
 2003-02-03,Potato,All reporting mandis,Uttarakhand,173.0,1201.0,1,top_panel
 2003-02-10,Potato,All reporting mandis,Uttarakhand,174.0,1302.8,2,top_panel
@@ -24911,11 +24911,11 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-10-12,Potato,All reporting mandis,Uttarakhand,888.0,,15,farmstat_live
 2026-10-19,Potato,All reporting mandis,Uttarakhand,900.0,,16,farmstat_live
 2026-10-26,Potato,All reporting mandis,Uttarakhand,900.0,,17,farmstat_live
-2026-11-02,Potato,All reporting mandis,Uttarakhand,948.0,,16,farmstat_live
-2026-11-09,Potato,All reporting mandis,Uttarakhand,942.0,,14,farmstat_live
-2026-11-16,Potato,All reporting mandis,Uttarakhand,921.0,,15,farmstat_live
+2026-11-02,Potato,All reporting mandis,Uttarakhand,930.0,,17,farmstat_live
+2026-11-09,Potato,All reporting mandis,Uttarakhand,933.0,,15,farmstat_live
+2026-11-16,Potato,All reporting mandis,Uttarakhand,910.0,,16,farmstat_live
 2026-11-23,Potato,All reporting mandis,Uttarakhand,900.0,,15,farmstat_live
-2026-11-30,Potato,All reporting mandis,Uttarakhand,900.0,,15,farmstat_live
+2026-11-30,Potato,All reporting mandis,Uttarakhand,900.0,,16,farmstat_live
 2003-01-06,Potato,All reporting mandis,West Bengal,264.0,7378.0,4,top_panel
 2003-01-13,Potato,All reporting mandis,West Bengal,236.0,5233.0,7,top_panel
 2003-01-20,Potato,All reporting mandis,West Bengal,243.0,10341.0,9,top_panel
@@ -26146,14 +26146,14 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-07-13,Potato,All reporting mandis,West Bengal,781.0,7803.8,61,top_panel
 2026-07-20,Potato,All reporting mandis,West Bengal,808.0,7675.0,66,farmstat_live+top_panel
 2026-07-27,Potato,All reporting mandis,West Bengal,770.0,210.4,70,farmstat_live+top_panel
-2026-08-03,Potato,All reporting mandis,West Bengal,718.0,,72,farmstat_live
-2026-08-10,Potato,All reporting mandis,West Bengal,700.0,,71,farmstat_live
+2026-08-03,Potato,All reporting mandis,West Bengal,716.0,,73,farmstat_live
+2026-08-10,Potato,All reporting mandis,West Bengal,700.0,,72,farmstat_live
 2026-08-17,Potato,All reporting mandis,West Bengal,715.0,,74,farmstat_live
-2026-08-24,Potato,All reporting mandis,West Bengal,733.0,,72,farmstat_live
-2026-08-31,Potato,All reporting mandis,West Bengal,710.0,,72,farmstat_live
+2026-08-24,Potato,All reporting mandis,West Bengal,730.0,,73,farmstat_live
+2026-08-31,Potato,All reporting mandis,West Bengal,700.0,,73,farmstat_live
 2026-09-07,Potato,All reporting mandis,West Bengal,700.0,,73,farmstat_live
-2026-09-14,Potato,All reporting mandis,West Bengal,720.0,,72,farmstat_live
-2026-09-21,Potato,All reporting mandis,West Bengal,711.0,,71,farmstat_live
+2026-09-14,Potato,All reporting mandis,West Bengal,720.0,,73,farmstat_live
+2026-09-21,Potato,All reporting mandis,West Bengal,709.0,,72,farmstat_live
 2026-09-28,Potato,All reporting mandis,West Bengal,700.0,,69,farmstat_live
 2026-10-05,Potato,All reporting mandis,West Bengal,699.0,,68,farmstat_live
 2026-10-12,Potato,All reporting mandis,West Bengal,702.0,,66,farmstat_live
@@ -31080,10 +31080,10 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-07-06,Tomato,All reporting mandis,Haryana,2496.0,1834.9,33,top_panel
 2026-07-13,Tomato,All reporting mandis,Haryana,2330.0,1288.0,35,top_panel
 2026-07-20,Tomato,All reporting mandis,Haryana,2319.0,1428.7,63,farmstat_live+top_panel
-2026-07-27,Tomato,All reporting mandis,Haryana,2308.0,248.5,63,farmstat_live+top_panel
-2026-08-03,Tomato,All reporting mandis,Haryana,2250.0,,63,farmstat_live
-2026-08-10,Tomato,All reporting mandis,Haryana,2355.0,,62,farmstat_live
-2026-08-17,Tomato,All reporting mandis,Haryana,2245.0,,64,farmstat_live
+2026-07-27,Tomato,All reporting mandis,Haryana,2304.0,248.5,62,farmstat_live+top_panel
+2026-08-03,Tomato,All reporting mandis,Haryana,2255.0,,62,farmstat_live
+2026-08-10,Tomato,All reporting mandis,Haryana,2360.0,,61,farmstat_live
+2026-08-17,Tomato,All reporting mandis,Haryana,2250.0,,63,farmstat_live
 2026-08-24,Tomato,All reporting mandis,Haryana,2200.0,,61,farmstat_live
 2026-08-31,Tomato,All reporting mandis,Haryana,2566.0,,60,farmstat_live
 2026-09-07,Tomato,All reporting mandis,Haryana,2494.0,,58,farmstat_live
@@ -31096,7 +31096,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-10-26,Tomato,All reporting mandis,Haryana,2010.0,,48,farmstat_live
 2026-11-02,Tomato,All reporting mandis,Haryana,2166.0,,48,farmstat_live
 2026-11-09,Tomato,All reporting mandis,Haryana,2166.0,,46,farmstat_live
-2026-11-16,Tomato,All reporting mandis,Haryana,2093.0,,47,farmstat_live
+2026-11-16,Tomato,All reporting mandis,Haryana,2096.0,,48,farmstat_live
 2026-11-23,Tomato,All reporting mandis,Haryana,2000.0,,50,farmstat_live
 2026-11-30,Tomato,All reporting mandis,Haryana,1983.0,,49,farmstat_live
 2003-01-06,Tomato,All reporting mandis,Himachal Pradesh,636.0,21.9,4,top_panel
@@ -38050,12 +38050,12 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-07-06,Tomato,All reporting mandis,Maharashtra,1941.0,6812.1,30,top_panel
 2026-07-13,Tomato,All reporting mandis,Maharashtra,1754.0,8131.1,30,top_panel
 2026-07-20,Tomato,All reporting mandis,Maharashtra,1569.0,5820.5,47,farmstat_live+top_panel
-2026-07-27,Tomato,All reporting mandis,Maharashtra,1580.0,53.7,47,farmstat_live+top_panel
-2026-08-03,Tomato,All reporting mandis,Maharashtra,1500.0,,48,farmstat_live
-2026-08-10,Tomato,All reporting mandis,Maharashtra,1383.0,,48,farmstat_live
-2026-08-17,Tomato,All reporting mandis,Maharashtra,1192.0,,50,farmstat_live
-2026-08-24,Tomato,All reporting mandis,Maharashtra,1045.0,,48,farmstat_live
-2026-08-31,Tomato,All reporting mandis,Maharashtra,1267.0,,49,farmstat_live
+2026-07-27,Tomato,All reporting mandis,Maharashtra,1580.0,53.7,46,farmstat_live+top_panel
+2026-08-03,Tomato,All reporting mandis,Maharashtra,1500.0,,47,farmstat_live
+2026-08-10,Tomato,All reporting mandis,Maharashtra,1383.0,,47,farmstat_live
+2026-08-17,Tomato,All reporting mandis,Maharashtra,1175.0,,48,farmstat_live
+2026-08-24,Tomato,All reporting mandis,Maharashtra,1040.0,,47,farmstat_live
+2026-08-31,Tomato,All reporting mandis,Maharashtra,1267.0,,48,farmstat_live
 2026-09-07,Tomato,All reporting mandis,Maharashtra,1255.0,,45,farmstat_live
 2026-09-14,Tomato,All reporting mandis,Maharashtra,1088.0,,45,farmstat_live
 2026-09-21,Tomato,All reporting mandis,Maharashtra,1179.0,,46,farmstat_live
@@ -38996,29 +38996,29 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2020-12-28,Tomato,All reporting mandis,NCT of Delhi,1911.0,3376.4,3,top_panel
 2021-01-04,Tomato,All reporting mandis,NCT of Delhi,1191.0,3245.0,3,top_panel
 2021-01-11,Tomato,All reporting mandis,NCT of Delhi,1194.0,1342.4,2,top_panel
-2021-01-18,Tomato,All reporting mandis,NCT of Delhi,899.0,1652.4,3,agmarknet_2021+top_panel
-2021-01-25,Tomato,All reporting mandis,NCT of Delhi,1188.0,3466.8,4,agmarknet_2021+top_panel
-2021-02-01,Tomato,All reporting mandis,NCT of Delhi,1090.0,3299.5,4,agmarknet_2021+top_panel
-2021-02-08,Tomato,All reporting mandis,NCT of Delhi,1332.0,4186.4,4,agmarknet_2021+top_panel
-2021-02-15,Tomato,All reporting mandis,NCT of Delhi,1001.0,5542.2,4,agmarknet_2021+top_panel
-2021-02-22,Tomato,All reporting mandis,NCT of Delhi,874.0,6047.6,5,agmarknet_2021+top_panel
-2021-03-01,Tomato,All reporting mandis,NCT of Delhi,742.0,5270.5,4,agmarknet_2021+top_panel
-2021-03-08,Tomato,All reporting mandis,NCT of Delhi,720.0,5274.2,4,agmarknet_2021+top_panel
-2021-03-15,Tomato,All reporting mandis,NCT of Delhi,738.0,6474.0,4,agmarknet_2021+top_panel
-2021-03-22,Tomato,All reporting mandis,NCT of Delhi,836.0,5035.6,4,agmarknet_2021+top_panel
-2021-03-29,Tomato,All reporting mandis,NCT of Delhi,1090.0,1863.4,4,agmarknet_2021+top_panel
-2021-04-05,Tomato,All reporting mandis,NCT of Delhi,1216.0,4687.7,4,agmarknet_2021+top_panel
-2021-04-12,Tomato,All reporting mandis,NCT of Delhi,1200.0,3590.0,4,agmarknet_2021+top_panel
-2021-04-19,Tomato,All reporting mandis,NCT of Delhi,954.0,4208.6,4,agmarknet_2021+top_panel
-2021-04-26,Tomato,All reporting mandis,NCT of Delhi,698.0,2917.6,3,agmarknet_2021+top_panel
+2021-01-18,Tomato,All reporting mandis,NCT of Delhi,815.0,1652.4,2,top_panel
+2021-01-25,Tomato,All reporting mandis,NCT of Delhi,1194.0,3466.8,3,top_panel
+2021-02-01,Tomato,All reporting mandis,NCT of Delhi,1207.0,3299.5,3,top_panel
+2021-02-08,Tomato,All reporting mandis,NCT of Delhi,1639.0,4186.4,3,top_panel
+2021-02-15,Tomato,All reporting mandis,NCT of Delhi,1187.0,5542.2,3,top_panel
+2021-02-22,Tomato,All reporting mandis,NCT of Delhi,874.0,6047.6,3,top_panel
+2021-03-01,Tomato,All reporting mandis,NCT of Delhi,838.0,5270.5,3,top_panel
+2021-03-08,Tomato,All reporting mandis,NCT of Delhi,817.0,5274.2,3,top_panel
+2021-03-15,Tomato,All reporting mandis,NCT of Delhi,759.0,6474.0,3,top_panel
+2021-03-22,Tomato,All reporting mandis,NCT of Delhi,922.0,5035.6,3,top_panel
+2021-03-29,Tomato,All reporting mandis,NCT of Delhi,1377.0,1863.4,3,top_panel
+2021-04-05,Tomato,All reporting mandis,NCT of Delhi,1309.0,4687.7,3,top_panel
+2021-04-12,Tomato,All reporting mandis,NCT of Delhi,1195.0,3590.0,3,top_panel
+2021-04-19,Tomato,All reporting mandis,NCT of Delhi,932.0,4208.6,3,top_panel
+2021-04-26,Tomato,All reporting mandis,NCT of Delhi,627.0,2917.6,2,top_panel
 2021-05-03,Tomato,All reporting mandis,NCT of Delhi,565.0,2881.0,2,top_panel
 2021-05-10,Tomato,All reporting mandis,NCT of Delhi,449.0,3465.9,3,top_panel
 2021-05-17,Tomato,All reporting mandis,NCT of Delhi,408.0,3299.3,3,top_panel
 2021-05-24,Tomato,All reporting mandis,NCT of Delhi,499.0,3761.3,3,top_panel
-2021-05-31,Tomato,All reporting mandis,NCT of Delhi,414.0,3215.8,4,agmarknet_2021+top_panel
+2021-05-31,Tomato,All reporting mandis,NCT of Delhi,463.0,3215.8,3,top_panel
 2021-06-07,Tomato,All reporting mandis,NCT of Delhi,568.0,3845.4,3,top_panel
 2021-06-14,Tomato,All reporting mandis,NCT of Delhi,714.0,3256.6,2,top_panel
-2021-06-21,Tomato,All reporting mandis,NCT of Delhi,1031.0,3570.8,4,agmarknet_2021+top_panel
+2021-06-21,Tomato,All reporting mandis,NCT of Delhi,1260.0,3570.8,3,top_panel
 2021-06-28,Tomato,All reporting mandis,NCT of Delhi,1444.0,1854.6,3,top_panel
 2021-07-05,Tomato,All reporting mandis,NCT of Delhi,1989.0,4034.8,3,top_panel
 2021-07-12,Tomato,All reporting mandis,NCT of Delhi,1396.0,3860.2,3,top_panel
@@ -39282,7 +39282,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-06-29,Tomato,All reporting mandis,NCT of Delhi,2818.0,5628.0,3,top_panel
 2026-07-06,Tomato,All reporting mandis,NCT of Delhi,2383.0,5123.1,3,top_panel
 2026-07-13,Tomato,All reporting mandis,NCT of Delhi,2591.0,6970.8,3,top_panel
-2026-07-20,Tomato,All reporting mandis,NCT of Delhi,2316.0,5473.6,5,farmstat_live+top_panel
+2026-07-20,Tomato,All reporting mandis,NCT of Delhi,2316.0,5473.6,3,top_panel
 2026-07-27,Tomato,All reporting mandis,NCT of Delhi,2334.0,,4,farmstat_live
 2026-08-03,Tomato,All reporting mandis,NCT of Delhi,2286.0,,4,farmstat_live
 2026-08-10,Tomato,All reporting mandis,NCT of Delhi,2400.0,,4,farmstat_live
@@ -40498,26 +40498,26 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-06-29,Tomato,All reporting mandis,Odisha,3404.0,2177.9,29,top_panel
 2026-07-06,Tomato,All reporting mandis,Odisha,3408.0,1032.7,29,top_panel
 2026-07-13,Tomato,All reporting mandis,Odisha,3222.0,1168.3,27,top_panel
-2026-07-20,Tomato,All reporting mandis,Odisha,3248.0,1361.3,64,farmstat_live+top_panel
-2026-07-27,Tomato,All reporting mandis,Odisha,3062.0,8.6,70,farmstat_live+top_panel
-2026-08-03,Tomato,All reporting mandis,Odisha,3050.0,,69,farmstat_live
-2026-08-10,Tomato,All reporting mandis,Odisha,3000.0,,64,farmstat_live
-2026-08-17,Tomato,All reporting mandis,Odisha,3000.0,,72,farmstat_live
-2026-08-24,Tomato,All reporting mandis,Odisha,3000.0,,74,farmstat_live
-2026-08-31,Tomato,All reporting mandis,Odisha,3000.0,,69,farmstat_live
-2026-09-07,Tomato,All reporting mandis,Odisha,3100.0,,73,farmstat_live
-2026-09-14,Tomato,All reporting mandis,Odisha,3000.0,,74,farmstat_live
-2026-09-21,Tomato,All reporting mandis,Odisha,3000.0,,71,farmstat_live
-2026-09-28,Tomato,All reporting mandis,Odisha,3462.0,,68,farmstat_live
-2026-10-05,Tomato,All reporting mandis,Odisha,3552.0,,66,farmstat_live
-2026-10-12,Tomato,All reporting mandis,Odisha,3350.0,,67,farmstat_live
-2026-10-19,Tomato,All reporting mandis,Odisha,3184.0,,60,farmstat_live
-2026-10-26,Tomato,All reporting mandis,Odisha,3067.0,,71,farmstat_live
-2026-11-02,Tomato,All reporting mandis,Odisha,3200.0,,69,farmstat_live
-2026-11-09,Tomato,All reporting mandis,Odisha,2935.0,,79,farmstat_live
-2026-11-16,Tomato,All reporting mandis,Odisha,2971.0,,78,farmstat_live
-2026-11-23,Tomato,All reporting mandis,Odisha,2884.0,,76,farmstat_live
-2026-11-30,Tomato,All reporting mandis,Odisha,2775.0,,76,farmstat_live
+2026-07-20,Tomato,All reporting mandis,Odisha,3240.0,1361.3,65,farmstat_live+top_panel
+2026-07-27,Tomato,All reporting mandis,Odisha,3040.0,8.6,71,farmstat_live+top_panel
+2026-08-03,Tomato,All reporting mandis,Odisha,3104.0,,70,farmstat_live
+2026-08-10,Tomato,All reporting mandis,Odisha,3000.0,,65,farmstat_live
+2026-08-17,Tomato,All reporting mandis,Odisha,3000.0,,73,farmstat_live
+2026-08-24,Tomato,All reporting mandis,Odisha,3000.0,,75,farmstat_live
+2026-08-31,Tomato,All reporting mandis,Odisha,3042.0,,70,farmstat_live
+2026-09-07,Tomato,All reporting mandis,Odisha,3100.0,,74,farmstat_live
+2026-09-14,Tomato,All reporting mandis,Odisha,3000.0,,75,farmstat_live
+2026-09-21,Tomato,All reporting mandis,Odisha,3000.0,,72,farmstat_live
+2026-09-28,Tomato,All reporting mandis,Odisha,3425.0,,69,farmstat_live
+2026-10-05,Tomato,All reporting mandis,Odisha,3533.0,,67,farmstat_live
+2026-10-12,Tomato,All reporting mandis,Odisha,3345.0,,68,farmstat_live
+2026-10-19,Tomato,All reporting mandis,Odisha,3167.0,,61,farmstat_live
+2026-10-26,Tomato,All reporting mandis,Odisha,3084.0,,72,farmstat_live
+2026-11-02,Tomato,All reporting mandis,Odisha,3250.0,,70,farmstat_live
+2026-11-09,Tomato,All reporting mandis,Odisha,2948.0,,80,farmstat_live
+2026-11-16,Tomato,All reporting mandis,Odisha,2967.0,,79,farmstat_live
+2026-11-23,Tomato,All reporting mandis,Odisha,2900.0,,77,farmstat_live
+2026-11-30,Tomato,All reporting mandis,Odisha,2800.0,,77,farmstat_live
 2003-01-06,Tomato,All reporting mandis,Punjab,355.0,188.7,2,top_panel
 2003-01-13,Tomato,All reporting mandis,Punjab,393.0,36.0,2,top_panel
 2003-01-20,Tomato,All reporting mandis,Punjab,468.0,270.6,4,top_panel
@@ -41459,21 +41459,21 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2020-12-28,Tomato,All reporting mandis,Punjab,2069.0,1394.8,56,top_panel
 2021-01-04,Tomato,All reporting mandis,Punjab,1832.0,1712.0,63,agmarknet_2021+top_panel
 2021-01-11,Tomato,All reporting mandis,Punjab,1494.0,1756.1,76,agmarknet_2021+top_panel
-2021-01-18,Tomato,All reporting mandis,Punjab,1275.0,1782.6,78,agmarknet_2021+top_panel
+2021-01-18,Tomato,All reporting mandis,Punjab,1250.0,1782.6,79,agmarknet_2021+top_panel
 2021-01-25,Tomato,All reporting mandis,Punjab,1291.0,1337.5,76,agmarknet_2021+top_panel
 2021-02-01,Tomato,All reporting mandis,Punjab,1324.0,1787.6,79,agmarknet_2021+top_panel
 2021-02-08,Tomato,All reporting mandis,Punjab,1535.0,1850.8,70,agmarknet_2021+top_panel
-2021-02-15,Tomato,All reporting mandis,Punjab,1550.0,1644.2,75,agmarknet_2021+top_panel
-2021-02-22,Tomato,All reporting mandis,Punjab,1430.0,2206.3,77,agmarknet_2021+top_panel
+2021-02-15,Tomato,All reporting mandis,Punjab,1546.0,1644.2,76,agmarknet_2021+top_panel
+2021-02-22,Tomato,All reporting mandis,Punjab,1415.0,2206.3,78,agmarknet_2021+top_panel
 2021-03-01,Tomato,All reporting mandis,Punjab,1200.0,1984.6,74,agmarknet_2021+top_panel
-2021-03-08,Tomato,All reporting mandis,Punjab,1200.0,2261.9,76,agmarknet_2021+top_panel
-2021-03-15,Tomato,All reporting mandis,Punjab,1318.0,2362.9,80,agmarknet_2021+top_panel
-2021-03-22,Tomato,All reporting mandis,Punjab,1300.0,1649.8,77,agmarknet_2021+top_panel
-2021-03-29,Tomato,All reporting mandis,Punjab,1467.0,1596.1,77,agmarknet_2021+top_panel
-2021-04-05,Tomato,All reporting mandis,Punjab,1665.0,1944.8,80,agmarknet_2021+top_panel
+2021-03-08,Tomato,All reporting mandis,Punjab,1200.0,2261.9,77,agmarknet_2021+top_panel
+2021-03-15,Tomato,All reporting mandis,Punjab,1308.0,2362.9,81,agmarknet_2021+top_panel
+2021-03-22,Tomato,All reporting mandis,Punjab,1300.0,1649.8,78,agmarknet_2021+top_panel
+2021-03-29,Tomato,All reporting mandis,Punjab,1466.0,1596.1,78,agmarknet_2021+top_panel
+2021-04-05,Tomato,All reporting mandis,Punjab,1658.0,1944.8,81,agmarknet_2021+top_panel
 2021-04-12,Tomato,All reporting mandis,Punjab,1626.0,1975.0,73,agmarknet_2021+top_panel
-2021-04-19,Tomato,All reporting mandis,Punjab,1546.0,1910.3,78,agmarknet_2021+top_panel
-2021-04-26,Tomato,All reporting mandis,Punjab,1200.0,1659.3,72,agmarknet_2021+top_panel
+2021-04-19,Tomato,All reporting mandis,Punjab,1542.0,1910.3,79,agmarknet_2021+top_panel
+2021-04-26,Tomato,All reporting mandis,Punjab,1200.0,1659.3,73,agmarknet_2021+top_panel
 2021-05-03,Tomato,All reporting mandis,Punjab,868.0,2136.1,54,top_panel
 2021-05-10,Tomato,All reporting mandis,Punjab,650.0,1317.6,50,top_panel
 2021-05-17,Tomato,All reporting mandis,Punjab,570.0,1784.6,52,top_panel
@@ -41482,7 +41482,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2021-06-07,Tomato,All reporting mandis,Punjab,569.0,1946.4,63,agmarknet_2021+top_panel
 2021-06-14,Tomato,All reporting mandis,Punjab,781.0,1831.4,53,top_panel
 2021-06-21,Tomato,All reporting mandis,Punjab,830.0,1530.0,73,agmarknet_2021+top_panel
-2021-06-28,Tomato,All reporting mandis,Punjab,1156.0,1110.0,68,agmarknet_2021+top_panel
+2021-06-28,Tomato,All reporting mandis,Punjab,1147.0,1110.0,69,agmarknet_2021+top_panel
 2021-07-05,Tomato,All reporting mandis,Punjab,1250.0,1481.1,51,top_panel
 2021-07-12,Tomato,All reporting mandis,Punjab,1153.0,1101.4,52,top_panel
 2021-07-19,Tomato,All reporting mandis,Punjab,1275.0,814.5,53,top_panel
@@ -44106,7 +44106,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-06-29,Tomato,All reporting mandis,Telangana,1864.0,5312.0,12,top_panel
 2026-07-06,Tomato,All reporting mandis,Telangana,1720.0,6161.3,12,top_panel
 2026-07-13,Tomato,All reporting mandis,Telangana,1568.0,5368.1,11,top_panel
-2026-07-20,Tomato,All reporting mandis,Telangana,1552.0,4818.0,30,farmstat_live+top_panel
+2026-07-20,Tomato,All reporting mandis,Telangana,1602.0,4818.0,29,farmstat_live+top_panel
 2026-07-27,Tomato,All reporting mandis,Telangana,1600.0,63.9,28,farmstat_live+top_panel
 2026-08-03,Tomato,All reporting mandis,Telangana,1443.0,,29,farmstat_live
 2026-08-10,Tomato,All reporting mandis,Telangana,1767.0,,27,farmstat_live
@@ -45447,31 +45447,31 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2020-12-14,Tomato,All reporting mandis,Uttar Pradesh,1725.0,4440.5,85,top_panel
 2020-12-21,Tomato,All reporting mandis,Uttar Pradesh,1340.0,5250.0,85,top_panel
 2020-12-28,Tomato,All reporting mandis,Uttar Pradesh,1344.0,4230.9,85,top_panel
-2021-01-04,Tomato,All reporting mandis,Uttar Pradesh,1292.0,4785.2,108,agmarknet_2021+top_panel
-2021-01-11,Tomato,All reporting mandis,Uttar Pradesh,1050.0,6500.6,187,agmarknet_2021+top_panel
-2021-01-18,Tomato,All reporting mandis,Uttar Pradesh,875.0,6878.6,185,agmarknet_2021+top_panel
-2021-01-25,Tomato,All reporting mandis,Uttar Pradesh,850.0,5649.0,182,agmarknet_2021+top_panel
-2021-02-01,Tomato,All reporting mandis,Uttar Pradesh,855.0,6502.1,187,agmarknet_2021+top_panel
-2021-02-08,Tomato,All reporting mandis,Uttar Pradesh,874.0,6136.5,182,agmarknet_2021+top_panel
+2021-01-04,Tomato,All reporting mandis,Uttar Pradesh,1288.0,4785.2,110,agmarknet_2021+top_panel
+2021-01-11,Tomato,All reporting mandis,Uttar Pradesh,1050.0,6500.6,189,agmarknet_2021+top_panel
+2021-01-18,Tomato,All reporting mandis,Uttar Pradesh,875.0,6878.6,187,agmarknet_2021+top_panel
+2021-01-25,Tomato,All reporting mandis,Uttar Pradesh,850.0,5649.0,184,agmarknet_2021+top_panel
+2021-02-01,Tomato,All reporting mandis,Uttar Pradesh,856.0,6502.1,188,agmarknet_2021+top_panel
+2021-02-08,Tomato,All reporting mandis,Uttar Pradesh,875.0,6136.5,183,agmarknet_2021+top_panel
 2021-02-15,Tomato,All reporting mandis,Uttar Pradesh,829.0,6606.2,179,agmarknet_2021+top_panel
-2021-02-22,Tomato,All reporting mandis,Uttar Pradesh,800.0,5915.4,182,agmarknet_2021+top_panel
-2021-03-01,Tomato,All reporting mandis,Uttar Pradesh,748.0,6689.0,177,agmarknet_2021+top_panel
-2021-03-08,Tomato,All reporting mandis,Uttar Pradesh,700.0,6591.7,181,agmarknet_2021+top_panel
-2021-03-15,Tomato,All reporting mandis,Uttar Pradesh,725.0,6974.0,181,agmarknet_2021+top_panel
-2021-03-22,Tomato,All reporting mandis,Uttar Pradesh,700.0,6535.5,181,agmarknet_2021+top_panel
-2021-03-29,Tomato,All reporting mandis,Uttar Pradesh,750.0,4588.1,175,agmarknet_2021+top_panel
-2021-04-05,Tomato,All reporting mandis,Uttar Pradesh,807.0,6335.5,178,agmarknet_2021+top_panel
-2021-04-12,Tomato,All reporting mandis,Uttar Pradesh,850.0,5528.4,176,agmarknet_2021+top_panel
-2021-04-19,Tomato,All reporting mandis,Uttar Pradesh,827.0,4419.2,175,agmarknet_2021+top_panel
-2021-04-26,Tomato,All reporting mandis,Uttar Pradesh,819.0,3548.7,162,agmarknet_2021+top_panel
+2021-02-22,Tomato,All reporting mandis,Uttar Pradesh,800.0,5915.4,183,agmarknet_2021+top_panel
+2021-03-01,Tomato,All reporting mandis,Uttar Pradesh,748.0,6689.0,178,agmarknet_2021+top_panel
+2021-03-08,Tomato,All reporting mandis,Uttar Pradesh,700.0,6591.7,182,agmarknet_2021+top_panel
+2021-03-15,Tomato,All reporting mandis,Uttar Pradesh,725.0,6974.0,183,agmarknet_2021+top_panel
+2021-03-22,Tomato,All reporting mandis,Uttar Pradesh,700.0,6535.5,182,agmarknet_2021+top_panel
+2021-03-29,Tomato,All reporting mandis,Uttar Pradesh,750.0,4588.1,176,agmarknet_2021+top_panel
+2021-04-05,Tomato,All reporting mandis,Uttar Pradesh,809.0,6335.5,179,agmarknet_2021+top_panel
+2021-04-12,Tomato,All reporting mandis,Uttar Pradesh,850.0,5528.4,178,agmarknet_2021+top_panel
+2021-04-19,Tomato,All reporting mandis,Uttar Pradesh,828.0,4419.2,177,agmarknet_2021+top_panel
+2021-04-26,Tomato,All reporting mandis,Uttar Pradesh,820.0,3548.7,163,agmarknet_2021+top_panel
 2021-05-03,Tomato,All reporting mandis,Uttar Pradesh,806.0,4216.2,81,top_panel
 2021-05-10,Tomato,All reporting mandis,Uttar Pradesh,781.0,5130.1,81,top_panel
 2021-05-17,Tomato,All reporting mandis,Uttar Pradesh,720.0,5415.4,83,top_panel
 2021-05-24,Tomato,All reporting mandis,Uttar Pradesh,757.0,4806.9,82,top_panel
-2021-05-31,Tomato,All reporting mandis,Uttar Pradesh,789.0,4234.9,173,agmarknet_2021+top_panel
+2021-05-31,Tomato,All reporting mandis,Uttar Pradesh,790.0,4234.9,174,agmarknet_2021+top_panel
 2021-06-07,Tomato,All reporting mandis,Uttar Pradesh,800.0,5115.0,101,agmarknet_2021+top_panel
 2021-06-14,Tomato,All reporting mandis,Uttar Pradesh,860.0,4799.4,84,top_panel
-2021-06-21,Tomato,All reporting mandis,Uttar Pradesh,1091.0,3980.8,170,agmarknet_2021+top_panel
+2021-06-21,Tomato,All reporting mandis,Uttar Pradesh,1078.0,3980.8,172,agmarknet_2021+top_panel
 2021-06-28,Tomato,All reporting mandis,Uttar Pradesh,1400.0,3713.4,154,agmarknet_2021+top_panel
 2021-07-05,Tomato,All reporting mandis,Uttar Pradesh,1489.0,3876.6,82,top_panel
 2021-07-12,Tomato,All reporting mandis,Uttar Pradesh,1735.0,3568.2,83,top_panel
@@ -45736,25 +45736,25 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-06-29,Tomato,All reporting mandis,Uttar Pradesh,1500.0,8501.3,50,top_panel
 2026-07-06,Tomato,All reporting mandis,Uttar Pradesh,1800.0,6125.8,39,top_panel
 2026-07-13,Tomato,All reporting mandis,Uttar Pradesh,1904.0,5936.8,42,top_panel
-2026-07-20,Tomato,All reporting mandis,Uttar Pradesh,1833.0,10582.0,99,farmstat_live+top_panel
-2026-07-27,Tomato,All reporting mandis,Uttar Pradesh,1882.0,129.8,117,farmstat_live+top_panel
-2026-08-03,Tomato,All reporting mandis,Uttar Pradesh,1864.0,,81,farmstat_live
-2026-08-10,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,95,farmstat_live
-2026-08-17,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,80,farmstat_live
-2026-08-24,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,106,farmstat_live
-2026-08-31,Tomato,All reporting mandis,Uttar Pradesh,1912.0,,100,farmstat_live
-2026-09-07,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,86,farmstat_live
-2026-09-14,Tomato,All reporting mandis,Uttar Pradesh,1900.0,,101,farmstat_live
-2026-09-21,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,106,farmstat_live
-2026-09-28,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,125,farmstat_live
-2026-10-05,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,88,farmstat_live
-2026-10-12,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,101,farmstat_live
-2026-10-19,Tomato,All reporting mandis,Uttar Pradesh,1948.0,,81,farmstat_live
-2026-10-26,Tomato,All reporting mandis,Uttar Pradesh,1800.0,,37,farmstat_live
-2026-11-02,Tomato,All reporting mandis,Uttar Pradesh,1700.0,,43,farmstat_live
-2026-11-09,Tomato,All reporting mandis,Uttar Pradesh,1596.0,,34,farmstat_live
-2026-11-16,Tomato,All reporting mandis,Uttar Pradesh,1633.0,,43,farmstat_live
-2026-11-23,Tomato,All reporting mandis,Uttar Pradesh,1500.0,,36,farmstat_live
+2026-07-20,Tomato,All reporting mandis,Uttar Pradesh,1821.0,10582.0,98,farmstat_live+top_panel
+2026-07-27,Tomato,All reporting mandis,Uttar Pradesh,1876.0,129.8,118,farmstat_live+top_panel
+2026-08-03,Tomato,All reporting mandis,Uttar Pradesh,1900.0,,82,farmstat_live
+2026-08-10,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,96,farmstat_live
+2026-08-17,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,81,farmstat_live
+2026-08-24,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,108,farmstat_live
+2026-08-31,Tomato,All reporting mandis,Uttar Pradesh,1900.0,,103,farmstat_live
+2026-09-07,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,87,farmstat_live
+2026-09-14,Tomato,All reporting mandis,Uttar Pradesh,1900.0,,103,farmstat_live
+2026-09-21,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,108,farmstat_live
+2026-09-28,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,127,farmstat_live
+2026-10-05,Tomato,All reporting mandis,Uttar Pradesh,1976.0,,90,farmstat_live
+2026-10-12,Tomato,All reporting mandis,Uttar Pradesh,2000.0,,103,farmstat_live
+2026-10-19,Tomato,All reporting mandis,Uttar Pradesh,1892.0,,83,farmstat_live
+2026-10-26,Tomato,All reporting mandis,Uttar Pradesh,1786.0,,38,farmstat_live
+2026-11-02,Tomato,All reporting mandis,Uttar Pradesh,1737.0,,44,farmstat_live
+2026-11-09,Tomato,All reporting mandis,Uttar Pradesh,1600.0,,35,farmstat_live
+2026-11-16,Tomato,All reporting mandis,Uttar Pradesh,1667.0,,44,farmstat_live
+2026-11-23,Tomato,All reporting mandis,Uttar Pradesh,1500.0,,38,farmstat_live
 2026-11-30,Tomato,All reporting mandis,Uttar Pradesh,1500.0,,81,farmstat_live
 2003-01-27,Tomato,All reporting mandis,Uttarakhand,174.0,11232.0,1,top_panel
 2003-02-03,Tomato,All reporting mandis,Uttarakhand,131.0,6697.0,1,top_panel
@@ -46953,8 +46953,8 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2026-10-26,Tomato,All reporting mandis,Uttarakhand,1475.0,,17,farmstat_live
 2026-11-02,Tomato,All reporting mandis,Uttarakhand,1550.0,,16,farmstat_live
 2026-11-09,Tomato,All reporting mandis,Uttarakhand,1616.0,,16,farmstat_live
-2026-11-16,Tomato,All reporting mandis,Uttarakhand,1508.0,,16,farmstat_live
-2026-11-23,Tomato,All reporting mandis,Uttarakhand,1425.0,,16,farmstat_live
+2026-11-16,Tomato,All reporting mandis,Uttarakhand,1517.0,,17,farmstat_live
+2026-11-23,Tomato,All reporting mandis,Uttarakhand,1500.0,,17,farmstat_live
 2026-11-30,Tomato,All reporting mandis,Uttarakhand,1474.0,,16,farmstat_live
 2003-01-06,Tomato,All reporting mandis,West Bengal,167.0,25.0,1,top_panel
 2003-01-13,Tomato,All reporting mandis,West Bengal,184.0,10.0,1,top_panel
@@ -49279,7 +49279,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2021-01-04,Wheat,All reporting mandis,Chattisgarh,1527.0,,1,agmarknet_2021
 2021-01-11,Wheat,All reporting mandis,Chattisgarh,1400.0,,1,agmarknet_2021
 2021-01-18,Wheat,All reporting mandis,Chattisgarh,1926.0,,5,agmarknet_2021
-2021-01-25,Wheat,All reporting mandis,Chattisgarh,1550.0,,5,agmarknet_2021
+2021-01-25,Wheat,All reporting mandis,Chattisgarh,1575.0,,6,agmarknet_2021
 2021-02-01,Wheat,All reporting mandis,Chattisgarh,1975.0,,2,agmarknet_2021
 2021-02-08,Wheat,All reporting mandis,Chattisgarh,2200.0,,1,agmarknet_2021
 2021-02-15,Wheat,All reporting mandis,Chattisgarh,1538.0,,4,agmarknet_2021
@@ -50231,7 +50231,7 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2020-12-28,Wheat,All reporting mandis,Maharashtra,1580.0,,5,datagovin_nashik
 2021-01-04,Wheat,All reporting mandis,Maharashtra,1662.0,,1,datagovin_nashik
 2021-01-11,Wheat,All reporting mandis,Maharashtra,1700.0,,54,agmarknet_2021+datagovin_nashik
-2021-01-18,Wheat,All reporting mandis,Maharashtra,1710.0,,77,agmarknet_2021+datagovin_nashik
+2021-01-18,Wheat,All reporting mandis,Maharashtra,1705.0,,78,agmarknet_2021+datagovin_nashik
 2021-01-25,Wheat,All reporting mandis,Maharashtra,1650.0,,73,agmarknet_2021+datagovin_nashik
 2021-02-01,Wheat,All reporting mandis,Maharashtra,1648.0,,78,agmarknet_2021+datagovin_nashik
 2021-02-08,Wheat,All reporting mandis,Maharashtra,1648.0,,83,agmarknet_2021+datagovin_nashik
@@ -50315,13 +50315,13 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2021-03-01,Wheat,All reporting mandis,Rajasthan,1695.0,,29,agmarknet_2021
 2021-03-08,Wheat,All reporting mandis,Rajasthan,1650.0,,32,agmarknet_2021
 2021-03-15,Wheat,All reporting mandis,Rajasthan,1706.0,,33,agmarknet_2021
-2021-03-22,Wheat,All reporting mandis,Rajasthan,1714.0,,35,agmarknet_2021
+2021-03-22,Wheat,All reporting mandis,Rajasthan,1709.0,,36,agmarknet_2021
 2021-03-29,Wheat,All reporting mandis,Rajasthan,1700.0,,17,agmarknet_2021
-2021-04-05,Wheat,All reporting mandis,Rajasthan,1750.0,,36,agmarknet_2021
+2021-04-05,Wheat,All reporting mandis,Rajasthan,1748.0,,37,agmarknet_2021
 2021-04-12,Wheat,All reporting mandis,Rajasthan,1838.0,,27,agmarknet_2021
-2021-04-19,Wheat,All reporting mandis,Rajasthan,1825.0,,31,agmarknet_2021
+2021-04-19,Wheat,All reporting mandis,Rajasthan,1825.0,,32,agmarknet_2021
 2021-04-26,Wheat,All reporting mandis,Rajasthan,1800.0,,19,agmarknet_2021
-2021-05-31,Wheat,All reporting mandis,Rajasthan,1800.0,,25,agmarknet_2021
+2021-05-31,Wheat,All reporting mandis,Rajasthan,1800.0,,26,agmarknet_2021
 2021-06-07,Wheat,All reporting mandis,Rajasthan,1840.0,,4,agmarknet_2021
 2021-06-21,Wheat,All reporting mandis,Rajasthan,1749.0,,22,agmarknet_2021
 2021-06-28,Wheat,All reporting mandis,Rajasthan,1743.0,,24,agmarknet_2021
@@ -50350,19 +50350,19 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2025-04-28,Wheat,All reporting mandis,Rajasthan,2440.0,,12,agmarknet_2024_25
 2025-05-05,Wheat,All reporting mandis,Rajasthan,2450.0,,19,agmarknet_2024_25
 2025-05-12,Wheat,All reporting mandis,Rajasthan,2500.0,,104,agmarknet_2024_25
-2025-05-19,Wheat,All reporting mandis,Rajasthan,2496.0,,106,agmarknet_2024_25
-2025-05-26,Wheat,All reporting mandis,Rajasthan,2500.0,,105,agmarknet_2024_25
+2025-05-19,Wheat,All reporting mandis,Rajasthan,2497.0,,107,agmarknet_2024_25
+2025-05-26,Wheat,All reporting mandis,Rajasthan,2500.0,,107,agmarknet_2024_25
 2025-06-02,Wheat,All reporting mandis,Rajasthan,2490.0,,104,agmarknet_2024_25
-2025-06-09,Wheat,All reporting mandis,Rajasthan,2481.0,,105,agmarknet_2024_25
-2025-06-16,Wheat,All reporting mandis,Rajasthan,2461.0,,105,agmarknet_2024_25
-2025-06-23,Wheat,All reporting mandis,Rajasthan,2465.0,,101,agmarknet_2024_25
-2025-06-30,Wheat,All reporting mandis,Rajasthan,2467.0,,93,agmarknet_2024_25
+2025-06-09,Wheat,All reporting mandis,Rajasthan,2481.0,,106,agmarknet_2024_25
+2025-06-16,Wheat,All reporting mandis,Rajasthan,2460.0,,106,agmarknet_2024_25
+2025-06-23,Wheat,All reporting mandis,Rajasthan,2466.0,,102,agmarknet_2024_25
+2025-06-30,Wheat,All reporting mandis,Rajasthan,2468.0,,94,agmarknet_2024_25
 2025-07-07,Wheat,All reporting mandis,Rajasthan,2468.0,,97,agmarknet_2024_25
-2025-07-14,Wheat,All reporting mandis,Rajasthan,2494.0,,100,agmarknet_2024_25
-2025-07-21,Wheat,All reporting mandis,Rajasthan,2530.0,,105,agmarknet_2024_25
-2025-07-28,Wheat,All reporting mandis,Rajasthan,2579.0,,100,agmarknet_2024_25
-2025-08-04,Wheat,All reporting mandis,Rajasthan,2576.0,,106,agmarknet_2024_25
-2025-08-11,Wheat,All reporting mandis,Rajasthan,2575.0,,103,agmarknet_2024_25
+2025-07-14,Wheat,All reporting mandis,Rajasthan,2494.0,,101,agmarknet_2024_25
+2025-07-21,Wheat,All reporting mandis,Rajasthan,2530.0,,106,agmarknet_2024_25
+2025-07-28,Wheat,All reporting mandis,Rajasthan,2580.0,,101,agmarknet_2024_25
+2025-08-04,Wheat,All reporting mandis,Rajasthan,2578.0,,107,agmarknet_2024_25
+2025-08-11,Wheat,All reporting mandis,Rajasthan,2576.0,,104,agmarknet_2024_25
 2006-03-27,Wheat,All reporting mandis,Telangana,900.0,,1,datagovin_ap_ka_ts
 2006-04-10,Wheat,All reporting mandis,Telangana,821.0,,1,datagovin_ap_ka_ts
 2006-06-19,Wheat,All reporting mandis,Telangana,840.0,,1,datagovin_ap_ka_ts
@@ -50410,25 +50410,25 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2017-11-13,Wheat,All reporting mandis,Telangana,1565.0,,1,datagovin_ap_ka_ts
 2021-01-04,Wheat,All reporting mandis,Uttar Pradesh,1665.0,,20,agmarknet_2021
 2021-01-11,Wheat,All reporting mandis,Uttar Pradesh,1700.0,,149,agmarknet_2021
-2021-01-18,Wheat,All reporting mandis,Uttar Pradesh,1715.0,,153,agmarknet_2021
-2021-01-25,Wheat,All reporting mandis,Uttar Pradesh,1715.0,,155,agmarknet_2021
-2021-02-01,Wheat,All reporting mandis,Uttar Pradesh,1720.0,,152,agmarknet_2021
-2021-02-08,Wheat,All reporting mandis,Uttar Pradesh,1715.0,,153,agmarknet_2021
-2021-02-15,Wheat,All reporting mandis,Uttar Pradesh,1702.0,,148,agmarknet_2021
-2021-02-22,Wheat,All reporting mandis,Uttar Pradesh,1700.0,,155,agmarknet_2021
-2021-03-01,Wheat,All reporting mandis,Uttar Pradesh,1692.0,,151,agmarknet_2021
-2021-03-08,Wheat,All reporting mandis,Uttar Pradesh,1690.0,,149,agmarknet_2021
-2021-03-15,Wheat,All reporting mandis,Uttar Pradesh,1680.0,,156,agmarknet_2021
-2021-03-22,Wheat,All reporting mandis,Uttar Pradesh,1659.0,,156,agmarknet_2021
+2021-01-18,Wheat,All reporting mandis,Uttar Pradesh,1715.0,,154,agmarknet_2021
+2021-01-25,Wheat,All reporting mandis,Uttar Pradesh,1715.0,,156,agmarknet_2021
+2021-02-01,Wheat,All reporting mandis,Uttar Pradesh,1720.0,,153,agmarknet_2021
+2021-02-08,Wheat,All reporting mandis,Uttar Pradesh,1718.0,,154,agmarknet_2021
+2021-02-15,Wheat,All reporting mandis,Uttar Pradesh,1705.0,,149,agmarknet_2021
+2021-02-22,Wheat,All reporting mandis,Uttar Pradesh,1700.0,,157,agmarknet_2021
+2021-03-01,Wheat,All reporting mandis,Uttar Pradesh,1694.0,,152,agmarknet_2021
+2021-03-08,Wheat,All reporting mandis,Uttar Pradesh,1690.0,,150,agmarknet_2021
+2021-03-15,Wheat,All reporting mandis,Uttar Pradesh,1680.0,,157,agmarknet_2021
+2021-03-22,Wheat,All reporting mandis,Uttar Pradesh,1660.0,,157,agmarknet_2021
 2021-03-29,Wheat,All reporting mandis,Uttar Pradesh,1700.0,,140,agmarknet_2021
-2021-04-05,Wheat,All reporting mandis,Uttar Pradesh,1862.0,,157,agmarknet_2021
-2021-04-12,Wheat,All reporting mandis,Uttar Pradesh,1975.0,,158,agmarknet_2021
-2021-04-19,Wheat,All reporting mandis,Uttar Pradesh,1975.0,,157,agmarknet_2021
+2021-04-05,Wheat,All reporting mandis,Uttar Pradesh,1861.0,,158,agmarknet_2021
+2021-04-12,Wheat,All reporting mandis,Uttar Pradesh,1975.0,,159,agmarknet_2021
+2021-04-19,Wheat,All reporting mandis,Uttar Pradesh,1975.0,,159,agmarknet_2021
 2021-04-26,Wheat,All reporting mandis,Uttar Pradesh,1975.0,,157,agmarknet_2021
-2021-05-31,Wheat,All reporting mandis,Uttar Pradesh,1975.0,,165,agmarknet_2021
+2021-05-31,Wheat,All reporting mandis,Uttar Pradesh,1975.0,,166,agmarknet_2021
 2021-06-07,Wheat,All reporting mandis,Uttar Pradesh,1975.0,,29,agmarknet_2021
-2021-06-21,Wheat,All reporting mandis,Uttar Pradesh,1825.0,,147,agmarknet_2021
-2021-06-28,Wheat,All reporting mandis,Uttar Pradesh,1716.0,,136,agmarknet_2021
+2021-06-21,Wheat,All reporting mandis,Uttar Pradesh,1825.0,,148,agmarknet_2021
+2021-06-28,Wheat,All reporting mandis,Uttar Pradesh,1715.0,,137,agmarknet_2021
 2024-08-12,Wheat,All reporting mandis,Uttar Pradesh,2490.0,,1,agmarknet_2024_25
 2024-08-19,Wheat,All reporting mandis,Uttar Pradesh,2520.0,,1,agmarknet_2024_25
 2024-08-26,Wheat,All reporting mandis,Uttar Pradesh,2496.0,,2,agmarknet_2024_25
@@ -50463,15 +50463,15 @@ date,crop,market,location,price,arrivals_tonnes,n_markets,source
 2025-04-21,Wheat,All reporting mandis,Uttar Pradesh,2450.0,,9,agmarknet_2024_25
 2025-04-28,Wheat,All reporting mandis,Uttar Pradesh,2450.0,,13,agmarknet_2024_25
 2025-05-05,Wheat,All reporting mandis,Uttar Pradesh,2450.0,,18,agmarknet_2024_25
-2025-05-12,Wheat,All reporting mandis,Uttar Pradesh,2452.0,,176,agmarknet_2024_25
+2025-05-12,Wheat,All reporting mandis,Uttar Pradesh,2452.0,,178,agmarknet_2024_25
 2025-05-19,Wheat,All reporting mandis,Uttar Pradesh,2460.0,,184,agmarknet_2024_25
-2025-05-26,Wheat,All reporting mandis,Uttar Pradesh,2470.0,,188,agmarknet_2024_25
-2025-06-02,Wheat,All reporting mandis,Uttar Pradesh,2480.0,,177,agmarknet_2024_25
-2025-06-09,Wheat,All reporting mandis,Uttar Pradesh,2485.0,,174,agmarknet_2024_25
-2025-06-16,Wheat,All reporting mandis,Uttar Pradesh,2489.0,,174,agmarknet_2024_25
-2025-06-23,Wheat,All reporting mandis,Uttar Pradesh,2490.0,,177,agmarknet_2024_25
-2025-06-30,Wheat,All reporting mandis,Uttar Pradesh,2490.0,,167,agmarknet_2024_25
-2025-07-07,Wheat,All reporting mandis,Uttar Pradesh,2491.0,,164,agmarknet_2024_25
+2025-05-26,Wheat,All reporting mandis,Uttar Pradesh,2471.0,,189,agmarknet_2024_25
+2025-06-02,Wheat,All reporting mandis,Uttar Pradesh,2480.0,,179,agmarknet_2024_25
+2025-06-09,Wheat,All reporting mandis,Uttar Pradesh,2485.0,,175,agmarknet_2024_25
+2025-06-16,Wheat,All reporting mandis,Uttar Pradesh,2490.0,,176,agmarknet_2024_25
+2025-06-23,Wheat,All reporting mandis,Uttar Pradesh,2490.0,,178,agmarknet_2024_25
+2025-06-30,Wheat,All reporting mandis,Uttar Pradesh,2491.0,,168,agmarknet_2024_25
+2025-07-07,Wheat,All reporting mandis,Uttar Pradesh,2492.0,,165,agmarknet_2024_25
 2025-07-14,Wheat,All reporting mandis,Uttar Pradesh,2500.0,,169,agmarknet_2024_25
 2025-07-21,Wheat,All reporting mandis,Uttar Pradesh,2500.0,,179,agmarknet_2024_25
 2025-07-28,Wheat,All reporting mandis,Uttar Pradesh,2510.0,,173,agmarknet_2024_25

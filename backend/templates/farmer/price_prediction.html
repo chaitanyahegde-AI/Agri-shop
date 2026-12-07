@@ -1,51 +1,68 @@
 {% extends "app_base.html" %}
-{% block title %}Price Prediction{% endblock %}
+{% from "partials/macros.html" import forecast_rows, empty %}
+{% block title %}Price Forecast{% endblock %}
 {% block content %}
-<h1 class="page-title">Price Prediction</h1><p class="page-sub mb-4">XGBoost regression forecasts the market price 7, 15 and 30 days ahead.</p>
+<h1 class="page-title">Price Forecast</h1>
+<p class="page-sub mb-4">What will the mandi price be in 1, 2 and 4 weeks? The forecast is learned from 20 years of weekly mandi prices, recent price movements, arrivals and weather.</p>
 <div class="row g-4">
-  <div class="col-lg-4"><div class="card-soft">
-    <form id="f">
-      <label class="form-label">Crop</label><select name="crop" class="form-select mb-3">{% for c in crops %}<option>{{ c }}</option>{% endfor %}</select>
-      <label class="form-label">Location</label><select name="location" class="form-select mb-3">{% for s in states %}<option {{ 'selected' if s==state }}>{{ s }}</option>{% endfor %}</select>
-      <label class="form-label">Quantity (kg)</label><input name="quantity" type="number" class="form-control mb-3" value="500">
-      <label class="form-label">Quality</label><select name="quality" class="form-select mb-3"><option>A</option><option>B</option><option>C</option></select>
-      <label class="form-label">Current price (₹/quintal)</label><input name="current_price" type="number" class="form-control mb-3" value="2400" required>
-      <button class="btn btn-primary w-100"><i class="bi bi-graph-up-arrow"></i> Predict price</button>
+  <div class="col-lg-4">
+    <form class="card-soft" method="get">
+      <label class="form-label" for="crop">Crop</label>
+      <select id="crop" name="crop" class="form-select mb-3" required>
+        <option value="" disabled {{ 'selected' if not crop }}>Choose your crop</option>
+        {% for c in crops %}<option {{ 'selected' if c==crop }}>{{ c }}</option>{% endfor %}</select>
+      <label class="form-label" for="state">State</label>
+      <select id="state" name="state" class="form-select mb-3">{% for s in states %}<option {{ 'selected' if s==state }}>{{ s }}</option>{% endfor %}</select>
+      <label class="form-label" for="my_price">Your price (₹ per quintal) <span class="fw-normal text-muted">— optional</span></label>
+      <input id="my_price" name="my_price" type="number" min="1" step="any" inputmode="decimal" class="form-control" value="{{ my_price|int if my_price else '' }}" placeholder="e.g. 2400">
+      <div class="form-text mb-4">We compare it with the mandi price. 1 quintal = 100 kg.</div>
+      <button class="btn btn-primary btn-lg w-100"><i class="bi bi-graph-up-arrow"></i> Show forecast</button>
     </form>
-    <div class="small text-muted mt-3">API: <code>POST /api/ai/price-predict</code></div>
-  </div></div>
+    <div class="disclaimer mt-3">A forecast is a guide, not a promise. The further ahead, the less certain it is — that is why we always show a likely range.</div>
+  </div>
   <div class="col-lg-8">
-    <div class="card-soft mb-4" id="res" style="display:none">
-      <div class="card-header-x"><h5 id="rt">Result</h5><span class="badge-soft b-brown" id="mv"></span></div>
-      <div class="row g-3" id="cards"></div>
-      <div class="mt-3">Confidence <b id="cf"></b><div class="conf-bar mt-1"><span id="cfb"></span></div></div>
-      <pre class="mt-3 small p-3 rounded-3" style="background:#172018;color:#C8F0D4" id="json"></pre>
+    {% if error %}<div class="warn mb-4"><b>No forecast for this choice.</b><br>{{ error }}</div>{% endif %}
+    {% if result %}
+    <div class="card-soft mb-4">
+      <div class="card-header-x"><h5>{{ crop }} · {{ state }}</h5><span class="badge-soft b-brown">{{ result.model_version }}</span></div>
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="forecast-row"><div><div class="when">Mandi price now</div><div class="small text-muted">week of {{ result.price_date|datefmt }}</div></div><div class="price">{{ result.market_price|inr }}</div></div>
+          {{ forecast_rows(result.horizons, result.market_price) }}
+        </div>
+        <div class="col-md-6">
+          <div class="fw-bold mb-2">How sure is this?</div>
+          <p class="mb-2">We tested the forecast on {{ crop }} prices from 2023 to 2026, which it had never seen:</p>
+          <ul class="reasons mb-3">
+            {% for h in result.horizons %}<li>{{ h.weeks }} week{{ 's' if h.weeks > 1 }} ahead: within 10% of the real price <b>{{ (h.within_10pct * 100)|round|int }} times out of 100</b> (typical error {{ h.typical_error_pct|round|int }}%).</li>{% endfor %}
+          </ul>
+          {% if result.data_age_weeks > 1 %}<div class="warn mb-2">The newest mandi price is {{ result.data_age_weeks }} weeks old, so the forecast starts from older data.</div>{% endif %}
+          {% if my_price %}
+            {% set gap = ((my_price - result.market_price) / result.market_price * 100) %}
+            <div class="note"><b>Your price {{ my_price|inr }}</b> is {{ '%.0f'|format(gap|abs) }}% {{ 'above' if gap >= 0 else 'below' }} the mandi average.
+              {% if gap > 25 %}Buyers may find it high.{% elif gap < -10 %}You could ask for more.{% else %}That is a fair price.{% endif %}</div>
+          {% endif %}
+        </div>
+      </div>
     </div>
-    <div class="card"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Prediction history</h5></div><div class="table-wrap"><table class="table-clean">
-      <thead><tr><th>Date</th><th>Crop</th><th>Location</th><th>Current</th><th>7d</th><th>15d</th><th>30d</th><th>Conf.</th></tr></thead><tbody>
-      {% for h in hist %}<tr><td class="small">{{ h.prediction_date.strftime('%d %b %H:%M') }}</td><td>{{ h.crop }}</td><td class="small">{{ h.location }}</td><td>{{ h.current_price|inr }}</td>
-        <td>{{ h.predicted_7_days|inr }}</td><td>{{ h.predicted_15_days|inr }}</td><td>{{ h.predicted_30_days|inr }}</td><td>{{ (h.confidence*100)|round|int }}%</td></tr>{% endfor %}
+    {% endif %}
+    {% if chart and chart.labels %}
+    <div class="card-soft mb-4"><div class="card-header-x"><h5>{{ crop }} mandi price, last 12 months{% if result %} and forecast{% endif %}</h5><span class="text-muted">₹ per quintal, weekly average</span></div>
+      <div class="chart-box"><canvas id="c"></canvas></div>
+      {% if result %}<div class="small text-muted mt-2">Dashed line = forecast. Shaded area = likely range (8 out of 10 past forecasts were inside a range like this).</div>{% endif %}</div>
+    {% elif not result and not error %}
+    <div class="card-soft mb-4">{{ empty('graph-up-arrow', 'Choose a crop and press "Show forecast".') }}</div>
+    {% endif %}
+
+    <div class="card"><div class="p-3 pb-2"><h5 class="fw-bold mb-0">Recent forecasts</h5></div><div class="table-wrap"><table class="table-clean">
+      <thead><tr><th>Made on</th><th>Crop</th><th>State</th><th>Mandi price</th><th>In 1 week</th><th>In 2 weeks</th><th>In 4 weeks</th></tr></thead><tbody>
+      {% for h in hist %}<tr><td>{{ h.prediction_date.strftime('%d %b, %I:%M %p') }}</td><td>{{ h.crop }}</td><td>{{ h.location }}</td><td>{{ h.current_price|inr }}</td>
+        <td>{{ h.predicted_7_days|inr }}</td><td>{{ h.predicted_15_days|inr }}</td><td>{{ h.predicted_30_days|inr }}</td></tr>
+      {% else %}<tr><td colspan="7">{{ empty('clock-history', 'No forecasts yet.') }}</td></tr>{% endfor %}
       </tbody></table></div></div>
   </div>
 </div>
 {% endblock %}
 {% block scripts %}
-<script>
-document.getElementById('f').onsubmit = async e => {
-  e.preventDefault();
-  const b = Object.fromEntries(new FormData(e.target)); b.quantity = +b.quantity; b.current_price = +b.current_price;
-  try {
-    const r = await AG.postJSON('/api/ai/price-predict', b);
-    document.getElementById('res').style.display = '';
-    document.getElementById('rt').textContent = `${b.crop} · ${b.location}`;
-    document.getElementById('mv').textContent = r.model_version;
-    document.getElementById('cards').innerHTML = [['Current price', r.current_price], ['7 days', r.predicted_7_days], ['15 days', r.predicted_15_days], ['30 days', r.predicted_30_days]]
-      .map(([l, v], i) => { const c = ((v - r.current_price) / r.current_price * 100).toFixed(1);
-        return `<div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">${l}</div><div class="m-val">${AG.inr(v)}</div>${i ? `<div class="small fw-bold ${c >= 0 ? 'trend-up' : 'trend-down'}">${c >= 0 ? '+' : ''}${c}%</div>` : '<div class="small text-muted">per quintal</div>'}</div></div>`; }).join('');
-    document.getElementById('cf').textContent = Math.round(r.confidence * 100) + '%';
-    document.getElementById('cfb').style.width = Math.round(r.confidence * 100) + '%';
-    document.getElementById('json').textContent = JSON.stringify(r, null, 2);
-  } catch (err) { AG.toast('Prediction unavailable', err.message); }
-};
-</script>
+{% if chart %}<script>AG.forecastChart(document.getElementById('c'), {{ chart|tojson }});</script>{% endif %}
 {% endblock %}

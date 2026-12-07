@@ -170,6 +170,21 @@ def load_agmarknet_2024_25():
                          "source": "agmarknet_2024_25"})
 
 
+def clean_market_names(markets: pd.Series, states: pd.Series) -> pd.Series:
+    """One spelling per mandi: removes 'APMC' and extra spaces, 'HINGNA' -> 'Hingna', and when the same mandi is
+    written in different ways in one state ('Hingna' / 'HINGNA') keeps the most common spelling.
+    (MySQL compares names without case, so two spellings would be the same mandi there.)
+    Keep in sync with backend/services/market_import.py -> clean_market_name."""
+    m = (markets.astype(str).str.replace(r"\bAPMC\b", " ", case=False, regex=True)
+         .str.split().str.join(" ").str.strip(" -,"))
+    m = m.where(~m.str.isupper(), m.str.title())
+    key = states.astype(str) + "|" + m.str.lower()
+    best = (pd.DataFrame({"key": key, "m": m}).groupby(["key", "m"]).size().reset_index(name="n")
+            .sort_values(["key", "n", "m"], ascending=[True, False, True]).drop_duplicates("key")
+            .set_index("key")["m"])
+    return key.map(best)
+
+
 def build_prices():
     report = {"sources": {}, "cleaning": {}}
     daily = pd.concat([load_datagovin(), load_agmarknet_2021(), load_agmarknet_2024_25()], ignore_index=True)
@@ -177,11 +192,11 @@ def build_prices():
     daily = daily.dropna(subset=["crop", "date", "price", "market"])
     daily["state"] = daily["state"].replace(STATE_ALIASES)
     daily = daily[daily["state"].isin(STATE_POINTS)]
-    daily["market"] = daily["market"].astype(str).str.strip().str.replace(r"\s+APMC$", "", regex=True)
+    daily["market"] = clean_market_names(daily["market"], daily["state"])
     # the same mandi + day can appear in several mirrors -> keep one
-    daily = daily.sort_values("source").drop_duplicates(["crop", "market", "date"])
+    daily = daily.sort_values("source").drop_duplicates(["crop", "state", "market", "date"])
     # daily -> weekly (Monday) per mandi
-    daily["week"] = daily["date"] - pd.to_timedelta(daily["date"].dt.dayofweek, unit="D")
+    daily["week"] = daily["date"] - pd.to_timedelta(daily["date"].dt.day_of_week, unit="D")
     wk_daily = daily.groupby(["crop", "state", "market", "week"]).agg(
         price=("price", "median"), source=("source", "first"), district=("district", "first")).reset_index()
     wk_daily["arrivals_tonnes"] = np.nan
@@ -190,13 +205,14 @@ def build_prices():
     top = top[top["crop"].isin(CROP_COMMODITIES)]
     top["state"] = top["state"].replace(STATE_ALIASES)
     top = top[top["state"].isin(STATE_POINTS)]
-    top["market"] = top["market"].astype(str).str.strip().str.replace(r"\s+APMC$", "", regex=True)
+    top["market"] = top["market"].astype(str)
     top = top.rename(columns={"date": "week"}).drop(columns=["weekly"])
 
     # combine: weekly panels with arrivals win over daily records of the same mandi-week
     allw = pd.concat([top, wk_daily], ignore_index=True)
+    allw["market"] = clean_market_names(allw["market"], allw["state"])
     allw["prio"] = allw["source"].map({"top_panel": 0, "farmstat_live": 1}).fillna(2)
-    allw = allw.sort_values("prio").drop_duplicates(["crop", "market", "week"]).drop(columns="prio")
+    allw = allw.sort_values("prio").drop_duplicates(["crop", "state", "market", "week"]).drop(columns="prio")
     for s, n in allw["source"].value_counts().items():
         report["sources"][s] = {"weekly_mandi_rows": int(n), **SOURCES[s]}
 
@@ -213,8 +229,8 @@ def build_prices():
     report["cleaning"]["outlier_vs_other_mandis_same_week"] = int(bad.sum())
     allw = allw[~bad]
     # remove a value that jumps more than 3x versus the same mandi's neighbouring weeks (data entry errors)
-    allw = allw.sort_values(["crop", "market", "week"])
-    roll = allw.groupby(["crop", "market"])["price"].transform(
+    allw = allw.sort_values(["crop", "state", "market", "week"])
+    roll = allw.groupby(["crop", "state", "market"])["price"].transform(
         lambda s: s.rolling(5, center=True, min_periods=3).median())
     jump = roll.notna() & ((allw["price"] > 3 * roll) | (allw["price"] < roll / 3))
     report["cleaning"]["spike_vs_same_mandi_neighbouring_weeks"] = int(jump.sum())

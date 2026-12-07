@@ -15,6 +15,9 @@ if os.path.exists(tmp_db):
     os.remove(tmp_db)
 os.environ["DATABASE_URL"] = "sqlite:///" + tmp_db
 os.environ["WEATHER_API_ENABLED"] = "false"
+os.environ["DEMO_MODE"] = "true"
+# never write a real admin password from your .env into a file that goes to GitHub
+os.environ["ADMIN_EMAIL"], os.environ["ADMIN_PASSWORD"] = "admin@agrishop.com", "admin123"
 sys.path.insert(0, os.path.join(ROOT, "backend"))
 sys.path.insert(0, ROOT)
 
@@ -51,6 +54,10 @@ def main():
     tables = db.metadata.sorted_tables
     with app.app_context():
         schema = [HEADER.format(title="DATABASE SCHEMA (MySQL 8)", ts=datetime.now().strftime("%Y-%m-%d %H:%M")),
+                  "-- Creates the agri_shop database and its 25 tables with keys, relationships, indexes and rules.",
+                  "-- WARNING: running it again DELETES the existing agri_shop tables and their data.",
+                  "-- You do not need this file if you let the app create the tables (python backend/app.py).",
+                  "",
                   "CREATE DATABASE IF NOT EXISTS agri_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;",
                   "USE agri_shop;", "SET FOREIGN_KEY_CHECKS = 0;", ""]
         for t in reversed(tables):
@@ -66,21 +73,25 @@ def main():
         with open(os.path.join(ROOT, "database", "schema.sql"), "w", encoding="utf-8") as f:
             f.write("\n".join(schema) + "\n")
 
-        seed = [HEADER.format(title="DEMO DATA (run AFTER schema.sql)", ts=datetime.now().strftime("%Y-%m-%d %H:%M")),
+        seed = [HEADER.format(title="DATA (run AFTER schema.sql)", ts=datetime.now().strftime("%Y-%m-%d %H:%M")),
+                "-- Real data: weekly Agmarknet mandi prices and NASA POWER weather (see datasets/README.md).",
+                "-- Sample data for trying the app (DEMO_MODE): farmers, customers, listings, orders, auctions.",
                 "-- Demo logins:  admin@agrishop.com / admin123   farmer1@agrishop.com / farmer123",
                 "--               customer@agrishop.com / customer123",
-                "USE agri_shop;", "SET NAMES utf8mb4;", "SET FOREIGN_KEY_CHECKS = 0;", ""]
+                "-- This file is large: in MySQL Workbench use  File > Run SQL Script...  (do not open it in the editor).",
+                "USE agri_shop;", "SET NAMES utf8mb4;", "SET FOREIGN_KEY_CHECKS = 0;", "SET autocommit = 0;", ""]
         for t in tables:
             rows = db.session.execute(t.select()).fetchall()
             if not rows:
                 continue
             cols = ", ".join(f"`{c.name}`" for c in t.columns)
             seed.append(f"-- {t.name}: {len(rows)} rows")
-            for i in range(0, len(rows), 200):
-                chunk = rows[i:i + 200]
+            for i in range(0, len(rows), 500):
+                chunk = rows[i:i + 500]
                 vals = ",\n".join("(" + ", ".join(lit(v) for v in r) + ")" for r in chunk)
                 seed.append(f"INSERT INTO `{t.name}` ({cols}) VALUES\n{vals};")
             seed.append("")
+        seed.append("COMMIT;")
         seed.append("SET FOREIGN_KEY_CHECKS = 1;")
         with open(os.path.join(ROOT, "database", "seed.sql"), "w", encoding="utf-8") as f:
             f.write("\n".join(seed) + "\n")

@@ -1,178 +1,243 @@
-# 🌱 AGRI SHOP — Intelligent Agricultural Marketplace
+# 🌱 Agri Shop — sell directly, sell at the right time
 
-A website where **farmers sell directly to customers, retailers and wholesalers**, with **AI** that tells farmers
-the future price, the demand, the crop health and **when to sell**.
+Agri Shop is a website where **farmers sell their produce directly to customers, retailers and wholesalers**,
+and get **honest market help**:
+- what the mandi price is today;
+- where the price is likely to go in the next 1–4 weeks;
+- whether more or less produce than usual is reaching the mandis;
+- whether a leaf looks diseased;
+- a clear answer to **"Should I sell now, wait, or try an auction?"**, with the reasons in simple words.
 
-(BE CSE project · Python + Flask + MySQL + Machine Learning + Deep Learning)
+The market help is built on **real government data** (Agmarknet mandi prices, NASA POWER weather) and
+**trained machine-learning models**. Every accuracy number is measured on years of data the models never saw,
+and is shown inside the app.
 
----
+(BE CSE project · Python · Flask · MySQL · XGBoost · Random Forest · MobileNetV2)
 
-## 📦 What is inside this folder?
-
-| Folder / file | What it is |
-|---|---|
-| `backend/` | The website (Python Flask). **`backend/app.py` starts everything.** |
-| `ai_engine/` | The AI: price prediction (XGBoost), demand prediction (Random Forest), crop image analysis (MobileNetV2), recommendations, selling advisor |
-| `database/` | **`schema.sql`** (creates the tables) and **`seed.sql`** (demo data) for MySQL |
-| `datasets/` | Data used to train the AI models |
-| `models/` | Where the deep learning crop model is saved after training |
-| `docs/` | Project documents (HLD, LLD, API, database, ML, DL) |
-| `tests/` | Automatic tests |
-| `.env` | Settings file — **you put your MySQL password here** |
-| `run_windows.bat` / `run_mac_linux.sh` | Double-click start scripts |
+![Agri Shop home page](docs/screenshots/home.jpg)
 
 ---
 
-## ✅ Step 1 — Install these (one time only)
+## What can people do?
 
-1. **Python 3.10, 3.11 or 3.12** → https://www.python.org/downloads/
-   ⚠️ On Windows, tick **"Add Python to PATH"** on the first install screen.
-2. **MySQL 8 + MySQL Workbench** → https://dev.mysql.com/downloads/installer/
-   Remember the **root password** you choose during installation.
+| Farmers | Buyers (customers, retailers, wholesalers) | Admin |
+|---|---|---|
+| List produce with a photo and price | Browse and search fresh produce by crop, state and quality | Approve new farmers |
+| **Should I sell now?** advice in one step | Cart, checkout, UPI / card / cash on delivery (test mode) | See orders, payments, deliveries |
+| Today's mandi prices; compare mandis in the state | Track orders from farm to door | **Market Data**: add newer mandi prices (CSV upload) |
+| Price forecast for 1, 2 and 4 weeks with a likely range | Bid in live auctions | **Model Accuracy**: test results of every model |
+| Market supply outlook (arrivals at mandis) | Product suggestions based on what they buy | Reports and settings |
+| Leaf health check from a photo | Reviews | |
+| Orders, live auctions, deliveries, earnings | | |
 
-> 💡 No MySQL? You can skip it — see "Easy mode without MySQL" below.
-
----
-
-## ✅ Step 2 — Create the database (MySQL)
-
-1. Open **MySQL Workbench** → click your local connection → enter your password.
-2. Menu **File → Open SQL Script…** → choose `database/schema.sql` → click the ⚡ (lightning) button.
-3. Again **File → Open SQL Script…** → choose `database/seed.sql` → click ⚡.
-4. Done! A database called `agri_shop` now exists with demo data.
-
-(Command line alternative: `mysql -u root -p < database/schema.sql` then `mysql -u root -p < database/seed.sql`)
-
-> If you forget the `seed.sql` step, the app fills in the demo data by itself the first time it starts.
+![Should I sell now? page](docs/screenshots/advice.jpg)
 
 ---
 
-## ✅ Step 3 — Put your MySQL password in the `.env` file
+## Quick start
 
-Open the file **`.env`** (in the main folder) with Notepad and change this line:
+You need **Python** and **MySQL**. If you have never used MySQL, follow the illustrated, step-by-step
+**[Database guide](docs/DATABASE.md)**. It covers installing MySQL and Workbench on Windows, Mac and Linux,
+the `.env` file, and testing.
 
+### Step 1 — Install (one time)
+
+1. **Python 3.11, 3.12 or 3.13** from <https://www.python.org/downloads/>.
+   ⚠️ On Windows, tick **"Add Python to PATH"** on the first installer screen.
+2. **MySQL 8.4 LTS + MySQL Workbench**. See [Database guide → Part A](docs/DATABASE.md#part-a--install-mysql-server-and-mysql-workbench).
+   **Write down the root password** you choose.
+
+### Step 2 — Get the project
+
+Download this repository (green **Code** button → **Download ZIP**, then unzip it), or:
+```bash
+git clone https://github.com/chaitanyahegde-AI/Agri-shop.git
+cd Agri-shop
 ```
-DB_PASSWORD=your_mysql_password_here
-```
 
-to your real MySQL password, then save.
+### Step 3 — Settings file (`.env`)
 
----
+Copy `.env.example` to a new file named **`.env`** and type your MySQL password after `DB_PASSWORD=`.
+(Windows: in Command Prompt run `copy .env.example .env`. The start script also does this for you.)
+For a safer setup with a separate MySQL account, see [Database guide → Part C](docs/DATABASE.md#part-c--recommended-a-separate-mysql-account-for-the-app).
 
-## ✅ Step 4 — Start the website
+### Step 4 — Start
 
-**Windows:** double-click **`run_windows.bat`**
-**Mac / Linux:** open Terminal in this folder and type `./run_mac_linux.sh`
+- **Windows:** double-click **`run_windows.bat`**
+- **Mac / Linux:** in Terminal, in the project folder: `./run_mac_linux.sh`
 
-The first time, it downloads the needed packages (takes 2–5 minutes). When you see
+The first time, it installs the Python packages (2–5 minutes). Then it **checks the database connection**,
+creates the `agri_shop` database and its 25 tables, and loads the real price and weather data
+(about 10 seconds). When you see
 
 ```
 AGRI SHOP is running!  Open:  http://localhost:5000
 ```
 
-open **http://localhost:5000** in Chrome. To stop it, press **CTRL + C** in that window.
+open **<http://localhost:5000>** in your browser. To stop, press **Ctrl + C** in that window.
 
 <details>
-<summary>Manual way (if the script does not work)</summary>
+<summary>Manual way (if the scripts do not work)</summary>
 
-```
+```bash
 python -m venv venv
-venv\Scripts\activate            (Mac/Linux: source venv/bin/activate)
+venv\Scripts\activate                       # Mac/Linux: source venv/bin/activate
 pip install -r requirements.txt
+python database/check_connection.py --create
 python backend/app.py
 ```
 </details>
 
+> **No MySQL yet and just want to look around?** In `.env`, remove the `#` in front of
+> `DATABASE_URL=sqlite:///agri_shop.db`. The app then uses a single local file instead of MySQL.
+
 ---
 
-## 🔑 Demo logins
+## Demo logins (when `DEMO_MODE=true`)
 
-| Role | Email | Password |
+| Role | E-mail | Password |
 |---|---|---|
 | Farmer | `farmer1@agrishop.com` | `farmer123` |
 | Customer | `customer@agrishop.com` | `customer123` |
 | Admin | `admin@agrishop.com` | `admin123` |
-| Buyers for auctions | `retailer@agrishop.com`, `wholesaler@agrishop.com` | `customer123` |
+| Auction buyers | `retailer@agrishop.com`, `wholesaler@agrishop.com` | `customer123` |
 
-(`farmer4@agrishop.com` is a farmer waiting for admin approval — good for showing the approval feature.)
+`farmer4@agrishop.com` is waiting for admin approval, which is useful for showing that feature.
+The sample farmers, listings and orders are marked as sample data. The market prices and weather are real.
+Set `DEMO_MODE=false` for real use, and change the admin password under **Admin → Settings**.
+
+### A 5-minute walkthrough
+
+1. Log in as the **Farmer**. **Home** shows the advice for your latest produce, the weather, and the tomato
+   price trend.
+2. **Should I sell now?** Choose Tomato and Karnataka, type your price (for example ₹1,800 per quintal), and
+   press **Get advice**. You see SELL NOW / WAIT / CONSIDER AUCTION, the reasons, the price forecast with its
+   likely range, and how reliable it has been.
+3. **My Produce → Add Produce**: Tomato, 500 kg, your price, a photo. Press **Save and get selling advice** to
+   open the produce report, then press **List in marketplace**.
+4. **Leaf Health Check**: try one of the example leaves, or upload a photo of a tomato, potato or maize leaf.
+5. Log in as the **Customer**: **Buy Produce** → add the tomato to the cart → Checkout → pay with UPI (test mode).
+6. As the **Farmer**: **Orders** → **Accept** → **Mark: Packed / Picked Up / In Transit …**
+   As the **Customer**: **My Orders → Track** shows the delivery timeline and map.
+7. **Auctions**: open the live auction as the farmer and as a buyer in two browsers. Bids update instantly.
+8. As the **Admin**: **Model Accuracy** shows every model's test results; **Market Data** shows how fresh the
+   prices are and lets you add newer ones.
 
 ---
 
-## 🎬 Demo flow for your presentation (about 5 minutes)
+## The data and the AI (in short)
 
-1. Log in as **Farmer** → see the dashboard with the **AI Market Insight**, weather and price chart.
-2. Click **Add Produce** → Tomato, 500 kg, Grade A, Karnataka, ₹2400 per quintal, upload a tomato photo.
-3. Click **ANALYZE WITH AI** → the AI report shows crop condition, 7/15/30-day prices, demand and
-   **SELL NOW / WAIT / CONSIDER AUCTION** with confidence.
-4. Click **LIST PRODUCE IN MARKETPLACE**. Log out.
-5. Log in as **Customer** → Marketplace → add the tomato to cart → Checkout → pay with UPI (test mode).
-6. Log out → log in as **Farmer** → **Orders** → **Accept** → click **Mark: Packed / Picked Up / In Transit …**
-7. Log in as **Customer** → **My Orders → Track** → see the map and delivery timeline.
-8. Bonus: **Live Auctions** (open the same auction as farmer and as a buyer in two browsers — bids update live),
-   **Admin → AI Analytics** (model accuracy, confusion matrix), **Admin → Farmers → Approve**.
+| Feature | Model | Data | Tested accuracy (on 2023–2026 data the model never saw) |
+|---|---|---|---|
+| Price forecast (1, 2, 4 weeks) | XGBoost | Agmarknet weekly mandi prices 2002–2026 + NASA POWER weather | 4 weeks ahead: price direction right **71.5%** of the time; error **17.5% smaller** than assuming "no change". 1 week: average error 12.8%. |
+| Market supply (arrivals) | Random Forest | Agmarknet weekly mandi arrivals (tomato, onion, potato) | **67.7%** correct (LOW / NORMAL / HIGH) one week ahead; falls with older data |
+| Leaf health check | MobileNetV2 (transfer learning, ONNX) | PlantVillage leaf photos, 17 classes | **89.5%** accuracy, F1 0.89 on 2,247 test photos |
+| Should I sell now? | Explainable rules that combine the above + weather + storage loss | – | – |
+| Buyer suggestions | Content-based filtering | the marketplace's own orders and views | – |
 
----
+**What the app does to stay honest:**
+- Forecasts are only made when the crop's mandi prices are **less than 6 weeks old**. Otherwise the farmer is
+  told the date of the last price, and nothing is guessed.
+- Prices always come with a **likely range**, plus a note such as "in past tests, the 1-week forecast was within
+  10% of the real price 42 times out of 100".
+- The supply outlook shows how old its data is. The advice only uses it when the data is fresh.
+- Unclear leaf photos (below 60% confidence) are not guessed.
 
-## 🟢 Easy mode without MySQL
+With the included data (newest week **30 Nov 2026**), forecasts work for **Tomato, Onion and Potato in all 5
+states**. Other crops need newer prices first: see below.
 
-Open `.env` and remove the `#` in front of this line:
+Full details on the data sources, cleaning, features, training, metrics and limits are in
+**[docs/ML.md](docs/ML.md)**.
 
+### Keeping prices up to date
+
+Mandi prices change every day, so add new prices regularly (for example once a week):
+- **Admin → Market Data → Upload a price file**: a CSV downloaded from agmarknet.gov.in or data.gov.in; or
+- **automatically**: put a free data.gov.in API key in `.env` (`DATA_GOV_IN_API_KEY=...`) and run
+  `python datasets/update_prices.py`.
+
+The models do not need retraining for this. They always read the newest prices from the database.
+
+### Retraining
+
+```bash
+python datasets/build_datasets.py     # rebuild the datasets from the pinned public sources
+python ai_engine/train_all.py         # retrain the price + supply models (about 1 minute)
+python ai_engine/crop_detection/train.py   # retrain the leaf model (see docs/DL.md)
 ```
-DATABASE_URL=sqlite:///agri_shop.db
+
+---
+
+## What is inside this folder?
+
+| Folder / file | What it is |
+|---|---|
+| `backend/` | The website (Flask). **`backend/app.py` starts everything.** Routes, templates, CSS/JS, services |
+| `ai_engine/` | The models: `price_prediction/`, `demand_prediction/` (market supply), `crop_detection/`, `decision_engine/`, `recommendation/` |
+| `models/` | The trained leaf model (`crop_model.onnx`) and its class names |
+| `datasets/` | The real datasets, the scripts that build them, and the price updater. See [datasets/README.md](datasets/README.md) |
+| `database/` | `check_connection.py`, `create_app_user.sql`, `schema.sql`, `seed.sql`. See [database/README_DATABASE.md](database/README_DATABASE.md) |
+| `docs/` | [DATABASE](docs/DATABASE.md) · [ML](docs/ML.md) · [DL](docs/DL.md) · [API](docs/API.md) · [HLD](docs/HLD.md) · [LLD](docs/LLD.md) · [SETUP](docs/SETUP.md) |
+| `tests/` | Automatic tests (pages, security, APIs, real model predictions, full order flow) |
+| `.env.example` | Template for your settings. Your real `.env` is never uploaded |
+| `run_windows.bat` / `run_mac_linux.sh` | One-click start scripts |
+
+---
+
+## Tests
+
+```bash
+python -m pytest tests -v
 ```
 
-Start the app. It creates a small file database and loads the demo data automatically.
-(For the final project demo, MySQL is recommended because the project uses MySQL.)
+These 10 tests cover:
+- every page for every role, and access control;
+- the REST APIs;
+- that forecasts come from the stored data;
+- the advice rules;
+- the leaf model on real example leaves;
+- the price-file import;
+- the admin password change;
+- the full order flow (list → buy → pay → deliver) and a live auction bid.
+
+They use a temporary SQLite file. To run them on MySQL, see [docs/DATABASE.md → Part F](docs/DATABASE.md#part-f--test-everything).
 
 ---
 
-## 🤖 About the AI (say this in viva)
-
-| Feature | Algorithm | File |
-|---|---|---|
-| Price prediction (7/15/30 days) | **XGBoost Regression** | `ai_engine/price_prediction/` |
-| Demand prediction (LOW/MEDIUM/HIGH + kg) | **Random Forest** | `ai_engine/demand_prediction/` |
-| Product recommendation | **Content-based filtering** (cosine similarity) | `ai_engine/recommendation/recommend.py` |
-| Crop image analysis | **MobileNetV2 transfer learning** | `ai_engine/crop_detection/` |
-| Selling recommendation | ML + DL results + business rules | `ai_engine/decision_engine/selling_advisor.py` |
-
-**Be honest about these 2 points:**
-- The **market / sales / weather training data is simulated** (realistic Indian patterns, but not real records).
-  It is in `datasets/`. You can replace it with real Agmarknet data with the same columns and retrain.
-- The **deep learning crop model must be trained by you** (the image dataset is ~1–2 GB, so it is not included).
-  Until then, crop analysis runs in a clearly labelled **demo colour-analysis mode** so the website still works.
-
-### Train the deep learning model (optional, for the final demo)
-1. Download the **PlantVillage** dataset from Kaggle.
-2. Put the class folders inside `datasets/crop_dataset/` (e.g. `Tomato___healthy/`, `Tomato___Early_blight/` …).
-3. `pip install -r requirements-dl.txt`
-4. `python ai_engine/crop_detection/train.py` (takes 20–60 min on a laptop; Google Colab is faster)
-5. Restart the app → crop analysis now uses MobileNetV2 automatically, and metrics appear in Admin → AI Analytics.
-
-### Retrain the ML models
-`python ai_engine/train_all.py` (about 30 seconds). The app also does this automatically if the saved models
-do not work on your computer.
-
----
-
-## 🛠️ Common problems
+## Common problems
 
 | Problem | Fix |
 |---|---|
 | `'python' is not recognized` | Re-install Python and tick **Add Python to PATH**. |
-| "COULD NOT CONNECT TO THE DATABASE" | MySQL not running, or wrong password in `.env`, or you didn't run `schema.sql`. |
-| `Access denied for user 'root'` | Wrong `DB_PASSWORD` in `.env`. |
-| Port 5000 already in use | Change `PORT=5000` to `PORT=5050` in `.env`, open http://localhost:5050 |
-| Map / weather show "offline" | They need internet. Everything else works offline. |
-| Want fresh demo data | `python backend/seed.py --reset` (⚠️ deletes all data) |
-
-Run the automatic tests: `python -m pytest tests -v`
+| "COULD NOT CONNECT TO THE DATABASE" | The message tells you the cause. Run `python database/check_connection.py` for a step-by-step check. Details: [docs/DATABASE.md → Part J](docs/DATABASE.md#part-j--common-problems). |
+| `Access denied for user` | The password in `.env` does not match MySQL. Make sure the file is `.env`, not `.env.txt`. |
+| Port 5000 already in use | In `.env`, set `PORT=5050`, then open <http://localhost:5050>. |
+| "Prices for … were last updated on …" | That crop has no recent mandi prices. Add newer prices (Admin → Market Data). |
+| Weather says the live forecast could not be reached | The live forecast needs internet. The app shows the last recorded day instead. |
+| Start again with fresh sample data | `python backend/seed.py --reset` (⚠️ deletes all data) |
 
 ---
 
-## 🔒 Security features
-Password hashing · JWT for APIs · role-based access (admin/farmer/customer) · SQLAlchemy (prevents SQL injection) ·
-image type + 5 MB size checks · server-side payment signature check · secrets only in `.env` · CORS limited to the app ·
-error pages (404/403/500) · logging.
+## Security
 
-More details: see the `docs/` folder.
+- Passwords are stored only as salted hashes.
+- Sessions are used for pages and JWTs for the REST API, with role-based access (admin / farmer / customer).
+- SQLAlchemy uses bound parameters, so there is no SQL injection.
+- Image uploads are checked for type and limited to 5 MB.
+- The payment signature is checked on the server.
+- Secrets live only in `.env`, which git ignores.
+- The app can use a dedicated MySQL account that can only reach `agri_shop`.
+- CORS is limited to the app's own address.
+- Friendly error pages (404/403/413/500) are shown, and errors are logged.
+
+---
+
+## Credits and data sources
+
+- **Mandi prices and arrivals:** Agmarknet, Directorate of Marketing & Inspection, Government of India (via data.gov.in).
+- **Weather:** NASA POWER (power.larc.nasa.gov) and Open-Meteo (live forecast).
+- **Leaf photos:** PlantVillage, Hughes & Salathé (2015).
+- Help for farmers: **Kisan Call Centre 1800-180-1551** (free) · your local Krishi Vigyan Kendra (KVK).
+
+The AI gives guidance, not guarantees. Market prices can change quickly. Farmers should also check with their
+local mandi and agriculture officer.

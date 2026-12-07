@@ -17,29 +17,31 @@ BUSINESS SERVICES
   ├── Payment Service     services/payment_service.py (test-mode gateway, HMAC verification)
   ├── Auction Service     routes/auction.py (+ Flask-SocketIO real-time bids)
   ├── Delivery Service    services/logistics_service.py
+  ├── Market Data Service services/market_service.py, services/market_import.py (Agmarknet CSV / data.gov.in)
   └── AI Service          services/ai_service.py  ──►  ai_engine/
-        ├── Price Prediction   XGBoost
-        ├── Demand Prediction  Random Forest
+        ├── Price forecast     XGBoost (1, 2, 4 weeks + likely range)
+        ├── Market supply      Random Forest (mandi arrivals LOW / NORMAL / HIGH)
         ├── Recommendation     Content-based filtering
-        └── Crop Analysis      MobileNetV2 (transfer learning)
+        └── Leaf health check  MobileNetV2 (transfer learning, run with ONNX Runtime)
         ▼
-MYSQL (25 tables, SQLAlchemy ORM)
+MYSQL (25 tables, SQLAlchemy ORM) — real weekly Agmarknet prices + NASA POWER weather + marketplace data
 ```
 
-External services: Open-Meteo weather API (no key, falls back to stored weather), payment gateway (test mode),
-OpenStreetMap tiles via Leaflet. Real-time: Flask-SocketIO (auction bids, notifications).
+External services: Open-Meteo weather forecast (no key; if unreachable, the last recorded NASA POWER day is shown
+and rain risk is reported as "not checked"), payment gateway (test mode), OpenStreetMap tiles via Leaflet,
+optional data.gov.in API for newer mandi prices. Real-time: Flask-SocketIO (auction bids, notifications).
 
 ## AI pipeline (runs when a farmer adds produce)
 ```
-crop info + market prices + price history + sales + weather + crop image
+crop + state + farmer's price + weekly mandi prices & arrivals (MySQL) + weather + leaf photo
                          │
                      AI ENGINE
-   ┌──────────────┬──────────────┬──────────────┐
-   crop health     price 7/15/30d  demand level    (MobileNetV2 / XGBoost / Random Forest)
-   └──────────────┴──────┬───────┴──────────────┘
-                 selling_advisor.py (rules)
+   ┌──────────────┬────────────────┬────────────────┐
+   leaf health     price 1/2/4 wks   mandi supply      (MobileNetV2 / XGBoost / Random Forest)
+   └──────────────┴───────┬────────┴────────────────┘
+                 selling_advisor.py (explainable rules)
                          │
-          SELL NOW · WAIT x DAYS · CONSIDER AUCTION  + confidence
+          SELL NOW · WAIT 1/2/4 WEEKS · CONSIDER AUCTION  + reasons + confidence
                          │
        stored in price_predictions, demand_predictions, crop_analysis, ai_recommendations
 ```

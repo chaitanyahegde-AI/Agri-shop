@@ -10,12 +10,14 @@ cryptography>=42      # needed by PyMySQL for MySQL 8 passwords
 requests>=2.31
 Pillow>=10.0
 
-# Machine learning
+# Machine learning (the saved models were trained with scikit-learn 1.9, XGBoost 3.4, pandas 3.1.
+# With other versions the app retrains the price and supply models automatically on first start, ~3 minutes)
 numpy>=1.26
 pandas>=2.1
 scikit-learn>=1.4
 xgboost>=2.0
 joblib>=1.3
+onnxruntime>=1.17     # runs the leaf health model (models/crop_model.onnx) - no TensorFlow needed
 
 # Testing
 pytest>=8.0

@@ -13,7 +13,7 @@
 </div>
 <div class="d-flex justify-content-between align-items-center mb-3"><h4 class="fw-bold mb-0"><i class="bi bi-stars text-success"></i> Recommended For You</h4><a href="{{ url_for('customer.recommendations') }}" class="small">See all</a></div>
 <div class="row g-4 mb-4">{% for p, score, reason in recs %}<div class="col-sm-6 col-xl-3"><div class="small text-success fw-semibold mb-1"><i class="bi bi-magic"></i> {{ reason }}</div>{{ product_card(p) }}</div>{% endfor %}</div>
-<div class="row g-4">
+<div class="row g-4 mt-2">
   <div class="col-lg-8"><div class="card"><div class="p-3 pb-0 card-header-x"><h5>Recent orders</h5><a href="{{ url_for('customer.orders') }}" class="small">All orders</a></div>
     <div class="table-wrap"><table class="table-clean"><thead><tr><th>Order</th><th>Farmer</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
     {% for o in orders %}<tr><td class="fw-semibold">{{ o.order_number }}<div class="small text-muted">{{ o.created_at.strftime('%d %b %Y') }}</div></td><td>{{ o.farmer.user.name }}</td><td class="fw-bold">{{ o.total|inr(2) }}</td><td>{{ status_badge(o.status) }}</td>

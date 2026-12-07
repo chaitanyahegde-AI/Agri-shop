@@ -1,43 +1,43 @@
 {% extends "app_base.html" %}
-{% from "partials/macros.html" import stat, status_badge, reco_badge, empty %}
-{% block title %}Farmer Dashboard{% endblock %}
+{% from "partials/macros.html" import stat, status_badge, advice_box, supply_text, risk_text, empty %}
+{% block title %}Home{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
-  <div><h1 class="page-title">{{ greeting }}, {{ current_user.name.split(' ')[0] }} 👋</h1><p class="page-sub">Here's what's happening on your farm business today.</p></div>
-  <div class="d-flex gap-2"><a href="{{ url_for('farmer.add_produce') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Produce</a>
-    <a href="{{ url_for('farmer.crop_analysis') }}" class="btn btn-outline-primary"><i class="bi bi-camera"></i> Analyze crop</a></div>
+  <div><h1 class="page-title">{{ greeting }}, {{ current_user.name.split(' ')[0] }}</h1><p class="page-sub">Here is your farm business today.</p></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-primary btn-lg"><i class="bi bi-plus-lg"></i> Add produce to sell</a>
+    <a href="{{ url_for('farmer.ai_insights') }}" class="btn btn-outline-primary btn-lg"><i class="bi bi-signpost-split"></i> Should I sell now?</a>
+  </div>
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-xl-3">{{ stat('bag-check', stats.total_sales, 'Total Sales (delivered orders)') }}</div>
-  <div class="col-6 col-xl-3">{{ stat('basket', stats.active_listings, 'Active Listings', 'brown') }}</div>
-  <div class="col-6 col-xl-3">{{ stat('hourglass-split', stats.pending_orders, 'Pending Orders', 'amber') }}</div>
-  <div class="col-6 col-xl-3">{{ stat('wallet2', stats.earnings|inr, 'Total Earnings', 'blue') }}</div>
+  <div class="col-6 col-xl-3"><a href="{{ url_for('farmer.produce') }}" class="text-reset">{{ stat('basket', stats.active_listings, 'Produce for sale', 'green') }}</a></div>
+  <div class="col-6 col-xl-3"><a href="{{ url_for('farmer.orders', status='PLACED') }}" class="text-reset">{{ stat('hourglass-split', stats.pending_orders, 'New orders to accept', 'amber') }}</a></div>
+  <div class="col-6 col-xl-3"><a href="{{ url_for('farmer.orders', status='DELIVERED') }}" class="text-reset">{{ stat('bag-check', stats.total_sales, 'Orders delivered', 'brown') }}</a></div>
+  <div class="col-6 col-xl-3"><a href="{{ url_for('farmer.earnings') }}" class="text-reset">{{ stat('wallet2', stats.earnings|inr, 'Money received', 'blue') }}</a></div>
 </div>
 
 <div class="row g-4 mb-4">
   <div class="col-xl-8">
     <div class="ai-card h-100">
-      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 position-relative" style="z-index:1">
-        <div><span class="ai-chip"><i class="bi bi-stars"></i> AI MARKET INSIGHT</span><h3 class="mt-2 mb-0">{{ crop }}{% if rec and rec.product %} · {{ rec.product.name }}{% endif %}</h3></div>
-        {% if rec %}<a href="{{ url_for('farmer.ai_report', pid=rec.product_id) }}" class="btn btn-light btn-sm fw-bold text-success">Full AI report <i class="bi bi-arrow-right"></i></a>{% endif %}
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div><span class="ai-chip"><i class="bi bi-signpost-split"></i> Latest selling advice</span>
+          <h3 class="mt-2 mb-0">{{ rec.product.name if rec and rec.product else crop }}</h3>
+          {% if rec %}<div class="text-muted">{{ state }} · {{ rec.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>{% endif %}</div>
+        {% if rec and rec.product_id %}<a href="{{ url_for('farmer.ai_report', pid=rec.product_id) }}" class="btn btn-outline-primary">See full report <i class="bi bi-arrow-right"></i></a>{% endif %}
       </div>
       {% if rec %}
-      <div class="row g-3 mt-2 position-relative" style="z-index:1">
-        <div class="col-6 col-md-3"><div class="lbl">Current price</div><div class="val">{{ rec.current_price|inr }}<small class="fs-6 fw-normal">/q</small></div></div>
-        <div class="col-6 col-md-3"><div class="lbl">Predicted price</div><div class="val">{{ rec.predicted_price|inr }}<small class="fs-6 fw-normal">/q</small></div></div>
-        <div class="col-6 col-md-3"><div class="lbl">Demand</div><div class="val">{{ rec.demand_level }}</div></div>
-        <div class="col-6 col-md-3"><div class="lbl">Weather risk</div><div class="val">{{ rec.weather_risk }}</div></div>
+      <div class="mt-3">{{ advice_box(rec.recommendation) }}</div>
+      <div class="row g-3 mt-1">
+        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Your price</div><div class="m-val">{{ rec.current_price|inr }}</div><div class="small text-muted">per quintal</div></div></div>
+        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">{{ 'Expected after waiting' if rec.recommendation.startswith('WAIT') else 'Mandi price now' if pred else 'Advice price' }}</div><div class="m-val">{{ (pred.current_price if pred and not rec.recommendation.startswith('WAIT') else rec.predicted_price)|inr }}</div><div class="small text-muted">per quintal</div></div></div>
+        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Market supply</div><div class="m-val" style="font-size:1.05rem">{{ supply_text(rec.demand_level) }}</div></div></div>
+        <div class="col-6 col-md-3"><div class="metric"><div class="m-lbl">Rain</div><div class="m-val" style="font-size:1.05rem">{{ risk_text(rec.weather_risk) }}</div></div></div>
       </div>
-      {% set col = 'green' if rec.recommendation.startswith('WAIT') else ('red' if rec.recommendation.startswith('SELL') else 'amber') %}
-      <div class="reco reco-{{ col }} mt-3 position-relative" style="z-index:1">
-        <div class="fs-2">{{ '🟢' if col=='green' else ('🔴' if col=='red' else '🟡') }}</div>
-        <div class="flex-fill"><div class="small-caps">AI Recommendation</div><div class="big">{{ rec.recommendation }}</div></div>
-        <div style="min-width:150px"><div class="small-caps">Confidence</div><div class="fw-800 font-head fs-4 text-dark">{{ (rec.confidence*100)|round|int }}%</div><div class="conf-bar"><span style="width:{{ (rec.confidence*100)|round|int }}%"></span></div></div>
-      </div>
+      {% if reasons %}<div class="mt-3"><div class="fw-bold mb-1">Why?</div><ul class="reasons">{% for r in reasons[:3] %}<li>{{ r }}</li>{% endfor %}</ul></div>{% endif %}
       {% else %}
-      <p class="mt-3 position-relative" style="z-index:1">Add your first produce to get an AI price forecast, demand prediction and selling recommendation.</p>
-      <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-light fw-bold text-success position-relative" style="z-index:1">Add produce</a>
+      <p class="mt-3 fs-5">Add your produce to get a price forecast and clear advice on whether to sell now or wait.</p>
+      <a href="{{ url_for('farmer.add_produce') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add produce</a>
       {% endif %}
     </div>
   </div>
@@ -46,36 +46,35 @@
 
 <div class="row g-4 mb-4">
   <div class="col-xl-8"><div class="card-soft h-100">
-    <div class="card-header-x"><h5>{{ crop }} price — history & AI prediction</h5><span class="small text-muted">₹ per quintal · {{ current_user.farmer.state }}</span></div>
-    <div class="chart-box"><canvas id="priceChart"></canvas></div>
+    <div class="card-header-x"><h5>{{ crop }} mandi price in {{ state }}{% if horizons %} and forecast{% endif %}</h5><span class="text-muted">₹ per quintal, weekly average</span></div>
+    {% if chart.labels %}<div class="chart-box"><canvas id="priceChart" aria-label="Price chart"></canvas></div>
+    {% if horizons %}<div class="small text-muted mt-2">Dashed line = forecast. Shaded area = the likely range (8 out of 10 past forecasts fell inside a range like this).</div>{% endif %}
+    {% else %}{{ empty('graph-up', 'No mandi prices stored for this crop and state yet.') }}{% endif %}
   </div></div>
   <div class="col-xl-4"><div class="card-soft h-100">
-    <div class="card-header-x"><h5>Market overview</h5><a href="{{ url_for('farmer.market_prices') }}" class="small">All prices</a></div>
+    <div class="card-header-x"><h5>Mandi prices · {{ current_user.farmer.state or 'Karnataka' }}</h5><a href="{{ url_for('farmer.market_prices') }}">All prices</a></div>
     {% for m in overview %}
-    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-      <span class="fw-semibold">{{ m.crop }}</span><span class="text-muted small">{{ m.price|inr }}/q</span>
-      <span class="fw-bold trend-{{ m.trend }}">{{ '↑' if m.trend=='up' else ('↓' if m.trend=='down' else '→') }} {{ m.change_pct|abs }}%</span>
-    </div>
-    {% endfor %}
-    <div class="small text-muted mt-2">30-day change</div>
+    <a href="{{ url_for('farmer.market_prices', crop=m.crop) }}" class="d-flex justify-content-between align-items-center py-2 border-bottom text-reset">
+      <span class="fw-bold">{{ m.crop }}</span><span>{{ m.price|inr }}</span>
+      <span class="fw-bold trend-{{ m.trend }}" style="min-width:70px;text-align:right">{% if m.change_pct is not none %}{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}%{% else %}-{% endif %}</span>
+    </a>
+    {% else %}{{ empty('shop', 'No mandi prices stored yet.') }}{% endfor %}
+    <div class="small text-muted mt-2">Average price per quintal; change over the last 4 weeks.</div>
   </div></div>
 </div>
 
 <div class="card">
-  <div class="p-3 pb-0 card-header-x"><h5>Recent orders</h5><a href="{{ url_for('farmer.orders') }}" class="small">View all</a></div>
+  <div class="p-3 pb-0 card-header-x"><h5>Recent orders</h5><a href="{{ url_for('farmer.orders') }}">See all orders</a></div>
   <div class="table-wrap"><table class="table-clean">
     <thead><tr><th>Order</th><th>Buyer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
     <tbody>
     {% for o in recent_orders %}
-      <tr><td class="fw-semibold">{{ o.order_number }}</td><td>{{ o.customer.user.name }}</td><td class="small">{% for i in o.items %}{{ i.product_name }} ({{ i.quantity|round|int }} kg){{ ', ' if not loop.last }}{% endfor %}</td>
-        <td class="fw-bold">{{ o.total|inr }}</td><td>{{ status_badge(o.payment_status) }}</td><td>{{ status_badge(o.status) }}</td><td class="small text-muted">{{ o.created_at.strftime('%d %b') }}</td></tr>
-    {% else %}<tr><td colspan="7">{{ empty('receipt', 'No orders yet.') }}</td></tr>{% endfor %}
+      <tr><td class="fw-semibold">{{ o.order_number }}</td><td>{{ o.customer.user.name }}</td><td>{% for i in o.items %}{{ i.product_name }} ({{ i.quantity|round|int }} kg){{ ', ' if not loop.last }}{% endfor %}</td>
+        <td class="fw-bold">{{ o.total|inr }}</td><td>{{ status_badge(o.payment_status) }}</td><td>{{ status_badge(o.status) }}</td><td class="text-muted">{{ o.created_at.strftime('%d %b') }}</td></tr>
+    {% else %}<tr><td colspan="7">{{ empty('receipt', 'No orders yet. Orders from buyers will appear here.') }}</td></tr>{% endfor %}
     </tbody></table></div>
 </div>
 {% endblock %}
 {% block scripts %}
-<script>
-const ch = {{ chart|tojson }};
-AG.priceChart(document.getElementById('priceChart'), ch.labels, ch.hist, ch.pred_labels, ch.pred, ch.current);
-</script>
+<script>AG.forecastChart(document.getElementById('priceChart'), {{ chart|tojson }});</script>
 {% endblock %}

@@ -16,6 +16,7 @@ from extensions import db
 from models import PricePrediction, DemandPrediction, AIRecommendation, CropAnalysis
 from services import market_service, weather_service
 from services.notification_service import notify
+from utils.helpers import datefmt
 
 from ai_engine.price_prediction.predict import predict_price
 from ai_engine.demand_prediction.predict import predict_demand
@@ -47,8 +48,9 @@ def demand_prediction(crop, state, product_id=None, save=True):
         db.session.add(DemandPrediction(
             product_id=product_id, crop=crop, location=state, expected_quantity=res["expected_quantity"],
             demand_level=res["demand_level"], confidence=res["confidence"],
-            details_json=json.dumps({k: res[k] for k in ("ratio_vs_normal", "normal_quantity", "week_of",
-                                                         "probabilities", "data_age_weeks")}),
+            details_json=json.dumps({k: res.get(k) for k in ("ratio_vs_normal", "normal_quantity", "week_of",
+                                                             "probabilities", "data_age_weeks", "gap_weeks",
+                                                             "arrivals_data_until", "tested_accuracy")}),
             model_version=res["model_version"]))
     return res
 
@@ -108,7 +110,7 @@ def full_pipeline(farmer, product, image_rel_path=None):
         if supply_level_for_advice(report["demand"]) is None:
             report["notes"].append(
                 "The newest mandi arrival figures are from "
-                f"{report['demand']['arrivals_data_until']}, so the supply outlook is a rough seasonal guide "
+                f"{datefmt(report['demand']['arrivals_data_until'])}, so the supply outlook is a rough seasonal guide "
                 "and was not used in the selling advice.")
     except (ValueError, RuntimeError) as e:
         report["demand"] = None
@@ -123,7 +125,7 @@ def full_pipeline(farmer, product, image_rel_path=None):
         adv = selling_advice(crop, state, product.expected_price, product.quantity, max(days, 0), cond, p, d, weather)
         report["advice"] = adv
         db.session.add(AIRecommendation(
-            farmer_id=farmer.farmer_id, product_id=product.product_id, crop=crop,
+            farmer_id=farmer.farmer_id, product_id=product.product_id, crop=crop, location=state,
             current_price=product.expected_price, predicted_price=adv["expected_price"],
             demand_level=d["demand_level"] if d else None, weather_risk=weather["risk"], crop_condition=cond,
             recommendation=adv["label"], confidence=adv["confidence"], reasons=json.dumps(adv["reasons"])))
@@ -141,3 +143,36 @@ def full_pipeline(farmer, product, image_rel_path=None):
         notify(farmer.user_id, "weather", "Weather warning",
                "Heavy rain is likely in the next 3 days. Keep harvested produce covered and dry.")
     return report
+
+
+_META = None
+
+
+def model_facts():
+    """Test-period results of the trained models, in simple numbers for the website."""
+    global _META
+    if _META is None:
+        path = os.path.join(os.path.dirname(current_app.root_path), "ai_engine", "model_metadata.json")
+        try:
+            with open(path) as fh:
+                _META = json.load(fh)
+        except (OSError, ValueError):
+            _META = {}
+    out = {}
+    pm = (_META.get("price_model") or {}).get("metrics") or {}
+    if pm.get("test_all_states"):
+        t = pm["test_all_states"]
+        out["price"] = {"within_10_1w": round(t["1w"]["within_10pct_pct"]), "within_10_2w": round(t["2w"]["within_10pct_pct"]),
+                        "direction_4w": round(t["4w"]["direction_accuracy_pct"]),
+                        "skill_4w": round(t["4w"]["skill_vs_naive_pct"]), "period": pm.get("test_period"),
+                        "n": sum(v["n"] for v in t.values())}
+    cm = (_META.get("crop_model") or {}).get("metrics") or {}
+    if cm.get("Accuracy"):
+        out["leaf"] = {"accuracy": round(cm["Accuracy"] * 100), "n": (_META["crop_model"].get("test_rows") or 0),
+                       "classes": len(_META["crop_model"].get("classes") or [])}
+    dm = (_META.get("demand_model") or {}).get("metrics") or {}
+    if dm.get("by_gap"):
+        g1 = dm["by_gap"].get("1w", {})
+        out["supply"] = {"accuracy_1w": round(g1.get("model", {}).get("Accuracy", 0) * 100),
+                         "accuracy": round(dm.get("Accuracy", 0) * 100)}
+    return out
