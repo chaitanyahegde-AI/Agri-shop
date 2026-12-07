@@ -8,7 +8,10 @@ Output:  SELL NOW  |  WAIT (1 / 2 / 4 weeks)  |  CONSIDER AUCTION   - with reaso
 PERISHABLE = {"Tomato", "Onion", "Potato", "Mango", "Banana"}
 # approximate value lost per week of storage on a farm (weight loss, spoilage, quality drop)
 STORAGE_LOSS_PER_WEEK = {"Tomato": 0.06, "Banana": 0.05, "Mango": 0.05, "Onion": 0.015, "Potato": 0.01,
-                         "Rice": 0.003, "Wheat": 0.003, "Maize": 0.004, "Chilli": 0.004, "Turmeric": 0.003}
+                         "Rice": 0.003, "Wheat": 0.003, "Maize": 0.004, "Chilli": 0.004, "Turmeric": 0.003,
+                         "Arecanut": 0.003, "Copra": 0.006, "Coconut": 0.01, "Black Pepper": 0.002,
+                         "Cardamom": 0.003, "Coffee": 0.002, "Ginger": 0.02, "Groundnut": 0.004, "Ragi": 0.002,
+                         "Jowar": 0.003, "Tur (Red Gram)": 0.002, "Cotton": 0.002, "Jaggery": 0.006}
 MAX_WAIT_WEEKS = {"Tomato": 1, "Banana": 1, "Mango": 1, "Onion": 4, "Potato": 4}
 
 

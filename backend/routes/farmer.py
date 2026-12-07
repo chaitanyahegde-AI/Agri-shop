@@ -11,7 +11,8 @@ from models import (Product, Category, Order, AIRecommendation, PricePrediction,
 from services import ai_service, market_service, weather_service, logistics_service
 from services.notification_service import notify
 from utils.auth import role_required, current_user
-from utils.helpers import save_image, CROP_CATEGORY, STATES, state_from_location, datefmt
+from ai_engine.crops import NO_MANDI_PRICES
+from utils.helpers import save_image, CROP_CATEGORY, STATES, state_from_location, datefmt, crop_image
 
 bp = Blueprint("farmer", __name__, url_prefix="/farmer")
 CROPS = list(CROP_CATEGORY.keys())
@@ -117,7 +118,7 @@ def add_produce():
             flash(str(e), "danger")
             return render_template("farmer/produce_form.html", form=request.form, crops=CROPS, states=STATES,
                                    mode="add")
-        p.image = image_path or f"images/products/{p.crop.lower()}.svg"
+        p.image = image_path or crop_image(p.crop)
         db.session.add(p)
         db.session.flush()
         report = ai_service.full_pipeline(g.farmer, p, image_path)
@@ -312,7 +313,8 @@ def market_prices():
                            markets=market_service.compare_markets(crop, state),
                            overview=market_service.market_overview(state),
                            fresh=market_service.freshness(crop, state),
-                           chart=market_service.chart_data(crop, state, 104))
+                           chart=market_service.chart_data(crop, state, 104),
+                           no_data=NO_MANDI_PRICES.get(crop))
 
 
 @bp.route("/ai/price")

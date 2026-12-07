@@ -35,19 +35,22 @@ Agmarknet / data.gov.in data. Each source is pinned to an exact commit, so the r
 The exact URLs and commits are listed in `datasets/data_quality_report.json`.
 
 **Cleaning**, the same rules in the builder and in the importer that adds newer prices:
-1. Commodity names are mapped to the app's 10 crops, and state spellings are unified (e.g. Orissa → Odisha).
+1. Commodity names are mapped to the app's 20 price crops (`ai_engine/crops.py`), and state spellings are unified
+   (e.g. Orissa → Odisha). **Arecanut** is kept only for the main traded grades (Rashi, Chali, Bette, Api, New
+   variety, Saraku…). By-product grades such as Sippegotu, and rows with no variety at all, are dropped, because
+   their prices differ 5–10× and would make the average meaningless.
 2. Mandi names are cleaned: "KOLAR APMC" → "Kolar", and one spelling per mandi.
 3. The same mandi + day from several copies is kept only once.
 4. Daily → weekly: weeks start on **Monday**, and the weekly price is the **median** for that mandi.
-5. Prices outside a sensible range for the crop are removed (929 rows). This catches prices entered per kg
+5. Prices outside a sensible range for the crop are removed (3,160 rows). This catches prices entered per kg
    instead of per quintal.
-6. A mandi price more than 2.5× above or below the other mandis of the same state that week is removed (5,180 rows).
-7. A price that jumps more than 3× against the same mandi's neighbouring weeks is removed (133 rows).
+6. A mandi price more than 2.5× above or below the other mandis of the same state that week is removed (5,356 rows).
+7. A price that jumps more than 3× against the same mandi's neighbouring weeks is removed (142 rows).
 8. **State weekly price = median of all reporting mandis**. State arrivals = total of the mandis that reported
    arrivals. `n_markets` = how many mandis reported.
 
-Result: **748,903 weekly mandi rows** and **50,519 weekly state rows** (25 states). The app's database holds the
-5 app states: 16,514 state weeks for all years, plus 52,429 individual mandi weeks since 2025 for "Compare mandis".
+Result: **790,772 weekly mandi rows** and **57,584 weekly state rows** (25 states). The app's database holds the
+5 app states: 21,793 state weeks for all years, plus 53,018 individual mandi weeks since 2025 for "Compare mandis".
 
 **How recent is the data?** A forecast needs a price from the last 6 weeks. With the included data (newest week:
 30 Nov 2026):
@@ -55,7 +58,9 @@ Result: **748,903 weekly mandi rows** and **50,519 weekly state rows** (25 state
 | Crop | Recent enough for forecasts? |
 |---|---|
 | Tomato, Onion, Potato | ✅ all 5 states (Karnataka, Maharashtra, Tamil Nadu, Telangana, Andhra Pradesh) |
-| Rice, Wheat, Maize, Mango, Banana, Chilli, Turmeric | ❌ newest prices are from Aug 2026 or older. The app explains this and asks the admin to add newer prices. |
+| Rice, Wheat, Maize, Mango, Banana, Chilli, Turmeric, Copra, Black Pepper, Ginger, Groundnut, Ragi, Jowar, Tur, Cotton, Jaggery | ❌ newest prices are from Aug 2026 or older. The app explains this and asks the admin to add newer prices. |
+| Arecanut | ❌ main-grade prices only up to Jun 2021 (Karnataka). Newer public records are by-product grades. |
+| Coconut, Coffee, Cardamom | — no mandi prices: coconuts are sold per nut / per 1,000 nuts (see Copra instead), coffee and cardamom through curing works and Spices Board auctions. Farmers can still list and sell them. |
 
 Newer prices can be added at any time: **Admin → Market Data** (upload an Agmarknet / data.gov.in CSV) or
 `python datasets/update_prices.py` (needs a free data.gov.in API key). The models do **not** need retraining
@@ -98,9 +103,9 @@ price levels.
 
 **Training.**
 - Time-based split, never shuffled:
-  - **train** = all weeks before 2022 (96,255 rows);
-  - **validation** = 2022 (5,487);
-  - **test** = 2023 → Nov 2026 (26,878). The model never saw these weeks.
+  - **train** = all weeks before 2022 (106,270 rows);
+  - **validation** = 2022 (5,569);
+  - **test** = 2023 → Nov 2026 (30,027). The model never saw these weeks.
 - Rows whose future week crosses a split boundary are removed, so no information leaks from the future.
 - XGBoost: max depth 5, learning rate 0.03, subsampling 0.8, early stopping on the validation year.
 - **Shrinkage.** On the validation year, the script finds how much of the predicted change to keep for each crop
@@ -116,23 +121,31 @@ price levels.
 
 | Horizon | MAPE | Same-as-now MAPE | Skill | Direction right (up/down) | Within ±10% |
 |---|---:|---:|---:|---:|---:|
-| 1 week | 12.8% | 13.4% | 7.5% | 62.5% | 55.4% |
-| 2 weeks | 17.4% | 19.0% | 6.9% | 64.1% | 44.0% |
-| 4 weeks | 24.5% | 30.1% | 17.5% | 71.5% | 33.4% |
+| 1 week | 12.0% | 12.6% | 7.0% | 62.5% | 59.0% |
+| 2 weeks | 16.3% | 17.8% | 6.1% | 64.3% | 48.7% |
+| 4 weeks | 22.8% | 28.0% | 16.2% | 70.3% | 37.9% |
 
 By crop (app states, test years):
 
 | Crop | 1 week MAPE (same-as-now) | 4 weeks MAPE (same-as-now) | 4-week direction right |
 |---|---|---|---:|
-| Tomato | 15.4% (16.0%) | 32.9% (42.8%) | 75.5% |
-| Onion | 8.8% (8.9%) | 18.5% (20.1%) | 65.7% |
-| Potato | 10.0% (10.8%) | 10.1% (11.5%) | 74.2% |
+| Tomato | 15.4% (16.0%) | 32.7% (42.8%) | 75.6% |
+| Onion | 8.8% (8.9%) | 18.5% (20.1%) | 65.1% |
+| Potato | 9.9% (10.8%) | 10.1% (11.5%) | 72.8% |
+| Groundnut | 7.8% (8.4%) | 7.8% (8.9%) | 72.3% |
+| Chilli | 23.0% (27.8%) | 22.5% (28.8%) | 60.6% |
+| Tur (Red Gram) | 5.8% (6.0%) | 8.9% (9.6%) | 68.8% |
+| Cotton | 3.6% (3.6%) | 4.8% (4.6%) | 55.8% |
+| Maize | 5.3% (4.9%) | 9.2% (8.9%) | 69.0% |
+
+Crops with fewer than 20 test weeks in the app states are not listed. For cotton and maize the model is no
+better than "no change": their prices move slowly, so the likely range is the useful part.
 
 **What this means, honestly.**
 - Vegetable prices in India are very volatile. Tomato can double or halve within a month. No model predicts
   that exactly.
 - At **1 week**, the model is only slightly better than "no change". Its main value is the **likely range**.
-- At **4 weeks**, it is clearly better than "no change" (17.5% smaller error). It gets the **direction right about
+- At **4 weeks**, it is clearly better than "no change" (16.2% smaller error). It gets the **direction right about
   7 times in 10**, which is what matters for a sell-or-wait decision.
 - So the app always shows the likely range and a reliability note ("about N in 10 past forecasts were within 10%"),
   never a single number presented as certain.

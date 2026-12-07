@@ -1,4 +1,5 @@
 import os
+import re
 import uuid
 import secrets
 from datetime import datetime
@@ -9,7 +10,11 @@ from werkzeug.utils import secure_filename
 
 CROP_CATEGORY = {"Tomato": "Vegetables", "Onion": "Vegetables", "Potato": "Vegetables",
                  "Rice": "Grains", "Wheat": "Grains", "Maize": "Grains",
-                 "Mango": "Fruits", "Banana": "Fruits", "Chilli": "Spices", "Turmeric": "Spices"}
+                 "Mango": "Fruits", "Banana": "Fruits", "Chilli": "Spices", "Turmeric": "Spices",
+                 "Arecanut": "Plantation Crops", "Coconut": "Plantation Crops", "Copra": "Plantation Crops",
+                 "Coffee": "Plantation Crops", "Black Pepper": "Spices", "Cardamom": "Spices", "Ginger": "Spices",
+                 "Groundnut": "Oilseeds", "Ragi": "Grains", "Jowar": "Grains", "Tur (Red Gram)": "Pulses",
+                 "Cotton": "Commercial Crops", "Jaggery": "Commercial Crops"}
 STATES = ["Karnataka", "Maharashtra", "Tamil Nadu", "Telangana", "Andhra Pradesh"]
 
 
@@ -66,10 +71,30 @@ def datefmt(value, fmt="%d %b %Y"):
     return value.strftime(fmt)
 
 
+def crop_image(crop):
+    """Default picture for a crop: 'Black Pepper' -> images/products/black_pepper.svg (default.svg if none)."""
+    import re
+    slug = re.sub(r"[^a-z0-9]+", "_", (crop or "").lower()).strip("_")
+    path = f"images/products/{slug}.svg"
+    here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", path)
+    return path if slug and os.path.exists(here) else "images/products/default.svg"
+
+
+# other common names (whole words) -> crop
+CROP_ALIASES = {"tur": "Tur (Red Gram)", "toor": "Tur (Red Gram)", "arhar": "Tur (Red Gram)",
+                "red gram": "Tur (Red Gram)", "supari": "Arecanut", "betelnut": "Arecanut", "areca": "Arecanut",
+                "finger millet": "Ragi", "sorghum": "Jowar", "gur": "Jaggery", "bella": "Jaggery",
+                "peanut": "Groundnut", "kapas": "Cotton", "elaichi": "Cardamom"}
+
+
 def base_crop(name):
-    """'Fresh Tomato (Hybrid)' -> 'Tomato'"""
+    """'Fresh Tomato (Hybrid)' -> 'Tomato', 'Toor' -> 'Tur (Red Gram)'"""
+    low = (name or "").lower()
     for crop in CROP_CATEGORY:
-        if crop.lower() in (name or "").lower():
+        if crop.lower() in low:
+            return crop
+    for alias, crop in CROP_ALIASES.items():
+        if re.search(rf"\b{alias}\b", low):
             return crop
     return (name or "").strip().title()
 

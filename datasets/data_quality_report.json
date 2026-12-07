@@ -5,45 +5,53 @@
       "url": "https://raw.githubusercontent.com/masroor01/TOP-Digital-Twin/cfa4f0a6b52bbc4483bf451f9abbeb2e32778238/data/agmarknet_weekly/longhistory/top_weekly_panel_longhistory.csv",
       "about": "Agmarknet weekly arrival-weighted modal prices + arrivals for tomato, onion, potato, 2003-2026 (TOP Digital Twin project). Only real (non-imputed) weeks are used."
     },
+    "agmarknet_2021": {
+      "weekly_mandi_rows": 60773,
+      "url": "https://raw.githubusercontent.com/vardhaman-rp/AGMARKNET_Commodity_price_ETL_POSTGRES/5d57a28c40c590768748e31054c1ead69eb8ef50/Data.zip",
+      "about": "Agmarknet daily prices for all states collected from the data.gov.in API, Jan-Dec 2021."
+    },
     "farmstat_live": {
       "weekly_mandi_rows": 52160,
       "url": "https://raw.githubusercontent.com/Iamshi-vissa/FarmStat/4c53887365a16b499d43c96f3d9061d5f7fda569/data/live_weekly.csv.gz",
       "about": "data.gov.in daily Agmarknet feed (tomato, onion, potato) aggregated to mandi-weeks, Jul-Nov 2026 (FarmStat project, MIT licence)."
     },
-    "agmarknet_2021": {
-      "weekly_mandi_rows": 43944,
-      "url": "https://raw.githubusercontent.com/vardhaman-rp/AGMARKNET_Commodity_price_ETL_POSTGRES/5d57a28c40c590768748e31054c1ead69eb8ef50/Data.zip",
-      "about": "Agmarknet daily prices for all states collected from the data.gov.in API, Jan-Dec 2021."
-    },
     "datagovin_ap_ka_ts": {
-      "weekly_mandi_rows": 18219,
+      "weekly_mandi_rows": 32767,
       "url": "https://raw.githubusercontent.com/Neti-Geethika/AgriPrice-Intelligence/7cff3c3492ed1641c5ad893638af8639196dc50a/data/raw/multi_state_raw_all_years.csv",
       "about": "data.gov.in 'Variety-wise Daily Market Prices Data of Commodity' (Agmarknet), Andhra Pradesh, Karnataka, Telangana, 2002-2026."
     },
     "agmarknet_2024_25": {
-      "weekly_mandi_rows": 12737,
+      "weekly_mandi_rows": 24996,
       "url": "https://raw.githubusercontent.com/SANTANATILAK/Crop-Price-Crash-Predicition/1810320db7b3c4b57fc6740b30ba84f2027ae054/streamlit_app/price_history.csv",
       "about": "Agmarknet daily modal prices, Aug 2024 - Aug 2025."
     },
     "datagovin_nashik": {
-      "weekly_mandi_rows": 2928,
+      "weekly_mandi_rows": 3577,
       "url": "https://raw.githubusercontent.com/Neti-Geethika/AgriPrice-Intelligence/7cff3c3492ed1641c5ad893638af8639196dc50a/data/raw/maharashtra_nashik_all.csv",
       "about": "Same data.gov.in resource, Nashik (Maharashtra)."
     }
   },
   "cleaning": {
-    "outside_sane_price_range": 929,
-    "outlier_vs_other_mandis_same_week": 5180,
-    "spike_vs_same_mandi_neighbouring_weeks": 133
+    "arecanut_rows_of_other_varieties": 1982,
+    "arecanut_rows_without_variety": 2686,
+    "outside_sane_price_range": 3160,
+    "outlier_vs_other_mandis_same_week": 5356,
+    "spike_vs_same_mandi_neighbouring_weeks": 142
   },
   "rows": {
-    "weekly_mandi_rows": 748903,
-    "weekly_state_rows": 50519,
+    "weekly_mandi_rows": 790772,
+    "weekly_state_rows": 57584,
     "weather_days": 218375
   },
   "coverage_app_states": {
+    "Arecanut|Karnataka": {
+      "weeks": 22,
+      "first": "2021-01-04",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
     "Banana|Andhra Pradesh": {
-      "weeks": 50,
+      "weeks": 49,
       "first": "2011-11-28",
       "last": "2020-08-24",
       "with_arrivals": 0
@@ -72,8 +80,14 @@
       "last": "2024-12-09",
       "with_arrivals": 0
     },
+    "Black Pepper|Karnataka": {
+      "weeks": 27,
+      "first": "2021-01-11",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
     "Chilli|Andhra Pradesh": {
-      "weeks": 431,
+      "weeks": 429,
       "first": "2005-03-07",
       "last": "2023-12-25",
       "with_arrivals": 0
@@ -91,9 +105,165 @@
       "with_arrivals": 0
     },
     "Chilli|Telangana": {
-      "weeks": 301,
+      "weeks": 300,
       "first": "2007-01-01",
       "last": "2024-12-09",
+      "with_arrivals": 0
+    },
+    "Copra|Andhra Pradesh": {
+      "weeks": 273,
+      "first": "2005-07-18",
+      "last": "2016-12-19",
+      "with_arrivals": 0
+    },
+    "Copra|Karnataka": {
+      "weeks": 29,
+      "first": "2021-01-11",
+      "last": "2026-07-13",
+      "with_arrivals": 0
+    },
+    "Copra|Tamil Nadu": {
+      "weeks": 21,
+      "first": "2021-01-04",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Cotton|Andhra Pradesh": {
+      "weeks": 437,
+      "first": "2004-01-05",
+      "last": "2025-08-11",
+      "with_arrivals": 0
+    },
+    "Cotton|Karnataka": {
+      "weeks": 412,
+      "first": "2002-10-21",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Cotton|Maharashtra": {
+      "weeks": 20,
+      "first": "2004-01-19",
+      "last": "2021-06-14",
+      "with_arrivals": 0
+    },
+    "Cotton|Tamil Nadu": {
+      "weeks": 20,
+      "first": "2021-01-04",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Cotton|Telangana": {
+      "weeks": 726,
+      "first": "2002-12-30",
+      "last": "2024-12-16",
+      "with_arrivals": 0
+    },
+    "Ginger|Andhra Pradesh": {
+      "weeks": 1,
+      "first": "2012-02-13",
+      "last": "2012-02-13",
+      "with_arrivals": 0
+    },
+    "Ginger|Karnataka": {
+      "weeks": 47,
+      "first": "2020-03-30",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Ginger|Maharashtra": {
+      "weeks": 43,
+      "first": "2020-12-28",
+      "last": "2021-12-13",
+      "with_arrivals": 0
+    },
+    "Groundnut|Andhra Pradesh": {
+      "weeks": 262,
+      "first": "2005-10-17",
+      "last": "2025-08-11",
+      "with_arrivals": 0
+    },
+    "Groundnut|Karnataka": {
+      "weeks": 509,
+      "first": "2003-06-23",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Groundnut|Maharashtra": {
+      "weeks": 70,
+      "first": "2018-05-21",
+      "last": "2021-12-27",
+      "with_arrivals": 0
+    },
+    "Groundnut|Tamil Nadu": {
+      "weeks": 18,
+      "first": "2021-01-18",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Groundnut|Telangana": {
+      "weeks": 411,
+      "first": "2003-06-30",
+      "last": "2024-12-02",
+      "with_arrivals": 0
+    },
+    "Jaggery|Andhra Pradesh": {
+      "weeks": 173,
+      "first": "2005-08-29",
+      "last": "2025-08-11",
+      "with_arrivals": 0
+    },
+    "Jaggery|Karnataka": {
+      "weeks": 43,
+      "first": "2006-02-27",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Jaggery|Maharashtra": {
+      "weeks": 21,
+      "first": "2021-01-11",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Jaggery|Tamil Nadu": {
+      "weeks": 5,
+      "first": "2021-01-18",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Jaggery|Telangana": {
+      "weeks": 70,
+      "first": "2009-01-26",
+      "last": "2017-01-30",
+      "with_arrivals": 0
+    },
+    "Jowar|Andhra Pradesh": {
+      "weeks": 422,
+      "first": "2004-12-27",
+      "last": "2025-06-30",
+      "with_arrivals": 0
+    },
+    "Jowar|Karnataka": {
+      "weeks": 403,
+      "first": "2004-10-04",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Jowar|Maharashtra": {
+      "weeks": 164,
+      "first": "2004-02-09",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Jowar|Tamil Nadu": {
+      "weeks": 18,
+      "first": "2021-01-18",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Jowar|Telangana": {
+      "weeks": 139,
+      "first": "2002-07-29",
+      "last": "2024-07-29",
       "with_arrivals": 0
     },
     "Maize|Andhra Pradesh": {
@@ -121,13 +291,13 @@
       "with_arrivals": 0
     },
     "Maize|Telangana": {
-      "weeks": 853,
+      "weeks": 854,
       "first": "2002-06-10",
       "last": "2024-12-30",
       "with_arrivals": 0
     },
     "Mango|Andhra Pradesh": {
-      "weeks": 61,
+      "weeks": 59,
       "first": "2010-05-03",
       "last": "2025-07-14",
       "with_arrivals": 0
@@ -210,6 +380,24 @@
       "last": "2026-11-30",
       "with_arrivals": 0
     },
+    "Ragi|Karnataka": {
+      "weeks": 46,
+      "first": "2013-04-01",
+      "last": "2026-08-03",
+      "with_arrivals": 0
+    },
+    "Ragi|Maharashtra": {
+      "weeks": 21,
+      "first": "2021-01-11",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Ragi|Tamil Nadu": {
+      "weeks": 19,
+      "first": "2021-01-18",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
     "Rice|Andhra Pradesh": {
       "weeks": 393,
       "first": "2003-12-29",
@@ -217,7 +405,7 @@
       "with_arrivals": 0
     },
     "Rice|Karnataka": {
-      "weeks": 88,
+      "weeks": 87,
       "first": "2002-04-15",
       "last": "2026-08-03",
       "with_arrivals": 0
@@ -229,7 +417,7 @@
       "with_arrivals": 0
     },
     "Rice|Telangana": {
-      "weeks": 27,
+      "weeks": 28,
       "first": "2005-09-26",
       "last": "2016-02-01",
       "with_arrivals": 0
@@ -264,6 +452,30 @@
       "last": "2026-11-30",
       "with_arrivals": 1003
     },
+    "Tur (Red Gram)|Andhra Pradesh": {
+      "weeks": 78,
+      "first": "2016-03-07",
+      "last": "2025-08-11",
+      "with_arrivals": 0
+    },
+    "Tur (Red Gram)|Karnataka": {
+      "weeks": 85,
+      "first": "2011-12-05",
+      "last": "2021-12-06",
+      "with_arrivals": 0
+    },
+    "Tur (Red Gram)|Maharashtra": {
+      "weeks": 55,
+      "first": "2014-05-12",
+      "last": "2021-06-28",
+      "with_arrivals": 0
+    },
+    "Tur (Red Gram)|Telangana": {
+      "weeks": 175,
+      "first": "2016-03-07",
+      "last": "2024-12-16",
+      "with_arrivals": 0
+    },
     "Turmeric|Andhra Pradesh": {
       "weeks": 384,
       "first": "2002-12-30",
@@ -289,14 +501,14 @@
       "with_arrivals": 0
     },
     "Turmeric|Telangana": {
-      "weeks": 620,
+      "weeks": 619,
       "first": "2002-07-29",
       "last": "2026-03-30",
       "with_arrivals": 0
     },
     "Wheat|Karnataka": {
       "weeks": 489,
-      "first": "2001-12-31",
+      "first": "2002-02-11",
       "last": "2026-08-03",
       "with_arrivals": 0
     },

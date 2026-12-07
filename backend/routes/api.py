@@ -11,7 +11,7 @@ from routes.public import filtered_products
 from services import weather_service, logistics_service
 from services.notification_service import notify
 from utils.auth import api_auth
-from utils.helpers import CROP_CATEGORY, STATES, new_ref
+from utils.helpers import CROP_CATEGORY, STATES, new_ref, crop_image
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -57,7 +57,7 @@ def _validate_product(d, p):
     p.description = d.get("description", p.description)
     hd = d.get("harvest_date")
     p.harvest_date = date.fromisoformat(hd) if hd else (p.harvest_date or date.today())
-    p.image = p.image or f"images/products/{crop.lower()}.svg"
+    p.image = p.image or crop_image(crop)
 
 
 @bp.post("/products")

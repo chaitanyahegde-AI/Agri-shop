@@ -30,21 +30,12 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..")))
 RAW = os.path.join(HERE, "raw")
 
 # The crops sold on Agri Shop -> the exact Agmarknet commodity names used for their mandi price
-CROP_COMMODITIES = {
-    "Tomato": ["Tomato"], "Onion": ["Onion"], "Potato": ["Potato"],
-    "Rice": ["Rice"], "Wheat": ["Wheat"], "Maize": ["Maize"],
-    "Mango": ["Mango"], "Banana": ["Banana"],
-    "Chilli": ["Dry Chillies"], "Turmeric": ["Turmeric"],
-}
-COMMODITY_TO_CROP = {c: crop for crop, cs in CROP_COMMODITIES.items() for c in cs}
-
-# Sanity range for a modal price in Rs per quintal (removes typing errors such as prices entered per kg)
-PRICE_RANGE = {"Tomato": (100, 15000), "Onion": (100, 15000), "Potato": (100, 10000), "Rice": (1000, 20000),
-               "Wheat": (800, 10000), "Maize": (500, 6000), "Mango": (500, 40000), "Banana": (300, 15000),
-               "Chilli": (2000, 80000), "Turmeric": (2000, 60000)}
+# crops, Agmarknet commodity names, sanity price ranges and the arecanut variety rule: see ai_engine/crops.py
+from ai_engine.crops import CROP_COMMODITIES, COMMODITY_TO_CROP, PRICE_RANGE, keep_variety  # noqa: E402
 
 SOURCES = {
     "top_panel": {
@@ -142,7 +133,7 @@ def load_datagovin():
             "date": pd.to_datetime(df["Arrival_Date"], format="%d/%m/%Y", errors="coerce"),
             "commodity": df["Commodity"], "state": df["State"], "district": df["District"],
             "market": df["Market"], "price": pd.to_numeric(df["Modal_Price"], errors="coerce"),
-            "source": key}))
+            "variety": df["Variety"], "source": key}))
     return pd.concat(frames)
 
 
@@ -158,7 +149,8 @@ def load_agmarknet_2021():
     fetched = pd.to_datetime(pd.to_numeric(df["timestamp"], errors="coerce"), unit="s", errors="coerce")
     out = pd.DataFrame({"date": pd.to_datetime(when), "commodity": df["commodity"], "state": df["state"],
                         "district": df["district"], "market": df["market"],
-                        "price": pd.to_numeric(df["modal_price"], errors="coerce"), "source": "agmarknet_2021"})
+                        "price": pd.to_numeric(df["modal_price"], errors="coerce"), "variety": df["variety"],
+                        "source": "agmarknet_2021"})
     return out[(out["date"] <= fetched.dt.normalize()) | fetched.isna()]   # a price cannot be newer than its download
 
 
@@ -189,6 +181,9 @@ def build_prices():
     report = {"sources": {}, "cleaning": {}}
     daily = pd.concat([load_datagovin(), load_agmarknet_2021(), load_agmarknet_2024_25()], ignore_index=True)
     daily["crop"] = daily["commodity"].map(COMMODITY_TO_CROP)
+    n_before = int(daily["crop"].notna().sum())
+    daily = daily[keep_variety(daily["crop"], daily["variety"])]
+    report["cleaning"]["arecanut_rows_of_other_varieties"] = n_before - int(daily["crop"].notna().sum())
     daily = daily.dropna(subset=["crop", "date", "price", "market"])
     daily["state"] = daily["state"].replace(STATE_ALIASES)
     daily = daily[daily["state"].isin(STATE_POINTS)]
@@ -203,6 +198,10 @@ def build_prices():
 
     top = pd.concat([load_top(), load_farmstat_live()], ignore_index=True)
     top = top[top["crop"].isin(CROP_COMMODITIES)]
+    # these panels carry no variety column: arecanut rows mix Rashi, Chali and low grades, so they are dropped
+    n_areca = int((top["crop"] == "Arecanut").sum())
+    top = top[keep_variety(top["crop"], pd.Series(np.nan, index=top.index))]
+    report["cleaning"]["arecanut_rows_without_variety"] = n_areca
     top["state"] = top["state"].replace(STATE_ALIASES)
     top = top[top["state"].isin(STATE_POINTS)]
     top["market"] = top["market"].astype(str)

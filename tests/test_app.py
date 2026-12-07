@@ -296,3 +296,24 @@ def test_auction_bid(client):
     assert r.status_code == 200, r.get_json()
     r = client.post("/api/auctions/1/bid", json={"amount": 10})
     assert r.status_code == 400
+
+
+def test_south_indian_crops(client):
+    """Arecanut, coconut etc.: listed and bought, explained where there are no mandi prices."""
+    import pandas as pd
+    from ai_engine.crops import keep_variety
+    from utils.helpers import base_crop
+
+    r = client.get("/marketplace?category=Plantation+Crops")
+    assert b"Arecanut" in r.data and b"Coconut" in r.data
+    login(client, "farmer5@agrishop.com", "farmer123")
+    r = client.get("/farmer/market-prices?crop=Coconut&state=Karnataka")
+    assert b"No mandi prices for Coconut" in r.data
+    r = client.get("/farmer/ai/price?crop=Coconut&state=Karnataka")
+    assert b"Copra" in r.data                          # the reason, not a made-up forecast
+    # only main arecanut grades are kept; other crops are untouched
+    crops = pd.Series(["Arecanut", "Arecanut", "Arecanut", "Tomato"])
+    varieties = pd.Series(["Rashi", "Sippegotu", None, None])
+    assert keep_variety(crops, varieties).tolist() == [True, False, False, True]
+    assert base_crop("Toor dal") == "Tur (Red Gram)" and base_crop("Turmeric powder") == "Turmeric"
+    assert base_crop("Bell Pepper") == "Bell Pepper"

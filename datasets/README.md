@@ -32,6 +32,9 @@ All data here is **real, published data**. Nothing is simulated.
 
 The newest week in the included data is **30 Nov 2026**:
 - **Tomato, Onion, Potato:** recent prices for all 5 app states.
+- **Arecanut:** main-grade (Rashi/Chali) prices only up to Jun 2021 in Karnataka; newer public records are
+  by-product grades (Sippegotu etc.), which are dropped. No forecast until newer prices are added.
+- **Coconut, Coffee, Cardamom:** no mandi prices at all (see Copra for coconut). They can still be listed and sold.
 - **Other crops:** the newest prices are from Aug 2026 or older, so the app does not forecast them until newer
   prices are added (Admin → Market Data, or `update_prices.py`).
 - **Mandi arrivals** (supply): the newest arrivals data is from **July 2026**.

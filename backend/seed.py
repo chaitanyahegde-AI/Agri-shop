@@ -25,6 +25,7 @@ for p in (BACKEND_DIR, ROOT_DIR):
 import pandas as pd  # noqa: E402
 
 from extensions import db  # noqa: E402
+from utils.helpers import crop_image  # noqa: E402
 from models import (User, Farmer, Customer, Admin, Category, Product, Order, OrderItem, Payment, Review,  # noqa: E402
                     Auction, AuctionBid, Delivery, DeliveryTracking, MarketPrice, WeatherData, Notification,
                     Setting, ProductView)
@@ -34,7 +35,11 @@ NOW = datetime.now().replace(microsecond=0)
 
 CATEGORIES = [("Vegetables", "Fresh vegetables", "🥬"), ("Fruits", "Seasonal fruits", "🍎"),
               ("Grains", "Rice, wheat, maize and millets", "🌾"), ("Pulses", "Dal and legumes", "🫘"),
-              ("Spices", "Chilli, turmeric and more", "🌶️"), ("Organic Produce", "Certified / natural farming", "🌿")]
+              ("Spices", "Chilli, turmeric, pepper, ginger and more", "🌶️"),
+              ("Organic Produce", "Certified / natural farming", "🌿"),
+              ("Plantation Crops", "Arecanut, coconut, copra and coffee", "🌴"),
+              ("Oilseeds", "Groundnut and other oilseeds", "🥜"),
+              ("Commercial Crops", "Cotton and jaggery", "🏭")]
 SETTINGS = [("platform_name", "Agri Shop", "Name shown across the app"),
             ("delivery_charge", "49", "Delivery charge per farmer shipment (Rs)"),
             ("free_delivery_above", "1000", "Free delivery when a shipment is above this amount (Rs)"),
@@ -50,6 +55,8 @@ FARMERS = [
      "422209", 20.0, "Onion, Wheat, Maize, Potato", 20.1667, 73.9833, "active"),
     ("Manjunath Reddy", "farmer4@agrishop.com", "9740011223", "Reddy Farms", "Gauribidanur", "Chikkaballapur",
      "Karnataka", "561208", 5.0, "Potato, Tomato", 13.6114, 77.5156, "pending"),
+    ("Prakash Bhat", "farmer5@agrishop.com", "9449011556", "Netravati Gardens", "Puttur", "Dakshina Kannada",
+     "Karnataka", "574201", 6.5, "Arecanut, Coconut, Black Pepper", 12.7600, 75.2000, "active"),
 ]
 CUSTOMERS = [
     ("Priya Sharma", "customer@agrishop.com", "9886543210", "individual", None, "12, 4th Cross, Jayanagar 4th Block",
@@ -75,6 +82,14 @@ PRODUCTS = [
     (2, "Yellow Maize", "Maize", "Grains", 2500, "B", 2300, 30, "Feed / food grade yellow maize, moisture below 14%."),
     (2, "Potato (Jyoti)", "Potato", "Vegetables", 1000, "A", 1500, 8, "Clean, medium-size Jyoti potatoes."),
     (0, "Country Tomato", "Tomato", "Vegetables", 300, "B", 1650, 2, "Local country variety - tangy, ideal for cooking."),
+    (4, "Arecanut (Rashi, dry)", "Arecanut", "Plantation Crops", 500, "A", 48000, 60,
+     "Well-dried Rashi arecanut from Puttur, sorted and packed in 50 kg bags."),
+    (4, "Coconut (dehusked)", "Coconut", "Plantation Crops", 1000, "A", 4800, 4,
+     "Mature, dehusked coconuts from our garden - good kernel, fresh water."),
+    (4, "Black Pepper", "Black Pepper", "Spices", 150, "A", 68000, 45, "Sun-dried Malnad black pepper, bold berries."),
+    (1, "Ragi (Finger Millet)", "Ragi", "Grains", 1500, "A", 4200, 35, "Clean, sun-dried ragi from Mandya. Stone-free."),
+    (1, "Mandya Jaggery", "Jaggery", "Commercial Crops", 600, "A", 4800, 10,
+     "Chemical-free sugarcane jaggery blocks made in our own alemane."),
 ]
 REVIEWS = ["Very fresh, exactly as described.", "Good quality and fair price. Will buy again.",
            "Delivered on time, well packed.", "Great taste, much better than the local market.",
@@ -230,7 +245,7 @@ def seed_demo():
         p = Product(farmer_id=f.farmer_id, category_id=cats[cat].category_id, name=name, crop=crop, description=desc,
                     quantity=kg, unit="kg", quality=q, harvest_date=date.today() - timedelta(days=age),
                     location=f"{f.district}, {f.state}", state=f.state, expected_price=price,
-                    image=f"images/products/{crop.lower()}.svg", status="ACTIVE",
+                    image=crop_image(crop), status="ACTIVE",
                     created_at=NOW - timedelta(days=age, hours=random.randint(1, 20)))
         db.session.add(p)
         products.append(p)
@@ -262,6 +277,12 @@ def seed_demo():
     # new orders waiting for the farmer
     o3 = _make_order(wholesaler, ramesh, [(products[1], 200)], NOW - timedelta(hours=2), "PLACED", "COD")
     _make_order(wholesaler, suresh, [(products[7], 500)], NOW - timedelta(hours=1), "PLACED", "COD")
+    # plantation-crop orders for the Puttur farmer
+    prakash = farmers[4]
+    areca = next(p for p in products if p.crop == "Arecanut")
+    coconut = next(p for p in products if p.crop == "Coconut")
+    _make_order(wholesaler, prakash, [(areca, 200)], NOW - timedelta(hours=3), "PLACED", "UPI")
+    _make_order(retailer, prakash, [(coconut, 150)], NOW - timedelta(days=12), "DELIVERED", "UPI")
 
     for p in products[:6]:
         db.session.add(ProductView(customer_id=priya.customer_id, product_id=p.product_id, viewed_at=NOW - timedelta(days=1)))

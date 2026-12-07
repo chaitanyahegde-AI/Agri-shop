@@ -30,6 +30,11 @@ and is shown inside the app.
 | Leaf health check from a photo | Reviews | |
 | Orders, live auctions, deliveries, earnings | | |
 
+**Crops:** vegetables, fruits and grains, plus South Indian plantation and commercial crops: **arecanut, coconut,
+copra, coffee, black pepper, cardamom, ginger, groundnut, ragi, jowar, tur, cotton, jaggery**. All of them can be
+listed and bought. Mandi prices and forecasts exist for 20 of them. Coconut, coffee and cardamom have no mandi
+prices, and the app says why. The leaf health check covers tomato, potato and maize leaves only.
+
 ![Should I sell now? page](docs/screenshots/advice.jpg)
 
 ---
@@ -102,6 +107,7 @@ python backend/app.py
 | Admin | `admin@agrishop.com` | `admin123` |
 | Auction buyers | `retailer@agrishop.com`, `wholesaler@agrishop.com` | `customer123` |
 
+`farmer5@agrishop.com` (Puttur, Dakshina Kannada) sells arecanut, coconut and black pepper.
 `farmer4@agrishop.com` is waiting for admin approval, which is useful for showing that feature.
 The sample farmers, listings and orders are marked as sample data. The market prices and weather are real.
 Set `DEMO_MODE=false` for real use, and change the admin password under **Admin → Settings**.
@@ -129,7 +135,7 @@ Set `DEMO_MODE=false` for real use, and change the admin password under **Admin 
 
 | Feature | Model | Data | Tested accuracy (on 2023–2026 data the model never saw) |
 |---|---|---|---|
-| Price forecast (1, 2, 4 weeks) | XGBoost | Agmarknet weekly mandi prices 2002–2026 + NASA POWER weather | 4 weeks ahead: price direction right **71.5%** of the time; error **17.5% smaller** than assuming "no change". 1 week: average error 12.8%. |
+| Price forecast (1, 2, 4 weeks) | XGBoost | Agmarknet weekly mandi prices 2002–2026 + NASA POWER weather | 4 weeks ahead: price direction right **70.3%** of the time; error **16.2% smaller** than assuming "no change". 1 week: average error 12.0%. |
 | Market supply (arrivals) | Random Forest | Agmarknet weekly mandi arrivals (tomato, onion, potato) | **67.7%** correct (LOW / NORMAL / HIGH) one week ahead; falls with older data |
 | Leaf health check | MobileNetV2 (transfer learning, ONNX) | PlantVillage leaf photos, 17 classes | **89.5%** accuracy, F1 0.89 on 2,247 test photos |
 | Should I sell now? | Explainable rules that combine the above + weather + storage loss | – | – |
@@ -144,7 +150,8 @@ Set `DEMO_MODE=false` for real use, and change the admin password under **Admin 
 - Unclear leaf photos (below 60% confidence) are not guessed.
 
 With the included data (newest week **30 Nov 2026**), forecasts work for **Tomato, Onion and Potato in all 5
-states**. Other crops need newer prices first: see below.
+states**. Other crops need newer prices first: see below. Arecanut prices are kept only for the main traded grades
+(Rashi, Chali…). The newest such public records are from 2021, so arecanut has no forecast until newer prices are added.
 
 Full details on the data sources, cleaning, features, training, metrics and limits are in
 **[docs/ML.md](docs/ML.md)**.

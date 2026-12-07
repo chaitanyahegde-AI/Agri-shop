@@ -37,7 +37,9 @@ mandi arrivals are in **tonnes per week**. Weeks start on Monday, and dates are 
 | GET | `/api/admin/dashboard` | admin | |
 
 `location` must be one of: Karnataka, Maharashtra, Tamil Nadu, Telangana, Andhra Pradesh.
-Crops: Tomato, Onion, Potato, Rice, Wheat, Maize, Mango, Banana, Chilli, Turmeric.
+Crops (`ai_engine/crops.py`): Tomato, Onion, Potato, Rice, Wheat, Maize, Mango, Banana, Chilli, Turmeric, Arecanut,
+Copra, Black Pepper, Ginger, Groundnut, Ragi, Jowar, Tur (Red Gram), Cotton, Jaggery. Coconut, Coffee and Cardamom
+return a 422 error that explains why there are no mandi prices for them.
 
 ## Examples (real responses)
 

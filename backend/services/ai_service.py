@@ -25,6 +25,9 @@ from ai_engine.decision_engine.selling_advisor import advise
 
 
 def price_prediction(crop, state, farmer_price=None, product_id=None, save=True):
+    from ai_engine.crops import NO_MANDI_PRICES
+    if crop in NO_MANDI_PRICES:              # e.g. coconut: mandis use different units -> say so, do not guess
+        raise ValueError(f"No mandi price forecast for {crop}. {NO_MANDI_PRICES[crop]}")
     history = market_service.weekly_history(crop, state)
     last = history[-1][0] if history else None
     res = predict_price(crop, state, [(d, p, a) for d, p, a, _ in history],

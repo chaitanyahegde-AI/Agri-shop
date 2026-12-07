@@ -15,11 +15,14 @@
   {% for m in overview %}
   <div class="col-6 col-md-4 col-xl-2"><a href="?crop={{ m.crop }}&state={{ state }}" class="card stat flex-column gap-1 text-reset hover-lift {{ 'border-success border-2' if m.crop==crop }}">
     <div class="fw-bold">{{ m.crop }}</div><div class="stat-val">{{ m.price|inr }}</div>
-    <div class="fw-bold trend-{{ m.trend }}">{% if m.change_pct is not none %}{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}% <span class="text-muted fw-normal small">4 wks</span>{% else %}&nbsp;{% endif %}</div>
+    <div class="fw-bold trend-{{ m.trend }}">{% if m.change_pct is not none %}{{ '▲' if m.trend=='up' else ('▼' if m.trend=='down' else '●') }} {{ m.change_pct|abs }}%<div class="text-muted fw-normal small">in 4 weeks</div>{% else %}&nbsp;{% endif %}</div>
     <div class="small {{ 'text-muted' if m.fresh else 'text-danger' }}">{{ m.date|datefmt('%d %b %Y') }}{% if not m.fresh %} · old{% endif %}</div></a></div>
   {% else %}<div class="col-12">{{ empty('shop', 'No mandi prices are stored for ' ~ state ~ ' yet. Ask the admin to load market data.') }}</div>{% endfor %}
 </div>
 
+{% if no_data %}
+<div class="note mb-4"><b>No mandi prices for {{ crop }}.</b> {{ no_data }} You can still sell {{ crop }} on Agri Shop.</div>
+{% endif %}
 {% if fresh.date and not fresh.fresh %}
 <div class="warn mb-4">The newest {{ crop }} price for {{ state }} is from <b>{{ fresh.date|datefmt }}</b> ({{ fresh.age_weeks }} weeks ago). Mandis in this state have not reported {{ crop }} prices since then, so forecasts are not made for it. Ask the admin to update the market data.</div>
 {% endif %}

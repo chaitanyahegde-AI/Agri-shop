@@ -23,14 +23,10 @@ from extensions import db
 from models import MarketPrice, STATE_MARKET
 from utils.helpers import STATES
 
-# Agmarknet commodity name -> crop used in Agri Shop
-COMMODITY_TO_CROP = {"tomato": "Tomato", "onion": "Onion", "potato": "Potato", "rice": "Rice", "wheat": "Wheat",
-                     "maize": "Maize", "mango": "Mango", "banana": "Banana", "dry chillies": "Chilli",
-                     "turmeric": "Turmeric"}
-# Sanity range for a modal price in Rs per quintal (removes typing errors such as prices entered per kg)
-PRICE_RANGE = {"Tomato": (100, 15000), "Onion": (100, 15000), "Potato": (100, 10000), "Rice": (1000, 20000),
-               "Wheat": (800, 10000), "Maize": (500, 6000), "Mango": (500, 40000), "Banana": (300, 15000),
-               "Chilli": (2000, 80000), "Turmeric": (2000, 60000)}
+# Agmarknet commodity name -> crop, sanity price ranges, arecanut variety rule: one list in ai_engine/crops.py
+from ai_engine import crops as _crops  # noqa: E402
+COMMODITY_TO_CROP = {c.lower(): crop for c, crop in _crops.COMMODITY_TO_CROP.items()}
+PRICE_RANGE = _crops.PRICE_RANGE
 STATE_ALIASES = {"Orissa": "Odisha", "Chattisgarh": "Chhattisgarh", "Pondicherry": "Puducherry",
                  "Andhra pradesh": "Andhra Pradesh", "Tamilnadu": "Tamil Nadu", "Keralam": "Kerala"}
 # mandi-level rows are stored in the database from this date (older weeks keep their stored state average)
@@ -44,6 +40,7 @@ COLUMN_NAMES = {
     "market": ["market", "market name", "mandi"],
     "price": ["modal_price", "modal price (rs./quintal)", "modal price", "modal price(rs./quintal)", "price"],
     "arrivals": ["arrivals (tonnes)", "arrivals_tonnes", "arrivals", "arrival (tonnes)"],
+    "variety": ["variety", "variety name"],
 }
 
 
@@ -86,7 +83,8 @@ def normalise(df: pd.DataFrame, default_state=None) -> pd.DataFrame:
         "arrivals": (pd.to_numeric(df[found["arrivals"]].astype(str).str.replace(",", ""), errors="coerce")
                      if found["arrivals"] else None),
     })
-    return out
+    # arecanut: only the main dry varieties (prices differ 3-5x between varieties) - see ai_engine/crops.py
+    return out[_crops.keep_variety(out["crop"], df[found["variety"]] if found["variety"] else None).values]
 
 
 def import_daily(daily: pd.DataFrame, source="admin-upload") -> dict:

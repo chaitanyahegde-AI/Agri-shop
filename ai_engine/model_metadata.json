@@ -8,356 +8,456 @@
       "test_period": "2023-01-01 to 2026-11-23",
       "test_all_states": {
         "1w": {
-          "n": 9116,
-          "MAE_rs": 253.5,
-          "MAPE_pct": 9.37,
-          "naive_MAE_rs": 269.2,
-          "naive_MAPE_pct": 9.83,
-          "skill_vs_naive_pct": 5.8,
-          "direction_accuracy_pct": 63.5,
-          "within_10pct_pct": 67.3
+          "n": 10224,
+          "MAE_rs": 266.9,
+          "MAPE_pct": 9.07,
+          "naive_MAE_rs": 282.2,
+          "naive_MAPE_pct": 9.53,
+          "skill_vs_naive_pct": 5.4,
+          "direction_accuracy_pct": 63.4,
+          "within_10pct_pct": 68.7
         },
         "2w": {
-          "n": 8987,
-          "MAE_rs": 354.3,
-          "MAPE_pct": 13.65,
-          "naive_MAE_rs": 389.3,
-          "naive_MAPE_pct": 15.16,
-          "skill_vs_naive_pct": 9.0,
-          "direction_accuracy_pct": 65.5,
-          "within_10pct_pct": 54.1
+          "n": 10060,
+          "MAE_rs": 365.2,
+          "MAPE_pct": 13.13,
+          "naive_MAE_rs": 396.2,
+          "naive_MAPE_pct": 14.47,
+          "skill_vs_naive_pct": 7.8,
+          "direction_accuracy_pct": 65.7,
+          "within_10pct_pct": 56.6
         },
         "4w": {
-          "n": 8775,
-          "MAE_rs": 509.1,
-          "MAPE_pct": 20.32,
-          "naive_MAE_rs": 620.2,
-          "naive_MAPE_pct": 25.2,
-          "skill_vs_naive_pct": 17.9,
-          "direction_accuracy_pct": 70.4,
-          "within_10pct_pct": 39.7
+          "n": 9743,
+          "MAE_rs": 511.3,
+          "MAPE_pct": 19.28,
+          "naive_MAE_rs": 612.7,
+          "naive_MAPE_pct": 23.74,
+          "skill_vs_naive_pct": 16.5,
+          "direction_accuracy_pct": 69.9,
+          "within_10pct_pct": 43.1
         }
       },
       "test_app_states": {
         "1w": {
-          "n": 2086,
-          "MAE_rs": 395.9,
-          "MAPE_pct": 12.75,
-          "naive_MAE_rs": 427.8,
-          "naive_MAPE_pct": 13.36,
-          "skill_vs_naive_pct": 7.5,
+          "n": 2394,
+          "MAE_rs": 412.1,
+          "MAPE_pct": 12.03,
+          "naive_MAE_rs": 442.9,
+          "naive_MAPE_pct": 12.6,
+          "skill_vs_naive_pct": 7.0,
           "direction_accuracy_pct": 62.5,
-          "within_10pct_pct": 55.4
+          "within_10pct_pct": 59.0
         },
         "2w": {
-          "n": 2036,
-          "MAE_rs": 472.7,
-          "MAPE_pct": 17.4,
-          "naive_MAE_rs": 508.0,
-          "naive_MAPE_pct": 19.04,
-          "skill_vs_naive_pct": 6.9,
-          "direction_accuracy_pct": 64.1,
-          "within_10pct_pct": 44.0
+          "n": 2337,
+          "MAE_rs": 481.1,
+          "MAPE_pct": 16.34,
+          "naive_MAE_rs": 512.4,
+          "naive_MAPE_pct": 17.8,
+          "skill_vs_naive_pct": 6.1,
+          "direction_accuracy_pct": 64.3,
+          "within_10pct_pct": 48.7
         },
         "4w": {
-          "n": 1972,
-          "MAE_rs": 611.5,
-          "MAPE_pct": 24.46,
-          "naive_MAE_rs": 741.3,
-          "naive_MAPE_pct": 30.09,
-          "skill_vs_naive_pct": 17.5,
-          "direction_accuracy_pct": 71.5,
-          "within_10pct_pct": 33.4
+          "n": 2221,
+          "MAE_rs": 613.2,
+          "MAPE_pct": 22.82,
+          "naive_MAE_rs": 731.7,
+          "naive_MAPE_pct": 27.98,
+          "skill_vs_naive_pct": 16.2,
+          "direction_accuracy_pct": 70.3,
+          "within_10pct_pct": 37.9
         }
       },
       "test_by_crop": {
         "Tomato|1w": {
           "n": 932,
-          "MAE_rs": 332.4,
-          "MAPE_pct": 15.39,
+          "MAE_rs": 332.1,
+          "MAPE_pct": 15.4,
           "naive_MAE_rs": 337.3,
           "naive_MAPE_pct": 16.0,
           "skill_vs_naive_pct": 1.5,
-          "direction_accuracy_pct": 63.9,
-          "within_10pct_pct": 42.2
+          "direction_accuracy_pct": 62.9,
+          "within_10pct_pct": 43.0
         },
         "Tomato|2w": {
           "n": 927,
-          "MAE_rs": 502.9,
-          "MAPE_pct": 23.38,
+          "MAE_rs": 502.7,
+          "MAPE_pct": 23.47,
           "naive_MAE_rs": 548.9,
           "naive_MAPE_pct": 26.29,
           "skill_vs_naive_pct": 8.4,
-          "direction_accuracy_pct": 66.5,
-          "within_10pct_pct": 28.0
+          "direction_accuracy_pct": 67.4,
+          "within_10pct_pct": 28.5
         },
         "Tomato|4w": {
           "n": 917,
-          "MAE_rs": 666.0,
-          "MAPE_pct": 32.9,
+          "MAE_rs": 661.7,
+          "MAPE_pct": 32.7,
           "naive_MAE_rs": 841.4,
           "naive_MAPE_pct": 42.83,
-          "skill_vs_naive_pct": 20.8,
-          "direction_accuracy_pct": 75.5,
-          "within_10pct_pct": 21.7
+          "skill_vs_naive_pct": 21.4,
+          "direction_accuracy_pct": 75.6,
+          "within_10pct_pct": 22.2
         },
         "Onion|1w": {
           "n": 758,
-          "MAE_rs": 163.7,
-          "MAPE_pct": 8.82,
-          "naive_MAE_rs": 164.4,
-          "naive_MAPE_pct": 8.89,
-          "skill_vs_naive_pct": 0.4,
-          "direction_accuracy_pct": 59.6,
-          "within_10pct_pct": 68.9
+          "MAE_rs": 163.4,
+          "MAPE_pct": 8.8,
+          "naive_MAE_rs": 164.6,
+          "naive_MAPE_pct": 8.9,
+          "skill_vs_naive_pct": 0.7,
+          "direction_accuracy_pct": 59.4,
+          "within_10pct_pct": 69.0
         },
         "Onion|2w": {
           "n": 745,
-          "MAE_rs": 236.6,
+          "MAE_rs": 237.1,
           "MAPE_pct": 12.57,
-          "naive_MAE_rs": 240.4,
+          "naive_MAE_rs": 240.3,
           "naive_MAPE_pct": 12.83,
-          "skill_vs_naive_pct": 1.6,
-          "direction_accuracy_pct": 60.7,
-          "within_10pct_pct": 55.3
+          "skill_vs_naive_pct": 1.3,
+          "direction_accuracy_pct": 59.9,
+          "within_10pct_pct": 55.6
         },
         "Onion|4w": {
           "n": 729,
-          "MAE_rs": 351.4,
-          "MAPE_pct": 18.5,
-          "naive_MAE_rs": 374.6,
-          "naive_MAPE_pct": 20.07,
-          "skill_vs_naive_pct": 6.2,
-          "direction_accuracy_pct": 65.7,
-          "within_10pct_pct": 39.0
+          "MAE_rs": 352.6,
+          "MAPE_pct": 18.54,
+          "naive_MAE_rs": 374.8,
+          "naive_MAPE_pct": 20.09,
+          "skill_vs_naive_pct": 5.9,
+          "direction_accuracy_pct": 65.1,
+          "within_10pct_pct": 37.7
         },
         "Potato|1w": {
           "n": 172,
-          "MAE_rs": 220.5,
-          "MAPE_pct": 9.97,
-          "naive_MAE_rs": 240.5,
-          "naive_MAPE_pct": 10.8,
-          "skill_vs_naive_pct": 8.3,
-          "direction_accuracy_pct": 62.7,
+          "MAE_rs": 219.0,
+          "MAPE_pct": 9.86,
+          "naive_MAE_rs": 240.2,
+          "naive_MAPE_pct": 10.78,
+          "skill_vs_naive_pct": 8.8,
+          "direction_accuracy_pct": 66.4,
           "within_10pct_pct": 66.3
         },
         "Potato|2w": {
           "n": 163,
-          "MAE_rs": 199.1,
-          "MAPE_pct": 8.89,
-          "naive_MAE_rs": 226.2,
-          "naive_MAPE_pct": 9.94,
-          "skill_vs_naive_pct": 12.0,
-          "direction_accuracy_pct": 66.1,
-          "within_10pct_pct": 67.5
+          "MAE_rs": 201.8,
+          "MAPE_pct": 8.92,
+          "naive_MAE_rs": 225.3,
+          "naive_MAPE_pct": 9.86,
+          "skill_vs_naive_pct": 10.4,
+          "direction_accuracy_pct": 68.8,
+          "within_10pct_pct": 66.9
         },
         "Potato|4w": {
           "n": 153,
-          "MAE_rs": 225.3,
+          "MAE_rs": 226.2,
           "MAPE_pct": 10.11,
-          "naive_MAE_rs": 260.4,
-          "naive_MAPE_pct": 11.54,
-          "skill_vs_naive_pct": 13.5,
-          "direction_accuracy_pct": 74.2,
-          "within_10pct_pct": 56.9
+          "naive_MAE_rs": 259.7,
+          "naive_MAPE_pct": 11.5,
+          "skill_vs_naive_pct": 12.9,
+          "direction_accuracy_pct": 72.8,
+          "within_10pct_pct": 58.2
         },
         "Maize|1w": {
           "n": 56,
-          "MAE_rs": 114.8,
-          "MAPE_pct": 5.22,
+          "MAE_rs": 115.0,
+          "MAPE_pct": 5.27,
           "naive_MAE_rs": 107.9,
           "naive_MAPE_pct": 4.86,
-          "skill_vs_naive_pct": -6.4,
-          "direction_accuracy_pct": 51.7,
+          "skill_vs_naive_pct": -6.6,
+          "direction_accuracy_pct": 69.0,
           "within_10pct_pct": 91.1
         },
         "Maize|2w": {
           "n": 52,
-          "MAE_rs": 147.1,
-          "MAPE_pct": 6.76,
+          "MAE_rs": 146.1,
+          "MAPE_pct": 6.78,
           "naive_MAE_rs": 149.8,
           "naive_MAPE_pct": 6.84,
-          "skill_vs_naive_pct": 1.9,
-          "direction_accuracy_pct": 51.4,
-          "within_10pct_pct": 88.5
+          "skill_vs_naive_pct": 2.5,
+          "direction_accuracy_pct": 54.3,
+          "within_10pct_pct": 92.3
         },
         "Maize|4w": {
           "n": 43,
-          "MAE_rs": 184.6,
-          "MAPE_pct": 8.83,
+          "MAE_rs": 190.8,
+          "MAPE_pct": 9.16,
           "naive_MAE_rs": 186.3,
           "naive_MAPE_pct": 8.86,
-          "skill_vs_naive_pct": 0.9,
-          "direction_accuracy_pct": 79.3,
-          "within_10pct_pct": 83.7
+          "skill_vs_naive_pct": -2.4,
+          "direction_accuracy_pct": 69.0,
+          "within_10pct_pct": 86.0
         },
         "Mango|1w": {
           "n": 25,
-          "MAE_rs": 646.1,
-          "MAPE_pct": 25.64,
-          "naive_MAE_rs": 704.6,
-          "naive_MAPE_pct": 28.33,
-          "skill_vs_naive_pct": 8.3,
-          "direction_accuracy_pct": 66.7,
+          "MAE_rs": 576.8,
+          "MAPE_pct": 25.47,
+          "naive_MAE_rs": 584.6,
+          "naive_MAPE_pct": 26.2,
+          "skill_vs_naive_pct": 1.3,
+          "direction_accuracy_pct": 52.4,
           "within_10pct_pct": 28.0
         },
         "Mango|2w": {
           "n": 21,
-          "MAE_rs": 409.8,
-          "MAPE_pct": 21.08,
-          "naive_MAE_rs": 456.3,
-          "naive_MAPE_pct": 23.59,
-          "skill_vs_naive_pct": 10.2,
-          "direction_accuracy_pct": 55.6,
+          "MAE_rs": 537.0,
+          "MAPE_pct": 27.42,
+          "naive_MAE_rs": 593.2,
+          "naive_MAPE_pct": 30.55,
+          "skill_vs_naive_pct": 9.5,
+          "direction_accuracy_pct": 60.0,
           "within_10pct_pct": 28.6
         },
         "Chilli|1w": {
           "n": 86,
-          "MAE_rs": 3156.1,
-          "MAPE_pct": 23.75,
-          "naive_MAE_rs": 3732.1,
-          "naive_MAPE_pct": 27.78,
-          "skill_vs_naive_pct": 15.4,
-          "direction_accuracy_pct": 68.4,
-          "within_10pct_pct": 48.8
+          "MAE_rs": 3566.1,
+          "MAPE_pct": 23.02,
+          "naive_MAE_rs": 4249.5,
+          "naive_MAPE_pct": 27.81,
+          "skill_vs_naive_pct": 16.1,
+          "direction_accuracy_pct": 72.4,
+          "within_10pct_pct": 44.2
         },
         "Chilli|2w": {
           "n": 75,
-          "MAE_rs": 2935.4,
-          "MAPE_pct": 17.87,
-          "naive_MAE_rs": 3169.4,
-          "naive_MAPE_pct": 19.23,
-          "skill_vs_naive_pct": 7.4,
-          "direction_accuracy_pct": 61.0,
-          "within_10pct_pct": 50.7
+          "MAE_rs": 3095.2,
+          "MAPE_pct": 18.25,
+          "naive_MAE_rs": 3382.2,
+          "naive_MAPE_pct": 20.23,
+          "skill_vs_naive_pct": 8.5,
+          "direction_accuracy_pct": 66.7,
+          "within_10pct_pct": 45.3
         },
         "Chilli|4w": {
           "n": 71,
-          "MAE_rs": 3390.2,
-          "MAPE_pct": 22.2,
-          "naive_MAE_rs": 4276.6,
-          "naive_MAPE_pct": 27.96,
-          "skill_vs_naive_pct": 20.7,
-          "direction_accuracy_pct": 64.2,
-          "within_10pct_pct": 40.8
+          "MAE_rs": 3648.3,
+          "MAPE_pct": 22.49,
+          "naive_MAE_rs": 4588.2,
+          "naive_MAPE_pct": 28.8,
+          "skill_vs_naive_pct": 20.5,
+          "direction_accuracy_pct": 60.6,
+          "within_10pct_pct": 36.6
+        },
+        "Groundnut|1w": {
+          "n": 93,
+          "MAE_rs": 466.4,
+          "MAPE_pct": 7.85,
+          "naive_MAE_rs": 496.8,
+          "naive_MAPE_pct": 8.4,
+          "skill_vs_naive_pct": 6.1,
+          "direction_accuracy_pct": 66.2,
+          "within_10pct_pct": 75.3
+        },
+        "Groundnut|2w": {
+          "n": 100,
+          "MAE_rs": 496.4,
+          "MAPE_pct": 8.29,
+          "naive_MAE_rs": 563.5,
+          "naive_MAPE_pct": 9.44,
+          "skill_vs_naive_pct": 11.9,
+          "direction_accuracy_pct": 73.1,
+          "within_10pct_pct": 76.0
+        },
+        "Groundnut|4w": {
+          "n": 79,
+          "MAE_rs": 471.1,
+          "MAPE_pct": 7.81,
+          "naive_MAE_rs": 530.2,
+          "naive_MAPE_pct": 8.87,
+          "skill_vs_naive_pct": 11.2,
+          "direction_accuracy_pct": 72.3,
+          "within_10pct_pct": 70.9
+        },
+        "Jowar|1w": {
+          "n": 21,
+          "MAE_rs": 479.7,
+          "MAPE_pct": 14.97,
+          "naive_MAE_rs": 476.3,
+          "naive_MAPE_pct": 14.69,
+          "skill_vs_naive_pct": -0.7,
+          "direction_accuracy_pct": 64.7,
+          "within_10pct_pct": 52.4
+        },
+        "Tur (Red Gram)|1w": {
+          "n": 25,
+          "MAE_rs": 367.3,
+          "MAPE_pct": 5.82,
+          "naive_MAE_rs": 382.4,
+          "naive_MAPE_pct": 6.0,
+          "skill_vs_naive_pct": 3.9,
+          "direction_accuracy_pct": 61.9,
+          "within_10pct_pct": 80.0
+        },
+        "Tur (Red Gram)|2w": {
+          "n": 23,
+          "MAE_rs": 474.6,
+          "MAPE_pct": 7.51,
+          "naive_MAE_rs": 511.0,
+          "naive_MAPE_pct": 7.95,
+          "skill_vs_naive_pct": 7.1,
+          "direction_accuracy_pct": 57.9,
+          "within_10pct_pct": 78.3
+        },
+        "Tur (Red Gram)|4w": {
+          "n": 20,
+          "MAE_rs": 583.0,
+          "MAPE_pct": 8.88,
+          "naive_MAE_rs": 634.0,
+          "naive_MAPE_pct": 9.58,
+          "skill_vs_naive_pct": 8.1,
+          "direction_accuracy_pct": 68.8,
+          "within_10pct_pct": 65.0
+        },
+        "Cotton|1w": {
+          "n": 127,
+          "MAE_rs": 245.1,
+          "MAPE_pct": 3.62,
+          "naive_MAE_rs": 244.1,
+          "naive_MAPE_pct": 3.63,
+          "skill_vs_naive_pct": -0.4,
+          "direction_accuracy_pct": 62.1,
+          "within_10pct_pct": 92.9
+        },
+        "Cotton|2w": {
+          "n": 122,
+          "MAE_rs": 267.0,
+          "MAPE_pct": 3.95,
+          "naive_MAE_rs": 246.8,
+          "naive_MAPE_pct": 3.68,
+          "skill_vs_naive_pct": -8.2,
+          "direction_accuracy_pct": 52.9,
+          "within_10pct_pct": 93.4
+        },
+        "Cotton|4w": {
+          "n": 108,
+          "MAE_rs": 319.5,
+          "MAPE_pct": 4.8,
+          "naive_MAE_rs": 306.2,
+          "naive_MAPE_pct": 4.58,
+          "skill_vs_naive_pct": -4.3,
+          "direction_accuracy_pct": 55.8,
+          "within_10pct_pct": 89.8
         }
       },
       "shrinkage": {
-        "ALL|1": 0.75,
-        "Tomato|1": 0.9500000000000001,
-        "Onion|1": 0.6000000000000001,
+        "ALL|1": 0.7000000000000001,
+        "Tomato|1": 0.8500000000000001,
+        "Onion|1": 0.55,
         "Potato|1": 0.65,
         "ALL|2": 1.0,
         "Tomato|2": 1.0,
-        "Onion|2": 0.7000000000000001,
-        "Potato|2": 0.9,
+        "Onion|2": 0.65,
+        "Potato|2": 0.75,
         "ALL|4": 1.0,
         "Tomato|4": 1.0,
         "Onion|4": 0.8,
-        "Potato|4": 0.8500000000000001
+        "Potato|4": 0.75
       },
-      "MAE": 395.9,
-      "MAPE": 12.75,
-      "Skill_vs_naive_1w": 7.5,
+      "MAE": 412.1,
+      "MAPE": 12.03,
+      "Skill_vs_naive_1w": 7.0,
       "feature_importance": [
         [
-          "woy_cos",
-          0.0832
+          "perishable",
+          0.0811
         ],
         [
           "crop_code",
-          0.0824
+          0.0809
         ],
         [
           "horizon",
-          0.0767
+          0.0782
+        ],
+        [
+          "woy_cos",
+          0.0754
         ],
         [
           "yoy",
-          0.0673
+          0.0644
         ],
         [
           "temp_4w",
-          0.0565
-        ],
-        [
-          "month",
-          0.0562
-        ],
-        [
-          "cur_vs_ma52",
-          0.0543
-        ],
-        [
-          "perishable",
-          0.0532
+          0.0504
         ],
         [
           "woy_sin",
-          0.0495
+          0.0504
+        ],
+        [
+          "month",
+          0.0493
+        ],
+        [
+          "cur_vs_ma52",
+          0.0488
         ],
         [
           "cur_vs_ma4",
-          0.0445
-        ],
-        [
-          "ret_4w",
-          0.0347
+          0.048
         ],
         [
           "ret_1w",
-          0.0331
-        ],
-        [
-          "ret_2w",
-          0.0326
+          0.0364
         ],
         [
           "arr_vs_52w",
-          0.0324
+          0.0342
+        ],
+        [
+          "ret_4w",
+          0.0336
         ],
         [
           "cur_vs_ma26",
-          0.032
+          0.0321
         ],
         [
           "rain_4w",
-          0.0317
+          0.0311
         ],
         [
           "humidity_4w",
-          0.0301
-        ],
-        [
-          "cur_vs_ma12",
-          0.0299
+          0.0308
         ],
         [
           "vol_12w",
-          0.0295
+          0.0307
+        ],
+        [
+          "cur_vs_ma12",
+          0.0289
+        ],
+        [
+          "ret_2w",
+          0.0284
         ],
         [
           "ret_8w",
-          0.0288
+          0.0276
         ],
         [
           "state_code",
-          0.0217
-        ],
-        [
-          "arr_ret_4w",
           0.0212
         ],
         [
+          "arr_ret_4w",
+          0.0209
+        ],
+        [
           "density_12w",
-          0.0188
+          0.0172
         ]
       ]
     },
-    "train_rows": 96255,
-    "valid_rows": 5487,
-    "test_rows": 26878,
-    "final_rows": 129132
+    "train_rows": 106270,
+    "valid_rows": 5569,
+    "test_rows": 30027,
+    "final_rows": 142396
   },
   "demand_model": {
     "model_name": "Market Arrivals - Supply & Demand (Random Forest)",
@@ -365,10 +465,10 @@
     "training_date": "2026-12-07",
     "dataset_version": "Agmarknet weekly arrivals (tomato, onion, potato) 2005-2026",
     "metrics": {
-      "Accuracy": 0.5749,
-      "Precision": 0.5739,
-      "Recall": 0.5444,
-      "F1": 0.5492,
+      "Accuracy": 0.5755,
+      "Precision": 0.5748,
+      "Recall": 0.545,
+      "F1": 0.5499,
       "baseline_same_as_latest": {
         "Accuracy": 0.5465,
         "Precision": 0.5301,
@@ -384,10 +484,10 @@
       "by_gap": {
         "1w": {
           "model": {
-            "Accuracy": 0.677,
-            "Precision": 0.6823,
-            "Recall": 0.6501,
-            "F1": 0.6608
+            "Accuracy": 0.6784,
+            "Precision": 0.6834,
+            "Recall": 0.6516,
+            "F1": 0.6622
           },
           "baseline_same_as_now": {
             "Accuracy": 0.6693,
@@ -405,10 +505,10 @@
         },
         "2w": {
           "model": {
-            "Accuracy": 0.6495,
-            "Precision": 0.6476,
-            "Recall": 0.6198,
-            "F1": 0.6284
+            "Accuracy": 0.6498,
+            "Precision": 0.6481,
+            "Recall": 0.62,
+            "F1": 0.6287
           },
           "baseline_same_as_now": {
             "Accuracy": 0.638,
@@ -426,10 +526,10 @@
         },
         "4w": {
           "model": {
-            "Accuracy": 0.6104,
-            "Precision": 0.6074,
-            "Recall": 0.5772,
-            "F1": 0.5852
+            "Accuracy": 0.6115,
+            "Precision": 0.6085,
+            "Recall": 0.578,
+            "F1": 0.5861
           },
           "baseline_same_as_now": {
             "Accuracy": 0.5943,
@@ -447,10 +547,10 @@
         },
         "8w": {
           "model": {
-            "Accuracy": 0.5424,
-            "Precision": 0.5368,
-            "Recall": 0.5155,
-            "F1": 0.5189
+            "Accuracy": 0.5415,
+            "Precision": 0.5364,
+            "Recall": 0.5143,
+            "F1": 0.5179
           },
           "baseline_same_as_now": {
             "Accuracy": 0.5216,
@@ -468,10 +568,10 @@
         },
         "13w": {
           "model": {
-            "Accuracy": 0.5245,
-            "Precision": 0.5217,
-            "Recall": 0.4969,
-            "F1": 0.4988
+            "Accuracy": 0.5248,
+            "Precision": 0.522,
+            "Recall": 0.4965,
+            "F1": 0.4985
           },
           "baseline_same_as_now": {
             "Accuracy": 0.487,
@@ -489,10 +589,10 @@
         },
         "20w": {
           "model": {
-            "Accuracy": 0.4969,
-            "Precision": 0.4943,
-            "Recall": 0.4703,
-            "F1": 0.4649
+            "Accuracy": 0.4979,
+            "Precision": 0.4963,
+            "Recall": 0.4722,
+            "F1": 0.4668
           },
           "baseline_same_as_now": {
             "Accuracy": 0.4518,
@@ -510,10 +610,10 @@
         },
         "26w": {
           "model": {
-            "Accuracy": 0.494,
-            "Precision": 0.4954,
-            "Recall": 0.4667,
-            "F1": 0.4594
+            "Accuracy": 0.495,
+            "Precision": 0.4978,
+            "Recall": 0.468,
+            "F1": 0.4609
           },
           "baseline_same_as_now": {
             "Accuracy": 0.4244,
@@ -538,42 +638,42 @@
         ],
         "matrix": [
           [
-            3290,
-            3100,
-            948
+            3292,
+            3103,
+            943
           ],
           [
-            1085,
-            7437,
-            1746
+            1081,
+            7445,
+            1742
           ],
           [
-            556,
-            2301,
-            2438
+            548,
+            2305,
+            2442
           ]
         ]
       },
       "by_crop": {
         "Onion": {
-          "Accuracy": 0.5636,
-          "Precision": 0.5602,
-          "Recall": 0.525,
-          "F1": 0.5303,
+          "Accuracy": 0.563,
+          "Precision": 0.5598,
+          "Recall": 0.5242,
+          "F1": 0.5295,
           "n": 9930
         },
         "Potato": {
-          "Accuracy": 0.6219,
-          "Precision": 0.633,
-          "Recall": 0.4966,
-          "F1": 0.4895,
+          "Accuracy": 0.6227,
+          "Precision": 0.6345,
+          "Recall": 0.4971,
+          "F1": 0.4903,
           "n": 1235
         },
         "Tomato": {
-          "Accuracy": 0.5794,
-          "Precision": 0.5779,
-          "Recall": 0.5593,
-          "F1": 0.5626,
+          "Accuracy": 0.581,
+          "Precision": 0.5799,
+          "Recall": 0.5611,
+          "F1": 0.5645,
           "n": 11736
         }
       },

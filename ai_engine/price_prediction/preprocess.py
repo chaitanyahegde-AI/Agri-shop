@@ -10,7 +10,7 @@ All price features are ratios (scale-free), so one model can learn from every cr
 import numpy as np
 import pandas as pd
 
-CROPS = ["Tomato", "Onion", "Potato", "Rice", "Wheat", "Maize", "Mango", "Banana", "Chilli", "Turmeric"]
+from ai_engine.crops import PRICE_CROPS as CROPS  # noqa: E402  (order matters: crop_code)
 APP_STATES = ["Karnataka", "Maharashtra", "Tamil Nadu", "Telangana", "Andhra Pradesh"]
 ALL_STATES = ["Andhra Pradesh", "Assam", "Bihar", "Chattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
               "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",

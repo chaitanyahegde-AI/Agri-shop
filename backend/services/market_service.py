@@ -7,7 +7,7 @@ from sqlalchemy import func
 from extensions import db
 from models import MarketPrice, WeatherData, STATE_MARKET
 
-CROPS = ["Tomato", "Onion", "Potato", "Rice", "Wheat", "Maize", "Mango", "Banana", "Chilli", "Turmeric"]
+from ai_engine.crops import PRICE_CROPS as CROPS  # noqa: E402  crops with mandi prices
 FRESH_WEEKS = 6          # prices older than this are shown as "out of date"
 
 
@@ -48,17 +48,43 @@ def market_overview(state="Karnataka"):
     """Latest weekly price and 4-week change for every crop that has data in this state."""
     out = []
     for crop in CROPS:
-        s = price_series(crop, state, 10)
+        s = weekly_history(crop, state, 10)
         if not s:
             continue
-        now_d, now_p, _ = s[-1]
-        before = [p for d, p, _ in s if d <= now_d - timedelta(weeks=4)]
-        chg = (now_p - before[-1]) / before[-1] * 100 if before else None
+        now_d, now_p, _, now_n = s[-1]
+        before = [(p, n) for d, p, _, n in s if d <= now_d - timedelta(weeks=4)]
+        if before and min(now_n or 0, before[-1][1] or 0) >= 8:     # many mandis both weeks: state average is stable
+            chg = (now_p - before[-1][0]) / before[-1][0] * 100
+        else:                                                    # few mandis: compare like-for-like mandis only
+            chg = same_mandi_change(crop, state, now_d)
         age = (date.today() - now_d).days // 7
         out.append({"crop": crop, "price": round(now_p), "change_pct": round(chg, 1) if chg is not None else None,
                     "trend": "flat" if chg is None else ("up" if chg > 3 else ("down" if chg < -3 else "flat")),
                     "date": now_d, "fresh": age <= FRESH_WEEKS})
     return out
+
+
+def same_mandi_change(crop, state, latest, weeks=4):
+    """Median 4-week % change over mandis that reported both now and ~4 weeks earlier.
+
+    A plain change of the state average is misleading when different mandis report in different weeks
+    (e.g. only cheap rural mandis report one week), so only like-for-like mandis are compared."""
+    rows = (MarketPrice.query.with_entities(MarketPrice.market, MarketPrice.date, MarketPrice.price)
+            .filter(MarketPrice.crop == crop, MarketPrice.location == state, MarketPrice.market != STATE_MARKET,
+                    MarketPrice.date > latest - timedelta(weeks=weeks + 5), MarketPrice.date <= latest)
+            .order_by(MarketPrice.date).all())
+    by_mandi = {}
+    for m, d, p in rows:
+        by_mandi.setdefault(m, []).append((d, p))
+    changes = []
+    for series in by_mandi.values():
+        d_now, p_now = series[-1]
+        if d_now <= latest - timedelta(weeks=2):
+            continue
+        old = [p for d, p in series if latest - timedelta(weeks=weeks + 4) <= d <= d_now - timedelta(weeks=weeks)]
+        if old and old[-1] > 0:
+            changes.append((p_now - old[-1]) / old[-1] * 100)
+    return float(pd.Series(changes).median()) if changes else None
 
 
 def compare_markets(crop, state=None, limit=25):
